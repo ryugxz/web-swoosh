@@ -1,0 +1,148 @@
+.App {
+  --champagne: #dbb973;
+  --gutter: max(6vw, (100vw - 1680px) / 2);
+  --display: Georgia, 'Times New Roman', serif;
+  --line: 1px solid #ffffff29;
+  font-family: Arial, Tahoma, sans-serif;
+}
+.fc-header, .fc-header nav, .fc-brand, .fc-account, .fc-title, .fc-fixture,
+.fc-textlink, .fc-action, .fc-filters, .fc-pager, .fc-leagues a, .fc-connect a, .fc-caption strong {
+  display: flex; align-items: center;
+}
+.fc-header {
+  height: 84px; background: #0a0a09; border-bottom: var(--line); padding: 0 var(--gutter);
+  font-size: 13px; font-weight: 600; gap: 24px; position: relative; z-index: 10;
+}
+.fc-brand { gap: 12px; color: white; font: 22px/1 var(--display); letter-spacing: 1px }
+.fc-brand small { display:block; color:var(--champagne); text-transform:uppercase; font: bold 8px/1.7 Arial; letter-spacing:3px }
+.fc-brand span { position:relative; width:37px; height:54px; overflow:hidden }
+.fc-brand img { position:absolute; width:256%; max-width:none; left:-78%; top:-38.5% }
+.fc-header nav { margin:auto; gap:clamp(16px,2.6vw,55px); height:100% }
+.fc-header nav a, .fc-header nav button { display:grid; align-items:center; height:100%; border-bottom:2px solid transparent }
+.fc-header [aria-current], .fc-header a:hover, .fc-header button:hover, .fc-textlink:hover,
+.fc-connect a:hover, .fc-leagues a:hover strong { color: var(--champagne) }
+.fc-header nav [aria-current] { border-color:var(--champagne) }
+.fc-menu { display:none }
+.fc-account { gap:9px; white-space:nowrap }
+.fc-account span { max-width:11vw; overflow:hidden; text-overflow:ellipsis }
+.fc-header button, .fc-section button { cursor:pointer }
+.fc-kicker, .fc-textlink, .fc-action {
+  text-transform:uppercase; font:bold 11px/1.45 Arial; letter-spacing:2px;
+}
+.fc-kicker, .fc-hero i, .fc-connect i { color:var(--champagne) }
+.fc-hero {
+  display:flex; align-items:center; padding:0 var(--gutter); height:44vw; min-height:490px;
+  background:linear-gradient(90deg,#08080585,transparent 55%),url('../assets/images/roster/captains.webp') center 12% / cover;
+}
+.fc-hero h1 { font:normal 7.45vw/.94 var(--display); margin:2.1vw 0 1.6vw; letter-spacing:-.05em }
+.fc-hero i { font-size:.74em }
+.fc-hero p { font-size:11px; text-transform:uppercase; letter-spacing:.33em; color:#e6dfd0; margin-bottom:3vw }
+.fc-action { width:fit-content; gap:34px; background:var(--champagne); color:#10100e; min-height:49px; padding:0 24px; letter-spacing:1.4px }
+.fc-action span { font-size:21px; font-weight:400 }
+.fc-action:hover { background:#f6dcaa }
+.fc-fixture { background:#f2efe7; color:#141414; justify-content:space-between; min-height:104px; padding:20px var(--gutter); gap:16px }
+.fc-fixture .fc-kicker,.fc-fixture .fc-textlink:hover { color:#78551a }
+.fc-fixture strong { font-size:20px }
+.fc-fixture i { margin:0 12px; font:italic 18px var(--display); color:#78551a }
+.fc-section { padding:clamp(44px,5vw,100px) var(--gutter) }
+.fc-title { justify-content:space-between; gap:12px; margin-bottom:30px }
+.fc-section h1, .fc-section h2 { font:normal clamp(40px,4.6vw,90px)/1.05 var(--display); letter-spacing:-.05em }
+.fc-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+.fc-all { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.fc-card { position:relative; overflow:hidden; background:#1f1e1b }
+.fc-portrait { display:block; width:100%; aspect-ratio:4/5; position:relative; overflow:hidden; background:linear-gradient(120deg,#3e3a34,#191918) }
+.fc-portrait img { position:absolute; max-width:none; height:100%; width:100%; object-fit:cover; object-position:top; transform:translateZ(0) }
+.fc-portrait img[style] { object-fit:fill }
+.fc-portrait img { scale:1.008 }
+.fc-card .fc-portrait { transition:transform .5s; transform:scale(1.005) }
+.fc-card:hover .fc-portrait { transform:scale(1.04) }
+.fc-caption { position:absolute; inset:auto 0 0; padding:26% 7% 7%; background:linear-gradient(transparent,#060503f5) }
+.fc-caption .fc-kicker { font-size:10px; color:#f2d99e }
+.fc-caption strong { justify-content:space-between; font:normal clamp(21px,2.35vw,50px)/1.1 var(--display); margin-top:6px; overflow-wrap:anywhere }
+.fc-all strong { font-size:clamp(18px,1.9vw,40px) }
+.fc-caption strong span { font:20px Arial }
+.fc-pager { justify-content:flex-end; gap:10px; margin-top:22px }
+.fc-pager button { width:46px; height:46px; border:var(--line); border-radius:50%; font-size:21px }
+.fc-pager button:hover { color:var(--champagne); border-color:currentColor }
+.fc-filters { gap:28px; overflow:auto; white-space:nowrap; border-bottom:var(--line); margin-bottom:30px }
+.fc-filters button { font-size:14px; border-bottom:3px solid transparent; padding:14px 0 }
+.fc-filters button[aria-pressed=true] { color:var(--champagne); border-color:currentColor }
+.fc-kit, .fc-connect { display:grid; grid-template-columns:1fr 1fr; gap:8vw; align-items:center; background:#141412; border-block:var(--line) }
+.fc-kit img { width:100%; max-height:520px; object-fit:contain; background:white }
+.fc-kit h2,.fc-connect h2 { margin:15px 0 }
+.fc-kit p,.fc-connect p { font-size:15px; color:#c4c1ba; line-height:1.85 }
+.fc-kit .fc-filters { margin-top:21px }
+.fc-leagues a { gap:4vw; border-top:var(--line); padding:32px 0 }
+.fc-leagues a:last-child { border-bottom:var(--line) }
+.fc-leagues small { font:italic 24px var(--display); color:var(--champagne) }
+.fc-leagues strong { font:clamp(25px,3vw,55px) var(--display); margin-right:auto }
+.fc-leagues a span { color:#b9b8b4; font-size:14px }
+.fc-leagues b,.fc-connect a span { color:var(--champagne); font:25px Arial }
+.fc-connect { background:linear-gradient(115deg,#211c14,#11110f 65%) }
+.fc-connect a { justify-content:space-between; border-bottom:var(--line); padding:22px 0; font-size:21px }
+@media (max-width:1050px) {
+  .fc-menu { display:block; font-size:23px }
+  .fc-account { margin-left:auto }
+  .fc-header { height:70px; gap:18px }
+  .fc-header nav { display:none; position:absolute; top:100%; left:0; right:0; height:auto; background:#10100f; padding:12px var(--gutter); box-shadow:0 14px 18px #0006 }
+  .fc-header nav.is-open { display:block }
+  .fc-header nav a,.fc-header nav button { height:44px }
+  .fc-hero { background-position:76% top }
+  .fc-grid { gap:12px }
+  .fc-all { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .fc-account span { max-width:24vw }
+}
+@media (max-width:720px) {
+  .fc-header { height:62px; gap:14px }
+  .fc-brand { font-size:16px; gap:7px }
+  .fc-brand small { font-size:6px; letter-spacing:2px }
+  .fc-brand span { width:28px; height:41px }
+  .fc-hero { min-height:0; height:clamp(505px,124vw,660px); align-items:flex-end; background:linear-gradient(transparent 30%,#0a0907 73%),url('../assets/images/roster/captains.webp') 93% top/auto min(65%, 81vw) no-repeat,#0a0907; padding-bottom:32px }
+  .fc-hero h1 { font-size:16vw; margin:14px 0 }
+  .fc-hero p { font-size:9px; letter-spacing:.23em; margin-bottom:20px }
+  .fc-kicker,.fc-textlink { font-size:9px; letter-spacing:1px }
+  .fc-fixture { flex-wrap:wrap; font-size:13px }
+  .fc-fixture strong { font-size:16px }
+  .fc-fixture .fc-textlink { width:100% }
+  .fc-section h1,.fc-section h2 { font-size:clamp(33px,8vw,48px) }
+  .fc-filters { gap:0 18px; flex-wrap:wrap; margin-bottom:20px }
+  .fc-filters button { padding:10px 0 }
+  .fc-grid { display:flex; overflow:auto; scroll-snap-type:x mandatory }
+  .fc-card { flex:0 0 79%; scroll-snap-align:start }
+  .fc-all { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  .fc-all .fc-caption .fc-kicker { font-size:8px; letter-spacing:.6px }
+  .fc-all strong { font-size:clamp(15px,4.3vw,25px) }
+  .fc-all strong span,.fc-leagues a span,.fc-leagues .fc-title span { display:none }
+  .fc-kit,.fc-connect { grid-template-columns:1fr }
+  .fc-leagues a { padding:24px 0 }
+  .fc-leagues small { font-size:16px }
+}
+
+.fc-crest-hero {
+  background: url('../assets/images/logo-swoosh.png') 98% center / auto 112% no-repeat,
+    radial-gradient(ellipse at 80% 55%, #332b1c, #0a0a09 60%);
+}
+@media (max-width:720px) {
+  .fc-crest-hero { background-position: center -55px, center; background-size: auto 66%, cover }
+}
+
+.fc-game { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 28px; text-align:center }
+.fc-game:hover strong { text-decoration:underline }
+.fc-fixture :is(.fc-kicker,.fc-textlink) { white-space:nowrap }
+@media(max-width:720px) {
+  .fc-game { width:100%; flex-direction:column }
+  .fc-fixture { justify-content:center; text-align:center }
+  .fc-fixture .fc-textlink { justify-content:center }
+}
+
+.fc-game strong, .fc-game strong > span { display:flex; align-items:center; gap:10px }
+.fc-game strong > span { overflow-wrap:anywhere; min-width:0 }
+.fc-game strong > span:last-child { flex-direction:row-reverse }
+.fc-game .mt-badge, .fc-game .fc-brand { width:40px; height:40px; flex:none; object-fit:contain; justify-content:center }
+.fc-game .fc-brand span { width:28px; height:40px }
+.fc-game i { white-space:nowrap; margin:0 }
+@media(max-width:720px) {
+  .fc-game strong { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); width:100%; align-items:start }
+  .fc-game strong > span, .fc-game strong > span:last-child { flex-direction:column; gap:4px }
+  .fc-game i { line-height:40px }
+}

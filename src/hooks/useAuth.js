@@ -2,14 +2,14 @@ import { useAuth as useAuthContext } from '../context/AuthContext';
 
 /**
  * Re-export useAuth from context for cleaner imports
- * Provides { user, profile, isAuthenticated, isAdmin, loading, error, login, logout, register, resetPassword }
+ * Provides the Phase S1 authentication boundary and future auth state contract.
  */
 export const useAuth = () => {
   return useAuthContext();
 };
 
 /**
- * Hook specifically to get just the current Firebase user object
+ * Hook specifically to get the current authenticated user object.
  */
 export const useCurrentUser = () => {
   const { user } = useAuthContext();
@@ -17,7 +17,7 @@ export const useCurrentUser = () => {
 };
 
 /**
- * Hook specifically to get just the Firestore user profile
+ * Hook specifically to get the user profile.
  */
 export const useProfile = () => {
   const { profile } = useAuthContext();

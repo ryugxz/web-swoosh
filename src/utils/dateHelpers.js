@@ -24,8 +24,16 @@ export const calculateAge = (dateString) => {
  * @param {Date} date 
  * @returns {string} Formatted date (e.g., 'Jan 1, 2024')
  */
-export const formatDate = (date) => {
-  if (!date) return '';
+export const formatDate = (value) => {
+  if (!value) return 'Unknown';
+
+  const date = value instanceof Date ? value : new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    console.error('Invalid date:', value);
+    return 'Unknown';
+  }
+
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',

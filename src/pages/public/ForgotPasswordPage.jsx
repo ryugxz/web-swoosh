@@ -11,7 +11,7 @@ function ForgotPasswordPage() {
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   
-  const { resetPassword } = useAuth();
+  const { forgotPassword } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,7 +20,7 @@ function ForgotPasswordPage() {
     setMessage('');
 
     try {
-      await resetPassword(email);
+      await forgotPassword(email);
       setMessage('Password reset email sent! Check your inbox.');
     } catch (error) {
       setErrorMsg(error.message || 'Failed to send reset email');

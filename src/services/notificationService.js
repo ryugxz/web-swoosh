@@ -1,20 +1,13 @@
-import BaseRepository from './baseRepository';
+import { notificationRepository } from '../repositories/notificationRepository';
+import { handleSupabaseError } from '../utils/errors';
 
-/**
- * Notification Service
- * Manages Notification CRUD operations
- */
-class NotificationService extends BaseRepository {
-  constructor() {
-    super('notifications');
-  }
-
-  async getUserNotifications(userId) {
-    return await this.getByQuery('userId', '==', userId);
-  }
-
-  async markAsRead(notificationId) {
-    return await this.update(notificationId, { read: true });
+class NotificationService {
+  async createNotification(payload) {
+    try {
+      return await notificationRepository.create(payload);
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to create notification');
+    }
   }
 }
 

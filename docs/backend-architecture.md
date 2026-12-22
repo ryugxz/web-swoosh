@@ -1,100 +1,231 @@
-# Team Swoosh Backend Architecture
+# Backend Architecture — v2 Redesign
 
-## Overview
-This document outlines the backend architecture, Firestore database schema, and Storage rules for Team Swoosh. We are using Firebase as our backend service, structured with a robust Repository Pattern.
+## Project Structure
 
-## 1. Repository Pattern Architecture
+```text
+src/
+├── components/                   # Reusable UI components
+│   ├── common/                   #   Buttons, Inputs, Modals, Table
+│   ├── layout/                   #   Header, Footer, Sidebar, AdminShell
+│   ├── players/                  #   PlayerCard, PlayerStatsTable
+│   ├── matches/                  #   MatchCard, MatchTimeline
+│   ├── store/                    #   ProductCard, CartDrawer
+│   └── ui/                       #   Design-system primitives
+│
+├── config/                       # App config, feature flags
+│   └── constants.js
+│
+├── context/                      # React context providers
+│   ├── AuthContext.jsx
+│   ├── CartContext.jsx
+│   ├── NotificationContext.jsx
+│   └── ThemeContext.jsx
+│
+├── hooks/                        # Custom React hooks
+│   ├── useAuth.js
+│   ├── useCart.js
+│   ├── usePlayers.js
+│   ├── useMatches.js
+│   ├── useProducts.js
+│   └── useOrders.js
+│
+├── layouts/                      # Page-level layout wrappers
+│   ├── AdminLayout.jsx
+│   ├── PublicLayout.jsx
+│   └── AuthLayout.jsx
+│
+├── lib/                          # External library wrappers
+│   └── supabase.js               #   Supabase client singleton
+│
+├── pages/                        # Route-level page components
+│   ├── admin/
+│   │   ├── DashboardPage.jsx
+│   │   ├── PlayersPage.jsx
+│   │   ├── PlayerFormPage.jsx
+│   │   ├── MatchesPage.jsx
+│   │   ├── MatchFormPage.jsx
+│   │   ├── MatchStatsPage.jsx
+│   │   ├── ProductsPage.jsx
+│   │   ├── ProductFormPage.jsx
+│   │   ├── OrdersPage.jsx
+│   │   ├── OrderDetailPage.jsx
+│   │   ├── LeaguesPage.jsx
+│   │   ├── TeamsPage.jsx
+│   │   ├── SettingsPage.jsx
+│   │   └── components/           #   Admin-only sub-components
+│   └── public/
+│       ├── HomePage.jsx
+│       ├── StorePage.jsx
+│       ├── ProductDetailPage.jsx
+│       ├── CartPage.jsx
+│       ├── CheckoutPage.jsx
+│       ├── ProfilePage.jsx
+│       ├── OrderHistoryPage.jsx
+│       ├── OrderDetailPage.jsx
+│       ├── PlayerProfilePage.jsx
+│       ├── LoginPage.jsx
+│       ├── RegisterPage.jsx
+│       ├── ForgotPasswordPage.jsx
+│       ├── ResetPasswordPage.jsx
+│       └── NotFoundPage.jsx
+│
+├── repositories/                 # Data-access layer (ONLY layer touching Supabase)
+│   ├── base.repository.js
+│   ├── auth.repository.js
+│   ├── user.repository.js
+│   ├── customer.repository.js
+│   ├── player.repository.js
+│   ├── match.repository.js
+│   ├── matchPlayerStats.repository.js
+│   ├── product.repository.js
+│   ├── productCategory.repository.js
+│   ├── order.repository.js
+│   ├── orderItem.repository.js
+│   ├── league.repository.js
+│   ├── team.repository.js
+│   ├── notification.repository.js
+│   ├── settings.repository.js
+│   ├── storage.repository.js
+│   └── index.js
+│
+├── routes/                       # Route definitions and guards
+│   ├── AppRouter.jsx
+│   ├── routeConfig.js
+│   ├── AdminRoute.jsx
+│   ├── ProtectedRoute.jsx
+│   └── PublicRoute.jsx
+│
+├── services/                     # Business logic layer
+│   ├── auth.service.js
+│   ├── user.service.js
+│   ├── customer.service.js
+│   ├── player.service.js
+│   ├── match.service.js
+│   ├── matchPlayerStats.service.js
+│   ├── product.service.js
+│   ├── order.service.js
+│   ├── league.service.js
+│   ├── team.service.js
+│   ├── notification.service.js
+│   ├── settings.service.js
+│   ├── storage.service.js
+│   └── index.js
+│
+├── styles/                       # Global styles
+│   └── index.css
+│
+├── types/                        # JSDoc type definitions
+│   ├── player.types.js
+│   ├── match.types.js
+│   └── order.types.js
+│
+├── utils/                        # Pure utility functions
+│   ├── formatters.js
+│   ├── validators.js
+│   ├── dateHelpers.js
+│   └── slugify.js
+│
+├── App.jsx
+└── main.jsx
+```
 
-We separate Firebase logic from UI components via a multi-tiered architecture:
+## Architecture
 
-* **React Components**: Consume Service Layer. No direct Firebase imports.
-* **Service Layer (`src/services/`)**: Domain-specific logic. Each service (e.g., `UserService`) extends the `BaseRepository`.
-* **Repository Layer (`src/services/baseRepository.js`)**: Generic wrapper around Firestore SDK (create, getById, update, delete).
-* **Firebase SDK Layer (`src/firebase/config.js`)**: Initialization and configuration.
+```text
+React Components → Hooks / Context → Services → Repositories → Supabase
+```
 
-## 2. Firestore Schema Design
+React components must not import `src/lib/supabase.js`. Repositories own the Supabase client boundary. Services coordinate domain use cases. Hooks/Context expose state to React.
 
-### `users`
-* `id`: string
-* `email`: string
-* `displayName`: string
-* `role`: 'admin' | 'member' | 'guest'
-* `status`: 'active' | 'suspended'
-* `createdAt`, `updatedAt`: Timestamp
+## Access Rules
 
-### `players`
-* `id`: string
-* `name`: string
-* `number`: number
-* `position`: 'GK' | 'DEF' | 'MID' | 'FWD'
-* `status`: 'official' | 'spare'
-* `photoURL`: string
-* `stats`: map (goals, assists)
-* `createdAt`, `updatedAt`: Timestamp
+| Layer | Can Import | Cannot Import |
+|---|---|---|
+| `pages` / `components` | `hooks`, `context`, `utils`, `constants` | `services`, `repositories`, `lib/supabase` |
+| `hooks` / `context` | `services`, `utils`, `constants` | `repositories`, `lib/supabase` |
+| `services` | `repositories`, `utils`, `constants`, other `services` | `lib/supabase`, `hooks`, `context`, `components` |
+| `repositories` | `lib/supabase`, `utils`, `constants` | `services`, `hooks`, `context`, `components` |
 
-### `products`
-* `id`: string
-* `name`: string
-* `description`: string
-* `price`: number
-* `category`: 'jersey' | 'equipment' | 'accessory' | 'ticket'
-* `images`: array of string (URLs)
-* `stock`: number | map
-* `createdAt`, `updatedAt`: Timestamp
+## Repository Layer
 
-### `orders`
-* `id`: string
-* `userId`: string (reference to users.id)
-* `items`: array of map
-* `totalAmount`: number
-* `status`: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled'
-* `paymentSlipUrl`: string
-* `createdAt`, `updatedAt`: Timestamp
+### Base Repository
 
-### `registrations`
-* `id`: string
-* `userId`: string
-* `season`: string
-* `status`: 'pending' | 'approved' | 'rejected'
-* `paymentSlipUrl`: string
-* `createdAt`, `updatedAt`: Timestamp
+```text
+BaseRepository
+├── constructor(tableName)         → Sets table name and client reference
+├── findAll(filters, options)      → SELECT with optional filters, pagination, sorting
+├── findById(id)                   → SELECT by primary key
+├── findOne(filters)               → SELECT single row with filters
+├── create(data)                   → INSERT and return created row
+├── update(id, data)               → UPDATE by id and return updated row
+├── delete(id)                     → DELETE by id
+├── count(filters)                 → COUNT with optional filters
+└── exists(filters)                → Boolean existence check
+```
 
-### `matches`
-* `id`: string
-* `opponent`: string
-* `date`: Timestamp
-* `location`: string
-* `result`: map (ourScore, opponentScore)
-* `status`: 'scheduled' | 'completed' | 'cancelled'
-* `createdAt`: Timestamp
+### Specialized Repositories
 
-### `league`
-* `id`: string
-* `name`: string
-* `season`: string
-* `standings`: array of map
-* `status`: 'upcoming' | 'ongoing' | 'completed'
-* `createdAt`: Timestamp
+| Repository | Table(s) | Beyond Base CRUD |
+|---|---|---|
+| `auth.repository` | `auth.users` | `signUp`, `signIn`, `signOut`, `resetPassword`, `updatePassword`, `getSession`, `onAuthStateChange` |
+| `user.repository` | `users` | `findByEmail`, `updateLastLogin` |
+| `customer.repository` | `customers`, `customer_addresses` | `findByUsername`, `findByEmail`, `getAddresses`, `setDefaultAddress` |
+| `player.repository` | `players` | `findByNumber`, `findActive`, `search`, `updatePhoto` |
+| `match.repository` | `matches` | `findByLeague`, `findByDateRange`, `findUpcoming`, `findRecent`, `updateScore` |
+| `matchPlayerStats.repository` | `match_player_stats` | `findByMatch`, `findByPlayer`, `getPlayerCareerStats`, `getTopScorers`, `getTopAssists` |
+| `product.repository` | `products`, `product_images`, `product_variants` | `findByCategory`, `findBySlug`, `findFeatured`, `updateStock`, `getWithVariants` |
+| `productCategory.repository` | `product_categories` | `findBySlug`, `findActive`, `reorder` |
+| `order.repository` | `orders` | `findByCustomer`, `findByStatus`, `updateStatus`, `updatePaymentStatus` |
+| `orderItem.repository` | `order_items` | `findByOrder`, `calculateSubtotal` |
+| `league.repository` | `leagues` | `findBySeason`, `getStandings` |
+| `team.repository` | `teams`, `league_teams` | `findByLeague`, `findOpponents`, `addToLeague`, `removeFromLeague` |
+| `notification.repository` | `notifications` | `findByRecipient`, `markAsRead`, `markAllRead`, `getUnreadCount` |
+| `settings.repository` | `settings` | `getByKey`, `upsertByKey`, `getGroup` |
+| `storage.repository` | Supabase Storage | `upload`, `download`, `getSignedUrl`, `remove`, `list` |
 
-### `notifications`
-* `id`: string
-* `userId`: string
-* `title`: string
-* `message`: string
-* `read`: boolean
-* `createdAt`: Timestamp
+## Service Layer
 
-## 3. Storage Structure
+| Service | Responsibilities |
+|---|---|
+| `auth.service` | Customer registration, login, logout, password reset, session restoration, admin login with role verification |
+| `user.service` | Admin profile management |
+| `customer.service` | Customer profile, addresses, avatar upload |
+| `player.service` | CRUD players, photo/thumbnail upload, position validation, search, career stat aggregation |
+| `match.service` | CRUD matches, score-result validation, MVP setting, lifecycle management |
+| `matchPlayerStats.service` | Per-player stat recording, validation, leaderboard computation |
+| `product.service` | CRUD products/categories, variant and image management, stock validation, slug generation |
+| `order.service` | Order creation (stock validation → price snapshot → items → stock decrement), status updates, refunds |
+| `league.service` | CRUD leagues, team membership, standings computation |
+| `team.service` | CRUD teams, league association |
+| `notification.service` | Create/read/mark-read notifications, bulk operations |
+| `settings.service` | App configuration management |
+| `storage.service` | Bucket-aware uploads, signed URLs, file type validation, replacement |
 
-* `avatars/` - User profile pictures.
-* `players/` - Player headshots/action shots.
-* `products/` - Store items.
-* `jerseys/` - Jersey mockups and designs.
-* `payment-slips/` - Private uploads for order/registration proof.
-* `matches/` - Match highlights/photos.
-* `league/` - League-related files.
-* `misc/` - Other assets.
+## Naming Conventions
 
-## 4. Security Rules Highlights
-* **Firestore**: Only Admins can write to global collections (players, products, matches, league). Users can write to their own profile, orders, and registrations.
-* **Storage**: `payment-slips` are private. `avatars` can be written by users themselves. Public directories are read-only for guests/members and writable by Admins.
+### Database
+
+| Element | Convention | Example |
+|---|---|---|
+| Tables | `snake_case`, plural | `match_player_stats`, `order_items` |
+| Columns | `snake_case` | `first_name`, `created_at` |
+| Primary Keys | `id` (UUID) | `id uuid primary key` |
+| Foreign Keys | `<singular_table>_id` | `customer_id`, `player_id` |
+| Enums | `snake_case` | `player_position`, `order_status` |
+| Indexes | `<table>_<columns>_idx` | `orders_customer_id_idx` |
+| Constraints | `<table>_<description>` | `players_number_range` |
+| Triggers | `set_<table>_updated_at` | `set_players_updated_at` |
+
+### Frontend
+
+| Element | Convention | Example |
+|---|---|---|
+| Components | `PascalCase.jsx` | `PlayerCard.jsx` |
+| Repositories | `<entity>.repository.js` | `player.repository.js` |
+| Services | `<entity>.service.js` | `player.service.js` |
+| Hooks | `use<Entity>.js` | `usePlayers.js` |
+| Context | `<Entity>Context.jsx` | `AuthContext.jsx` |
+| Pages | `<Noun>Page.jsx` | `PlayersPage.jsx` |
+| Functions | `camelCase` | `getPlayerById` |
+| Constants | `UPPER_SNAKE_CASE` | `MAX_FILE_SIZE` |
+| Env Variables | `VITE_UPPER_SNAKE_CASE` | `VITE_SUPABASE_URL` |

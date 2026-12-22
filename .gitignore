@@ -27,3 +27,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+supabase/.temp/
+
+/src/pages/public/stats.local.json
+
+/src/pages/public/roster.local.json
+/club-preview/
+/src/assets/images/faces/
+/src/assets/images/roster/captains.png
+/.vercel/

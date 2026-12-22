@@ -41,16 +41,3 @@ export const getCroppedImg = async (imageSrc, pixelCrop) => {
     }, 'image/jpeg');
   });
 };
-
-/**
- * Generate a Cloudinary thumbnail URL from a full-size URL
- * @param {string} url - Original Cloudinary image URL
- * @param {Object} options - Transformation options
- * @param {number} options.width - Thumbnail width (default: 300)
- * @param {number} options.height - Thumbnail height (default: 300)
- * @returns {string} Transformed thumbnail URL
- */
-export const getCloudinaryThumbnail = (url, { width = 300, height = 300 } = {}) => {
-  if (!url) return '';
-  return url.replace('/upload/', `/upload/w_${width},h_${height},c_fill,g_face,f_auto,q_auto/`);
-};

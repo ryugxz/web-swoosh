@@ -1,0 +1,47 @@
+.office {
+  display:grid; grid-template-columns:210px minmax(0,1fr); gap:4vw;
+  max-width:1720px; margin:auto; padding:48px var(--gutter) 90px; color-scheme:dark;
+  font-size:14px; line-height:1.5; overflow-wrap:anywhere;
+}
+.office aside { position:sticky; top:30px; align-self:start }
+.office aside .fc-kicker { padding:10px 14px 22px }
+.office nav { display:grid; gap:4px }
+.office button { cursor:pointer; transition:background-color .15s,color .15s }
+.office button:disabled { cursor:default; opacity:.55 }
+.office nav button { text-align:left; padding:14px; color:#ccc8bd; border-left:2px solid transparent }
+.office nav small { font:italic 15px Georgia; color:#a99469; margin-right:16px }
+.office nav [aria-current],.office nav button:hover { color:#f1d398; background:#252119; border-color:var(--champagne) }
+.office-content, .office :is(input,select,textarea,form,.grid)>*, .office .flex>* { min-width:0 }
+.office-content>header { display:flex; align-items:center; justify-content:space-between; margin:6px 0 30px }
+.office h1 { font:clamp(32px,4vw,60px)/1.15 Georgia; margin-top:8px; letter-spacing:-.04em }
+.office h3 { font:normal 24px Georgia; color:#f2eee4; letter-spacing:-.02em; text-transform:none }
+.office-content>header button { border:1px solid #ffffff33; padding:10px 15px; color:#e6c789 }
+.office .office-add,.office button[type=submit] { background:#ddbd79; color:#16120e; padding:13px 22px; font-weight:bold; letter-spacing:.06em }
+.office .office-add { margin-bottom:18px }
+.office :is(.bg-swoosh-card,.office-metrics button) { background:#151513; border:1px solid #ffffff1a }
+.office .bg-swoosh-card button:not([type=submit]) { letter-spacing:.06em }
+.office .bg-swoosh-card button:hover,.office .office-add:hover,.office-content>header button:hover { background:#fff1cf; color:#13120e }
+.office :is(input,select,textarea) { min-width:0; max-width:100%; background:#0e0e0c; border:1px solid #ffffff30; accent-color:#e6c789 }
+.office :is(input,select,textarea,button):focus-visible { outline:2px solid #dcb86f; outline-offset:2px }
+.office-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:12px }
+.office-metrics button { padding:18px 16px; text-align:left; color:#d5cfc2 }
+.office-metrics button:hover { border-color:var(--champagne); background:#242017 }
+.office-metrics span { display:flex; justify-content:space-between }
+.office-metrics strong { display:block; margin-top:16px; font:40px Georgia; color:var(--champagne) }
+.office-feedback { position:sticky; top:8px; z-index:5; background:#26251f }
+.office .flex { flex-wrap:wrap }
+.office form label { color:#c9c4ba; letter-spacing:.05em }
+@media(max-width:1050px){
+  .office { display:block; padding:20px 4vw 60px }
+  .office aside { position:static; margin-bottom:24px }
+  .office aside .fc-kicker,.office nav small { display:none }
+  .office nav { display:flex; flex-wrap:wrap; gap:5px }
+  .office nav button { padding:10px; font-size:13px; background:#171715 }
+  .office .bg-swoosh-card { padding:16px }
+}
+@media(max-width:600px){
+  .office-content>header button { padding:8px; font-size:12px }
+  .office form .flex { gap:8px }
+  .office .fixed>div.relative { width:90vw }
+  .office .fixed .bg-swoosh-card { margin:0 }
+}

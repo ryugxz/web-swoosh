@@ -1,0 +1,19 @@
+.shirt-back {
+  display: block; position: relative; width: 100%; aspect-ratio: 4/5;
+  overflow: hidden; pointer-events: none;
+}
+.shirt-back img { position: absolute; max-width: none; scale: 1.006 }
+.shirt-print { position:absolute; width:50%; height:40%; left:25%; top:28% }
+.fc-all .fc-card > .shirt-back {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(ellipse at 52% 25%, #605541, #191815 72%);
+}
+.fc-all .fc-card > .shirt-back::before {
+  content: ''; position: absolute; inset: 37% 8% 15%;
+  transform: skewX(-10deg); background: linear-gradient(110deg,#a97c32,#ecd397);
+}
+.fc-all .fc-card:is(:hover,:focus-visible) .shirt-back.ready { opacity: 1 }
+.fc-all .fc-card:is(:hover,:focus-visible) .fc-caption strong span { color: var(--champagne) }
+@media (prefers-reduced-motion: reduce) {
+  .fc-all .fc-card > .shirt-back, .fc-card .fc-portrait { transition: none }
+}

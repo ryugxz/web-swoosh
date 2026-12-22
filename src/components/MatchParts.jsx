@@ -1,0 +1,37 @@
+import { useState } from 'react';
+import { matchStats, ordered } from '../services/matchStats';
+import { clubId } from '../services/fixtures';
+import logo from '../assets/images/logo-swoosh.png';
+
+export function ClubBadge({ team }) {
+  const [failed, setFailed] = useState(false);
+  if (team?._id === clubId) return <span className="fc-brand"><span><img src={logo} alt="" /></span></span>;
+  if (!team?.logo || failed) return <b aria-hidden="true">{team?.abb || '?'}</b>;
+  return <img className="mt-badge" alt="" src={'https://api.ftleagues.com/api/images/clubs/50x50_' + encodeURIComponent(team.logo)}
+    onError={()=>setFailed(true)}/>;
+}
+
+export function Team({ team, badgeOnly }) {
+  return <span className="mt-team">
+    {!badgeOnly && (team?.name || 'TBC')}
+    <ClubBadge key={team?.logo} team={team}/>
+  </span>;
+}
+
+export function Stats({ match, compact }) {
+  const stats = matchStats(match);
+  if (!stats) return null;
+  const players = ordered(stats.players);
+  const table = <div className="mt-stats" tabIndex={0}>
+    <table>
+      <caption>EA Clubs · Player stats · Local preview</caption>
+      <thead><tr>{['Player','Position','Rating','Goals','Assists','Shots','Passes','Tackles','Saves'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{players.map(p => <tr key={p.playername}>
+        <th>{p.playername}</th><td>{p.pos}</td><td>{p.rating}</td>
+        <td>{p.goals}</td><td>{p.assists}</td><td>{p.shots}</td>
+        <td>{p.passesmade}/{p.passattempts}</td><td>{p.tacklesmade}/{p.tackleattempts}</td><td>{p.saves}</td>
+      </tr>)}</tbody>
+    </table>
+  </div>;
+  return compact ? <details className="mt-quick"><summary>Player stats</summary>{table}</details> : table;
+}

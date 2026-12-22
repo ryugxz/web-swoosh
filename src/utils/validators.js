@@ -35,3 +35,13 @@ export const validateUrl = (url) => {
     return false;
   }
 };
+
+export const normalizeUsername = (username) => username.trim().toLowerCase();
+
+export const validateUsername = (username) => /^[a-z0-9_]{4,30}$/.test(normalizeUsername(username));
+
+export const validatePassword = (password) => typeof password === 'string' && password.length >= 8;
+
+export const validateDisplayName = (displayName) => typeof displayName === 'string' && displayName.trim().length >= 2 && displayName.trim().length <= 80;
+
+export const validatePhone = (phone) => !phone || /^[+0-9()\-\s]{7,24}$/.test(phone);

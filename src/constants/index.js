@@ -38,6 +38,13 @@ export const PRODUCT_CATEGORIES = {
 
 export const JERSEY_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
+export const STORAGE_BUCKETS = {
+  AVATARS: 'avatars',
+  PLAYER_MEDIA: 'player-media',
+  PRODUCT_MEDIA: 'product-media',
+  PAYMENT_SLIPS: 'payment-slips',
+};
+
 export const SHIPPING_METHODS = {
   STANDARD: 'standard',
   EXPRESS: 'express',
@@ -49,11 +56,15 @@ export const PAYMENT_METHODS = {
   CASH: 'cash',
 };
 
-/** Player position options */
-export const POSITIONS = ['GK', 'DEF', 'MID', 'FWD'];
+/** Player position options — re-exported from centralized module */
+export { PRIMARY_POSITIONS as POSITIONS, GROUP_OPTIONS, GROUPED_POSITION_OPTIONS } from './playerPositions';
 
 /** Player status options */
-export const PLAYER_STATUSES = [
+export const PLAYER_STATUSES = ['active', 'injured', 'loaned', 'retired'].map(value => ({
+  value, label: value[0].toUpperCase() + value.slice(1),
+}));
+
+export const ROSTER_GROUPS = [
   { value: 'official', label: 'Official Roster' },
   { value: 'spare', label: 'Spare Player' },
 ];
@@ -66,8 +77,10 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
   PROFILE: '/profile',
 };
+
 
 /** Default form values for player */
 export const DEFAULT_PLAYER_FORM = {

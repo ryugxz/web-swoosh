@@ -1,0 +1,61 @@
+.mt { background:#0b0b0a; color:#fff; font-size:14px }
+.mt header {
+  padding:clamp(44px,5vw,85px) var(--gutter);
+  background:linear-gradient(90deg,#100f0b 5%,#100f0be8 38%,#100f0b22 84%),
+    url('../assets/images/roster/captains.webp') right 23% / cover;
+}
+.mt h1 { font:clamp(40px,5.6vw,100px)/1.08 var(--display); letter-spacing:-.055em; margin:16px 0 }
+.mt i,.mt h2,.mt-label,.mt button:hover,.mt button[aria-pressed=true],.mt caption { color:var(--champagne) }
+.mt p,.mt-info,.mt-date small { color:#c3bfb5 }
+.mt-content { padding:0 var(--gutter) 90px; min-height:420px }
+.mt-tabs,.mt-open,.mt-pair,.mt-team,.mt-label { display:flex; align-items:center }
+.mt-tabs { gap:36px; border-bottom:var(--line); margin-bottom:36px }
+.mt button,.mt select,.mt summary { cursor:pointer }
+.mt-tabs button { font-weight:bold; padding:22px 0; border-bottom:3px solid transparent }
+.mt-tabs [aria-pressed=true] { border-color:currentColor }
+.mt select { margin-left:auto; padding:9px 14px; background:#191916; border:var(--line) }
+.mt h2 { font:clamp(26px,2.3vw,42px)/1.2 var(--display); margin:42px 0 16px; letter-spacing:-.04em }
+.mt-row { border-bottom:var(--line) }
+.mt-open { padding:26px 1vw; list-style:none }
+.mt-open::-webkit-details-marker { display:none }
+.mt-row:hover { background:#191812 }
+.mt-date,.mt-label { width:17% }
+.mt-date { font-weight:600 }
+.mt-date small { display:block; font-weight:400; margin-top:5px }
+.mt-label { justify-content:end; font-size:12px; gap:16px }
+.mt-label:after { content:'→'; font-size:22px }
+.mt-pair { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); flex:1; font:bold clamp(15px,1.3vw,24px)/1.2 Arial }
+.mt-pair strong { width:clamp(94px,9vw,150px); text-align:center; font: bold clamp(22px,2vw,38px) var(--display) }
+.mt-team { flex:1; gap:1.4vw; justify-content:end; text-align:right; overflow-wrap:anywhere; min-width:0 }
+.mt-team:last-child { flex-direction:row-reverse; text-align:left }
+.mt-team b { display:grid; place-items:center; background:#d2cbb8; color:#201e17; font:bold 11px Arial; width:38px; height:44px; clip-path:polygon(0 0,100% 0,95% 75%,50% 100%,5% 75%); padding-bottom:5px }
+.mt-team>* { flex-shrink:0 }
+.mt-info { padding:0 2vw 24px; text-align:center; font-size:13px }
+.mt-stats { overflow:auto; margin-top:20px }
+.mt table { width:100%; text-align:right; white-space:nowrap }
+.mt caption { text-align:left; padding:12px 0 }
+.mt th,.mt td { padding:10px; border-top:var(--line) }
+.mt th:first-child { text-align:left; position:sticky; left:0; background:#191812; color:white }
+@media(max-width:850px) {
+  .mt header { background-position:center,72% top }
+  .mt h1 i { display:block }
+  .mt header p { max-width:60%; font-size:12px }
+  .mt-tabs { gap:20px }
+  .mt select { padding:8px 4px; font-size:12px }
+  .mt-open { flex-wrap:wrap; justify-content:space-between; padding:14px 0 23px; gap:16px 0 }
+  .mt-date,.mt-label { width:auto; font-size:11px }
+  .mt-date small { display:inline; margin-left:10px; font-size:inherit }
+  .mt-pair { order:3; flex-basis:100%; font-size:13px; align-items:start }
+  .mt-team,.mt-team:last-child { flex-direction:column-reverse; text-align:center; gap:9px }
+  .mt-pair strong { width:74px; line-height:52px }
+  .mt-team b { margin:5px 0 }
+  .mt-team .fc-brand { height:54px }
+}
+
+.mt-quick { padding:0 1vw 16px }
+.mt-quick summary { color:var(--champagne); width:fit-content }
+.mt-open { color:white }
+.mt-open:hover .mt-label { text-decoration:underline }
+
+.mt-badge { width:48px; height:48px; object-fit:contain; flex-shrink:0 }
+.mc-board .mt-badge { width:clamp(39px,4.9vw,88px); height:auto; aspect-ratio:1 }

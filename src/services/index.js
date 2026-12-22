@@ -1,0 +1,9 @@
+export { authService } from './authService';
+export { userService } from './userService';
+export { playerService } from './playerService';
+export { productService } from './productService';
+export { orderService } from './orderService';
+export { registrationService } from './registrationService';
+export { matchService } from './matchService';
+export { leagueService } from './leagueService';
+export { notificationService } from './notificationService';

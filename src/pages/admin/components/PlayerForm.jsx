@@ -1,6 +1,6 @@
 import SearchableSelect from '../../../components/ui/SearchableSelect';
 import ImageCropper from './ImageCropper';
-import { POSITIONS, PLAYER_STATUSES } from '../../../constants';
+import { PLAYER_STATUSES, GROUPED_POSITION_OPTIONS } from '../../../constants';
 
 function PlayerForm({
   formData,
@@ -29,8 +29,12 @@ function PlayerForm({
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <input type="text" name="name" placeholder="Name" value={formData.name} onChange={handleChange} required className="bg-black border border-white/10 p-3 focus:border-swoosh-gold outline-none transition-all" />
         <input type="number" name="number" placeholder="Number" value={formData.number} onChange={handleChange} required className="bg-black border border-white/10 p-3 focus:border-swoosh-gold outline-none transition-all" />
-        <select name="position" value={formData.position} onChange={handleChange} className="bg-black border border-white/10 p-3 outline-none transition-all">
-          {POSITIONS.map(pos => <option key={pos} value={pos}>{pos}</option>)}
+        <select name="position" value={formData.position} onChange={handleChange} className="bg-black border border-white/10 p-3 outline-none transition-all" required>
+          {GROUPED_POSITION_OPTIONS.map(group => (
+            <optgroup key={group.group} label={group.group}>
+              {group.positions.map(pos => <option key={pos} value={pos}>{pos}</option>)}
+            </optgroup>
+          ))}
         </select>
         <select name="status" value={formData.status} onChange={handleChange} className="bg-black border border-white/10 p-3 outline-none transition-all">
           {PLAYER_STATUSES.map(status => <option key={status.value} value={status.value}>{status.label}</option>)}

@@ -1,78 +1,59 @@
-import { useEffect, useState } from 'react';
-import { db } from '../firebase';
+import ShirtBack from '../components/ui/ShirtBack';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
-import playerProfile from '../assets/images/player-profile.png';
-import PageHeader from '../components/ui/PageHeader';
+import { useSquad } from '../hooks/queries/usePlayerQueries';
+import { getPositionGroup } from '../utils/playerPosition';
+import PlayerPortrait from '../components/ui/PlayerPortrait';
 
-function SquadSection() {
-  const [players, setPlayers] = useState([]);
+const positions = { GK: 'Goalkeeper', DEF: 'Defender', MID: 'Midfielder', FWD: 'Forward' };
+const filters = { All: 'All', GK: 'Goalkeepers', DEF: 'Defenders', MID: 'Midfielders', FWD: 'Forwards', spare: 'Reserves' };
 
-  useEffect(() => {
-    const fetchPlayers = async () => {
-      const q = query(collection(db, "players"), orderBy("number", "asc"));
-      const querySnapshot = await getDocs(q);
-      const playerData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setPlayers(playerData);
-    };
-    fetchPlayers();
-  }, []);
-
-  const officialRoster = players.filter(p => p.status === 'official');
-  const sparePlayers = players.filter(p => p.status === 'spare');
-
+function PlayerCard({ player, full }) {
+  const { id, name, position, shirt_number, roster_group } = player;
   return (
-    <div className="bg-swoosh-black text-white min-h-screen font-serif py-16">
-      <PageHeader subtitle="The Roster" title="Meet The Squad" />
-
-      <div className="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-6">
-        {officialRoster.map(player => (
-          <Link to={`/player/${player.id}`} key={player.id} className="bg-swoosh-card border border-gray-800 p-6 flex items-center group hover:border-swoosh-gold transition-all cursor-pointer">
-            <div className="text-4xl font-bold text-swoosh-gold mr-6 opacity-80">
-              {player.number.toString().padStart(2, '0')}
-            </div>
-            <div className="w-12 h-12 rounded-full overflow-hidden border border-white/10 mr-4 bg-black/40 flex-shrink-0">
-              <img 
-                src={player.photoURL || playerProfile} 
-                alt={player.name} 
-                className="w-full h-full object-cover group-hover:grayscale-0 transition-all duration-500"
-              />
-            </div>
-            <div>
-              <p className="text-xl font-semibold tracking-wide leading-tight">{player.name}</p>
-              <p className="text-swoosh-gold text-[10px] uppercase tracking-[0.2em] mt-1">{player.position || 'Player'}</p>
-            </div>
-          </Link>
-        ))}
-      </div>
-
-      <div className="mt-20 pb-20">
-        <div className="flex items-center justify-center mb-10">
-           <div className="h-[1px] w-20 bg-swoosh-gold opacity-30"></div>
-           <h2 className="mx-4 text-swoosh-gold uppercase tracking-[0.3em] text-sm">Spare Players</h2>
-           <div className="h-[1px] w-20 bg-swoosh-gold opacity-30"></div>
-        </div>
-        <div className="max-w-4xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {sparePlayers.map(player => (
-            <Link to={`/player/${player.id}`} key={player.id} className="bg-swoosh-card border border-gray-900 p-4 flex items-center group hover:border-swoosh-gold transition-all cursor-pointer">
-              <div className="w-8 h-8 bg-black border border-swoosh-gold flex items-center justify-center text-[10px] text-swoosh-gold mr-4 flex-shrink-0">S</div>
-              <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 mr-4 bg-black/40 flex-shrink-0">
-                <img 
-                  src={player.photoURL || playerProfile} 
-                  alt={player.name} 
-                  className="w-full h-full object-cover group-hover:grayscale-0 transition-all duration-500"
-                />
-              </div>
-              <div>
-                <p className="text-lg leading-tight">{player.name}</p>
-                <p className="text-swoosh-gold text-[9px] uppercase tracking-[0.2em] mt-0.5">{player.position || 'Spare'}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </div>
+    <Link className="fc-card" to={'/player/' + id}>
+      <PlayerPortrait player={player} />
+      {full && <ShirtBack player={player} />}
+      <span className="fc-caption">
+        <span className="fc-kicker">
+          {shirt_number != null && <b>#{shirt_number} &nbsp; / &nbsp;</b>}
+          {positions[getPositionGroup(position)] || position}
+          {roster_group === 'spare' && ' · Reserve'}
+        </span>
+        <strong>{name} <span aria-hidden="true">↗︎</span></strong>
+      </span>
+    </Link>
   );
 }
 
-export default SquadSection;
+export default function SquadSection({ full = false }) {
+  const { data: players = [], isLoading, isError, refetch } = useSquad();
+  const [filter, setFilter] = useState('All');
+  const [start, setStart] = useState(0);
+  const team = players.filter(p => p.roster_group === 'official');
+  const list = full
+    ? players.filter(p => filter === 'All' || (filter === 'spare' ? p.roster_group === filter : getPositionGroup(p.position) === filter))
+    : team.slice(start).concat(team.slice(0, start)).slice(0, 3);
+  const Heading = full ? 'h1' : 'h2';
+  return (
+    <section id="squad-section" className="fc-section">
+      <div className="fc-title">
+        <Heading>{full ? 'Full squad' : 'First team'}</Heading>
+        {full ? <Link className="fc-textlink" to="/#squad-section">← First team</Link> :
+          <Link className="fc-textlink" to="/squad">Full squad ↗︎</Link>}
+      </div>
+      {full && <div className="fc-filters">
+        {Object.entries(filters).map(([key, title]) =>
+          <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{title}</button>)}
+      </div>}
+      {isLoading ? <p>Loading squad…</p> : isError ? <button onClick={() => refetch()}>Unable to load squad · Retry</button> :
+        list.length ? <div className={full ? 'fc-grid fc-all' : 'fc-grid'}>
+          {list.map(player => <PlayerCard key={player.id} full={full} player={player} />)}
+        </div> : <p>No players in this group.</p>}
+      {!full && team.length > 3 && <div className="fc-pager">
+        <button aria-label="Previous players" onClick={() => setStart((start + team.length - 3) % team.length)}>←</button>
+        <button aria-label="Next players" onClick={() => setStart((start + 3) % team.length)}>→</button>
+      </div>}
+    </section>
+  );
+}

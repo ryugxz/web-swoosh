@@ -1,67 +1,125 @@
-/**
- * Auth Service
- * Manages Firebase Authentication operations
- */
-import { 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
-  signOut, 
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  sendEmailVerification
-} from 'firebase/auth';
-import { auth } from '../firebase/config';
-import { handleFirebaseError } from '../utils/errorHandler';
-import { userService } from './userService';
+import { authRepository } from '../repositories/authRepository';
+import { handleSupabaseError } from '../utils/errors';
 
-export const login = async (email, password) => {
-  try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    // After login, update lastLogin
-    await userService.updateLastLogin(userCredential.user.uid);
-    return userCredential.user;
-  } catch (error) {
-    throw handleFirebaseError(error);
+class AuthService {
+  onAuthStateChange(callback) {
+    return authRepository.onAuthStateChange(callback);
   }
-};
 
-export const register = async (email, password, userData) => {
-  try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
-    
-    // Create the Firestore profile
-    await userService.createUserProfile(user.uid, {
-      ...userData,
-      email: user.email,
+  async getCurrentSession() {
+    try {
+      const { data, error } = await authRepository.getSession();
+      if (error) throw error;
+      return data?.session ?? null;
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to get session');
+    }
+  }
+
+  async refreshSession() {
+    try {
+      const { data, error } = await authRepository.refreshSession();
+      if (error) throw error;
+      return data?.session ?? null;
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to refresh session');
+    }
+  }
+
+  async register(email, password, details = {}) {
+    try {
+      const { data, error } = await authRepository.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          emailRedirectTo: window.location.origin + '/login',
+          data: {
+            username: details.username.trim(),
+            display_name: (details.displayName || details.display_name || '').trim(),
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      return {
+        user: data.user,
+        session: data.session,
+        requiresEmailVerification: !data.session && Boolean(data.user)
+      };
+    } catch (error) {
+      // Keep the Auth error code for the form without logging the submitted email.
+      const failure = new Error('Registration failed');
+      failure.code = error.code || error.error_code;
+      if (!failure.code && /^Email address .*is invalid/i.test(error.message)) {
+        failure.code = 'email_address_invalid';
+      }
+      throw failure;
+    }
+  }
+
+  async login(email, password) {
+    const { data, error } = await authRepository.signInWithPassword({
+      email: email.trim(),
+      password
     });
 
-    // Send verification email
-    await sendEmailVerification(user);
+    if (error) throw error;
 
-    return user;
-  } catch (error) {
-    throw handleFirebaseError(error);
+    return data;
   }
-};
 
-export const logout = async () => {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    throw handleFirebaseError(error);
+  async logout(scope = 'global') {
+    try {
+      const { error } = await authRepository.signOut(scope);
+      if (error) throw error;
+      return true;
+    } catch (error) {
+      handleSupabaseError(error, 'Logout failed');
+    }
   }
-};
 
-export const resetPassword = async (email) => {
-  try {
-    await sendPasswordResetEmail(auth, email);
-  } catch (error) {
-    throw handleFirebaseError(error);
+  async forgotPassword(email) {
+    try {
+      const { data, error } = await authRepository.resetPasswordForEmail(email, {
+        redirectTo: new URL('/reset-password', window.location.origin).href,
+      });
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      handleSupabaseError(error, 'Password reset email failed');
+    }
   }
-};
 
-export const subscribeToAuthChanges = (callback) => {
-  return onAuthStateChanged(auth, callback);
-};
+  async resetPassword(newPassword) {
+    try {
+      const { data, error } = await authRepository.updateUser({ password: newPassword });
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      handleSupabaseError(error, 'Password reset failed');
+    }
+  }
 
+  async updatePassword(newPassword) {
+    try {
+      const { data, error } = await authRepository.updateUser({ password: newPassword });
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      handleSupabaseError(error, 'Password update failed');
+    }
+  }
+
+  async resendVerificationEmail(email) {
+    const { data, error } = await authRepository.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: { emailRedirectTo: window.location.origin + '/login' }
+    });
+    if (error) throw error;
+    return data;
+  }
+}
+
+export const authService = new AuthService();

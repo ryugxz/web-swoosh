@@ -1,40 +1,78 @@
-import BaseRepository from './baseRepository';
+import { userRepository } from '../repositories/userRepository';
+import { authService } from './authService';
+import { handleSupabaseError } from '../utils/errors';
+import { USER_ROLES } from '../constants/types';
 
-/**
- * User Service
- * Manages User profile CRUD operations
- */
-class UserService extends BaseRepository {
-  constructor() {
-    super('users');
+class UserService {
+
+  async getUsers() {
+    try {
+      return await userRepository.findAll();
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to fetch users');
+    }
   }
 
-  async createUserProfile(uid, data) {
-    const profile = {
-      uid,
-      username: data.username,
-      displayName: data.displayName,
-      email: data.email,
-      photoURL: data.photoURL || '',
-      role: 'member',
-      status: 'active',
-      emailVerified: false,
-      provider: data.provider || 'password',
-      lastLogin: new Date(),
-    };
-    
-    // We use set() instead of create() because we want to use the uid as the document ID
-    return await this.set(uid, profile);
+  async getProfile(id) {
+    try {
+      return await userRepository.findById(id);
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to fetch profile');
+    }
   }
 
-  async getUserProfile(uid) {
-    return await this.getById(uid);
+  async getCurrentProfile() {
+    try {
+      const session = await authService.getCurrentSession();
+      if (!session) return null;
+      
+      // Profiles are now uniquely linked to auth.uid() in the new v2 schema
+      return await userRepository.findById(session.user.id);
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to fetch current profile');
+    }
   }
 
-  async updateLastLogin(uid) {
-    return await this.update(uid, { lastLogin: new Date() });
+  async isAdmin() {
+    try {
+      const profile = await this.getCurrentProfile();
+      return profile?.role === USER_ROLES.ADMIN;
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to check admin status');
+    }
+  }
+
+  async updateProfile(id, data) {
+    try {
+      return await userRepository.update(id, data);
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to update profile');
+    }
+  }
+
+  async createProfile(data) {
+    try {
+      return await userRepository.create(data);
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to create profile');
+    }
+  }
+
+  async updateUserRole(id, role) {
+    try {
+      return await userRepository.update(id, { role });
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to update user role');
+    }
+  }
+
+  async updateUserStatus(id, status) {
+    try {
+      return await userRepository.update(id, { status });
+    } catch (error) {
+      handleSupabaseError(error, 'Failed to update user status');
+    }
   }
 }
 
 export const userService = new UserService();
-
