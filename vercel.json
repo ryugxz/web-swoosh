@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "ea-cloud-check": false } },
   "rewrites": [
     {
       "source": "/(.*)",

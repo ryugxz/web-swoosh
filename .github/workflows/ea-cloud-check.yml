@@ -1,0 +1,49 @@
+name: EA Clubs read-only check
+on:
+  push:
+    branches: [ea-cloud-check]
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check public friendly matches once
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          const club = '671277';
+          const url = 'https://proclubs.ea.com/api/fc/clubs/matches?platform=common-gen5&clubIds=' + club + '&matchType=friendlyMatch&maxResultCount=10';
+          let status = 'network error';
+          let count = 'unknown';
+          let usable = 0;
+          try {
+            const res = await fetch(url, {
+              headers: {Accept: 'application/json'},
+              redirect: 'manual', signal: AbortSignal.timeout(15000)
+            });
+            status = 'HTTP ' + res.status;
+            if (res.ok) {
+              const rows = await res.json();
+              if (Array.isArray(rows) && rows.length <= 10) {
+                count = rows.length;
+                usable = rows.filter(m => {
+                  const clubs = Object.values(m?.clubs ?? {});
+                  return m?.matchId && Number(m.timestamp) > 0 && m.clubs?.[club] &&
+                    clubs.length === 2 && clubs.every(c => String(c?.matchType) === '5' && /^\d+$/.test(c.score)) &&
+                    Object.values(m.players?.[club] ?? {}).some(p => typeof p?.playername === 'string' && p.playername.trim() && p.rating != null);
+                }).length;
+              }
+            }
+          } catch {
+            // Do not log third-party response bodies, player data or error details.
+          }
+          const summary = 'EA check | ' + status + ' | games: ' + count + ' | usable: ' + usable;
+          console.log(summary);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
+          if (!usable) process.exitCode = 1;
+          NODE
