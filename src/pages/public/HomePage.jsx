@@ -5,6 +5,7 @@ import { featuredMatch, fixturesQuery, format, hasScore } from '../../services/f
 import { useSquad } from '../../hooks/queries/usePlayerQueries';
 import SquadSection from '../../sections/SquadSection';
 import KitSection from '../../sections/KitSection';
+import HonoursSection from '../../sections/HonoursSection';
 import LeagueSection from '../../sections/LeagueSection';
 import ConnectSection from '../../sections/ConnectSection';
 
@@ -55,6 +56,7 @@ export default function HomePage() {
       <NextMatch />
       <SquadSection />
       <KitSection />
+      <HonoursSection />
       <LeagueSection />
       <ConnectSection />
     </>

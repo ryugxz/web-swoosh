@@ -1,5 +1,7 @@
 import { reviewMatches } from '../../repositories/clubFeed';
 import MatchSync from './components/MatchSync';
+import HonoursManager from './components/HonoursManager';
+import { listHonours } from '../../repositories/honoursRepository';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import '../../styles/admin.css';
@@ -54,7 +56,7 @@ const NOTIFICATION_FORM_INITIAL_STATE = {
 };
 
 const sections = {
-  dashboard: 'Overview', players: 'Players', matches: 'Matches',
+  dashboard: 'Overview', players: 'Players', matches: 'Matches', honours: 'Honours',
   products: 'Products', orders: 'Orders', users: 'Members', notifications: 'Notifications',
 };
 
@@ -66,6 +68,7 @@ async function fetchSection(section) {
     }
     case 'players': return { players: await adminService.getPlayers() };
     case 'matches': return reviewMatches();
+    case 'honours': return listHonours();
     case 'products': return { products: await adminService.getProducts() };
     case 'orders': return { orders: await adminService.getOrders() };
     default: return { users: await adminService.getUsers() };
@@ -560,7 +563,7 @@ function AdminDashboardPage() {
               <div className="bg-swoosh-card border border-white/10 p-6">
                 <h3 className="text-lg uppercase tracking-[0.3em] text-white/70 mb-4">Quick Actions</h3>
                 <div className="grid gap-3">
-                  {['players', 'matches', 'products', 'orders', 'users'].map((section) => (
+                  {['players', 'matches', 'honours', 'products', 'orders', 'users'].map((section) => (
                     <button key={section} type="button" onClick={() => setActiveSection(section)} className="border border-white/10 px-4 py-3 text-left text-sm uppercase tracking-[0.2em] text-white/70 hover:border-swoosh-gold/30 hover:text-swoosh-gold transition-all">
                       Manage {sections[section]}
                     </button>
@@ -714,6 +717,7 @@ function AdminDashboardPage() {
         )}
 
         {activeSection === 'matches' && <MatchSync data={data} refetch={refetch}/>}
+        {activeSection === 'honours' && <HonoursManager titles={data} refetch={refetch} busy={busy} save={save}/>}
 
         {activeSection === 'products' && (
           <div className="space-y-8">

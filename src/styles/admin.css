@@ -1,3 +1,9 @@
+.office-honours { display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)) }
+.office-honours fieldset { display:grid; gap:18px; min-width:0 }
+.office .office-honours button[aria-pressed=true] { border-color:#dbb973; background:#302719; color:#dbb973 }
+.office-honours fieldset p { color:#bfb9ab; font:13px/1.4 Arial }
+.office-honours .honours { min-width:0 }
+.office-honours .honours h3 { font-size:clamp(22px,2.5vw,38px) }
 .office {
   display:grid; grid-template-columns:210px minmax(0,1fr); gap:4vw;
   max-width:1720px; margin:auto; padding:48px var(--gutter) 90px; color-scheme:dark;
