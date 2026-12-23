@@ -1,18 +1,15 @@
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { reviewMatches, syncMatches } from '../../../repositories/clubFeed';
+import { useQueryClient } from '@tanstack/react-query';
+import { syncMatches } from '../../../repositories/clubFeed';
 import { format } from '../../../services/fixtures';
 
 const eaUrl='https://proclubs.ea.com/api/fc/clubs/matches?platform=common-gen5&clubIds=671277&matchType=friendlyMatch&maxResultCount=10';
 const time = iso => format(iso,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' ICT';
 
-export default function MatchSync({accountId}) {
+export default function MatchSync({data,refetch}) {
   const client=useQueryClient();
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
-  const {data,refetch,isError}=useQuery({
-    queryKey:['admin',accountId,'club-review'],queryFn:reviewMatches,refetchInterval:30000,gcTime:0,
-  });
   const status=data?.state;
   const info=status?.summary;
   async function run(body={}) {
@@ -42,7 +39,7 @@ export default function MatchSync({accountId}) {
   }
   return <section className="office-sync">
     <h3>FT Leagues & EA Clubs</h3>
-    <p>{isError?'Status unavailable':status?.status} {status?.finished_at && time(status.finished_at)}</p>
+    <p>{status?.status} {status?.finished_at && time(status.finished_at)}</p>
     {info && <p>EA {info.ea || '—'} · {info.archived ?? '—'} archived · {info.verified ?? '—'} verified</p>}
     <button className="office-add" disabled={busy} onClick={()=>run()}>{busy?'Syncing…':'Sync FT now'}</button>
     <details open>

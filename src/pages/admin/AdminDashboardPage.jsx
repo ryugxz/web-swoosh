@@ -1,3 +1,4 @@
+import { reviewMatches } from '../../repositories/clubFeed';
 import MatchSync from './components/MatchSync';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
@@ -14,7 +15,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import ImageCropper from './components/ImageCropper';
 import { PLAYER_STATUSES, ROSTER_GROUPS, PRODUCT_CATEGORIES, GROUP_OPTIONS, GROUPED_POSITION_OPTIONS } from '../../constants';
-import { MATCH_STATUS, ORDER_STATUS, USER_ROLES, USER_STATUS } from '../../constants/types';
+import { ORDER_STATUS, USER_ROLES, USER_STATUS } from '../../constants/types';
 import { getPositionGroup, matchesPositionFilter } from '../../utils/playerPosition';
 
 const PLAYER_FORM_INITIAL_STATE = {
@@ -36,18 +37,6 @@ const PLAYER_FORM_INITIAL_STATE = {
   status: 'active',
 };
 
-const MATCH_FORM_INITIAL_STATE = {
-  league: '',
-  season: '',
-  matchday: '',
-  date: '',
-  home_team: '',
-  away_team: '',
-  home_score: '',
-  away_score: '',
-  status: MATCH_STATUS.SCHEDULED,
-};
-
 const PRODUCT_FORM_INITIAL_STATE = {
   name: '',
   description: '',
@@ -64,22 +53,6 @@ const NOTIFICATION_FORM_INITIAL_STATE = {
   profile_id: '',
 };
 
-const emptyMatchStats = {
-    player_id: '',
-    minutes: 0,
-    goals: 0,
-    assists: 0,
-    rating: 0,
-    shots: 0,
-    passes: 0,
-    dribbles: 0,
-    tackles: 0,
-    yellow_cards: 0,
-    red_cards: 0,
-    pass_accuracy: 0,
-    dribble_success: 0,
-  };
-
 const sections = {
   dashboard: 'Overview', players: 'Players', matches: 'Matches',
   products: 'Products', orders: 'Orders', users: 'Members', notifications: 'Notifications',
@@ -92,19 +65,11 @@ async function fetchSection(section) {
       return { stats, recentActivity };
     }
     case 'players': return { players: await adminService.getPlayers() };
-    case 'matches': {
-      const [matches, players] = await Promise.all([adminService.getMatches(), adminService.getPlayers()]);
-      return { matches, players };
-    }
+    case 'matches': return reviewMatches();
     case 'products': return { products: await adminService.getProducts() };
     case 'orders': return { orders: await adminService.getOrders() };
     default: return { users: await adminService.getUsers() };
   }
-}
-
-function localDateTime(date) {
-  const d = new Date(date);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
 function AdminDashboardPage() {
@@ -122,9 +87,10 @@ function AdminDashboardPage() {
   const { data, error: queryError, isLoading: loading, isFetching, refetch } = useQuery({
     queryKey: ['admin', account.id, activeSection],
     gcTime: 0, staleTime: 0,
+    refetchInterval: activeSection === 'matches' ? 30000 : false,
     queryFn: () => fetchSection(activeSection),
   });
-  const { stats, recentActivity = [], players = [], matches = [], products = [], orders = [], users = [] } = data ?? {};
+  const { stats, recentActivity = [], players = [], products = [], orders = [], users = [] } = data ?? {};
   const members = users.filter(u => [u.email, u.username, u.display_name].join(' ').toLowerCase().includes(memberSearch.trim().toLowerCase()));
   const visibleOrders = orders.filter(o => !orderFilter || o.status === orderFilter);
   const error = actionError || queryError?.message;
@@ -144,7 +110,6 @@ function AdminDashboardPage() {
   const loadAdminData = async () => {
     setError('');
     if (activeSection === 'players') client.invalidateQueries({ queryKey: ['squad'] });
-    if (activeSection === 'matches') client.invalidateQueries({ queryKey: ['upcoming-matches'] });
     const result = await refetch();
     if (!result.error) setNotificationMessage('Changes saved.');
   };
@@ -180,19 +145,7 @@ function AdminDashboardPage() {
     minutes_played: 0,
   });
 
-  const [matchForm, setMatchForm] = useState(MATCH_FORM_INITIAL_STATE);
-  const [matchEditId, setMatchEditId] = useState(null);
-  const [matchSearch, setMatchSearch] = useState('');
-  const [selectedMatchStatsId, setSelectedMatchStatsId] = useState('');
-  const [matchStatsForm, setMatchStatsForm] = useState(emptyMatchStats);
   const statsRequest = useRef(0);
-  const matchStats = useQuery({
-    queryKey: ['admin', account.id, 'match-stats', selectedMatchStatsId],
-    enabled: activeSection === 'matches' && Boolean(selectedMatchStatsId),
-    queryFn: () => adminService.getMatchStats(selectedMatchStatsId),
-    gcTime: 0, staleTime: 0,
-  });
-
   const [productForm, setProductForm] = useState(PRODUCT_FORM_INITIAL_STATE);
   const [productEditId, setProductEditId] = useState(null);
   const [productSearch, setProductSearch] = useState('');
@@ -255,14 +208,6 @@ function AdminDashboardPage() {
     const start = (playerPage - 1) * playerPageSize;
     return filteredPlayers.slice(start, start + playerPageSize);
   }, [filteredPlayers, playerPage, playerPageSize]);
-
-  const filteredMatches = useMemo(() => {
-    const query = matchSearch.toLowerCase();
-    return matches.filter((match) => {
-      const haystack = `${match.home_team || ''} ${match.away_team || ''} ${match.league || ''} ${match.season || ''}`.toLowerCase();
-      return haystack.includes(query);
-    });
-  }, [matches, matchSearch]);
 
   const filteredProducts = useMemo(() => {
     const query = productSearch.toLowerCase();
@@ -386,72 +331,6 @@ function AdminDashboardPage() {
       await loadAdminData();
     } catch (err) {
       setError(err.message || 'Unable to delete player.');
-    }
-  };
-
-  const handleMatchChange = (event) => {
-    const { name, value } = event.target;
-    setMatchForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const resetMatchForm = () => {
-    setMatchEditId(null);
-    setMatchForm(MATCH_FORM_INITIAL_STATE);
-  };
-
-  const handleMatchSubmit = async (event) => {
-    event.preventDefault();
-    try {
-      const payload = {
-        league: matchForm.league.trim(),
-        season: matchForm.season.trim(),
-        matchday: matchForm.matchday.trim(),
-        date: new Date(matchForm.date).toISOString(),
-        home_team: matchForm.home_team.trim(),
-        away_team: matchForm.away_team.trim(),
-        home_score: matchForm.home_score !== '' ? Number(matchForm.home_score) : null,
-        away_score: matchForm.away_score !== '' ? Number(matchForm.away_score) : null,
-        status: matchForm.status,
-      };
-
-      if (matchEditId) {
-        await adminService.updateMatch(matchEditId, payload);
-      } else {
-        await adminService.createMatch(payload);
-      }
-      resetMatchForm();
-      setEditor('');
-      await loadAdminData();
-    } catch (err) {
-      setError(err.message || 'Unable to save match.');
-    }
-  };
-
-  const handleEditMatch = (match) => {
-    setMatchEditId(match.id);
-    setMatchForm({
-      league: match.league || '',
-      season: match.season || '',
-      matchday: String(match.matchday ?? ''),
-      date: match.date ? localDateTime(match.date) : '',
-      home_team: match.home_team || '',
-      away_team: match.away_team || '',
-      home_score: match.home_score ?? '',
-      away_score: match.away_score ?? '',
-      status: match.status || MATCH_STATUS.SCHEDULED,
-    });
-    setEditor('matches');
-    window.scrollTo(0, 0);
-  };
-
-  const handleDeleteMatch = async () => {
-    if (!confirmDelete?.id) return;
-    try {
-      await adminService.deleteMatch(confirmDelete.id);
-      setConfirmDelete(null);
-      await loadAdminData();
-    } catch (err) {
-      setError(err.message || 'Unable to delete match.');
     }
   };
 
@@ -603,49 +482,6 @@ function AdminDashboardPage() {
       await handlePlayerStatsSelect(selectedPlayerStatsId);
     } catch (err) {
       setError(err.message || 'Unable to update player stats.');
-    }
-  };
-
-  const handleMatchStatsChange = (event) => {
-    const { name, value } = event.target;
-    if (name === 'player_id') {
-      const row = matchStats.data?.find(item => item.player_id === value);
-      const fields = Object.entries(emptyMatchStats).map(([key, fallback]) => [key, row?.[key] ?? fallback]);
-      setMatchStatsForm({ ...Object.fromEntries(fields), player_id: value });
-      return;
-    }
-    setMatchStatsForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleMatchStatsSubmit = async (event) => {
-    event.preventDefault();
-    if (!selectedMatchStatsId || !matchStatsForm.player_id) return;
-
-    try {
-      const payload = {
-        match_id: selectedMatchStatsId,
-        player_id: matchStatsForm.player_id,
-        minutes: Number(matchStatsForm.minutes) || 0,
-        goals: Number(matchStatsForm.goals) || 0,
-        assists: Number(matchStatsForm.assists) || 0,
-        rating: Number(matchStatsForm.rating) || null,
-        shots: Number(matchStatsForm.shots) || 0,
-        passes: Number(matchStatsForm.passes) || 0,
-        dribbles: Number(matchStatsForm.dribbles) || 0,
-        tackles: Number(matchStatsForm.tackles) || 0,
-        yellow_cards: Number(matchStatsForm.yellow_cards) || 0,
-        red_cards: Number(matchStatsForm.red_cards) || 0,
-        pass_accuracy: Number(matchStatsForm.pass_accuracy) || 0,
-        dribble_success: Number(matchStatsForm.dribble_success) || 0,
-      };
-
-      await adminService.upsertMatchPlayerStats(payload);
-      setMatchStatsForm(emptyMatchStats);
-      await matchStats.refetch();
-      setNotificationMessage('Match stats saved.');
-      setError('');
-    } catch (err) {
-      setError(err.message || 'Unable to save match player stats.');
     }
   };
 
@@ -877,74 +713,7 @@ function AdminDashboardPage() {
           </div>
         )}
 
-        {activeSection === 'matches' && (
-          <div className="space-y-8">
-            <MatchSync accountId={account.id}/>
-            <button className="office-add" onClick={() => {
-              resetMatchForm();
-              setEditor(editor === 'matches' ? '' : 'matches');
-            }}>{editor === 'matches' ? 'Close form' : '+ Add match'}</button>
-            {editor === 'matches' && (
-            <div className="bg-swoosh-card border border-white/10 p-6">
-              <h3 className="text-xl uppercase tracking-[0.3em] mb-6">{matchEditId ? 'Edit Match' : 'Create Match'}</h3>
-              <form onSubmit={e => { e.preventDefault(); save(() => handleMatchSubmit(e)); }} className="grid gap-4 md:grid-cols-2">
-                <input name="league" value={matchForm.league} onChange={handleMatchChange} placeholder="League" className="bg-black border border-white/10 p-3" />
-                <input name="season" value={matchForm.season} onChange={handleMatchChange} placeholder="Season" className="bg-black border border-white/10 p-3" />
-                <input name="matchday" value={matchForm.matchday} onChange={handleMatchChange} placeholder="Matchday" className="bg-black border border-white/10 p-3" />
-                <input name="date" type="datetime-local" required aria-label="Kickoff (local time)" value={matchForm.date} onChange={handleMatchChange} className="bg-black border border-white/10 p-3" />
-                <input name="home_team" value={matchForm.home_team} onChange={handleMatchChange} placeholder="Home team" className="bg-black border border-white/10 p-3" required />
-                <input name="away_team" value={matchForm.away_team} onChange={handleMatchChange} placeholder="Away team" className="bg-black border border-white/10 p-3" required />
-                <input name="home_score" min="0" type="number" value={matchForm.home_score} onChange={handleMatchChange} placeholder="Home score" className="bg-black border border-white/10 p-3" />
-                <input name="away_score" min="0" type="number" value={matchForm.away_score} onChange={handleMatchChange} placeholder="Away score" className="bg-black border border-white/10 p-3" />
-                <select name="status" value={matchForm.status} onChange={handleMatchChange} className="bg-black border border-white/10 p-3 md:col-span-2">
-                  {Object.values(MATCH_STATUS).map((status) => <option key={status} value={status}>{status}</option>)}
-                </select>
-                <div className="md:col-span-2 flex gap-3">
-                  <button disabled={busy} type="submit" className="bg-swoosh-gold text-black px-6 py-3 uppercase tracking-[0.3em] text-sm">{matchEditId ? 'Update Match' : 'Create Match'}</button>
-                  {matchEditId && <button type="button" onClick={() => { resetMatchForm(); setEditor(''); }} className="border border-white/10 px-6 py-3 uppercase tracking-[0.3em] text-sm">Cancel</button>}
-                </div>
-              </form>
-            </div>)}
-
-            <div className="bg-swoosh-card border border-white/10 p-6">
-              <input value={matchSearch} onChange={(event) => setMatchSearch(event.target.value)} placeholder="Search matches" className="w-full bg-black border border-white/10 p-3 mb-6" />
-              {filteredMatches.length ? filteredMatches.map((match) => (
-                <div key={match.id} className="border border-white/10 p-4 mb-4">
-                  <div className="flex flex-col md:flex-row justify-between gap-3">
-                    <div>
-                      <p className="font-semibold">{match.home_team} vs {match.away_team}</p>
-                      <p>{match.date && new Date(match.date).toLocaleString()} · {match.status} · {match.home_score ?? '–'} : {match.away_score ?? '–'}</p>
-                      <p className="text-sm text-white/50">{match.league} • {match.season} • {match.matchday}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => handleEditMatch(match)} className="border border-white/10 px-3 py-2 text-xs uppercase tracking-[0.3em]">Edit</button>
-                      <button type="button" onClick={() => setConfirmDelete({ type: 'match', id: match.id, title: 'Delete match', message: 'This will remove the match record.' })} className="border border-red-500/30 px-3 py-2 text-xs uppercase tracking-[0.3em] text-red-300">Delete</button>
-                      <button type="button" disabled={busy} onClick={() => { setSelectedMatchStatsId(selectedMatchStatsId === match.id ? '' : match.id); setMatchStatsForm(emptyMatchStats); }} className="border border-swoosh-gold/30 px-3 py-2 text-xs uppercase tracking-[0.3em] text-swoosh-gold">Stats</button>
-                    </div>
-                  </div>
-                  {selectedMatchStatsId === match.id && (
-                    <form onSubmit={e => { e.preventDefault(); save(() => handleMatchStatsSubmit(e)); }} className="mt-4 grid gap-4 md:grid-cols-2">
-                      {matchStats.isError && <button type="button" onClick={() => matchStats.refetch()}>Stats unavailable · Retry</button>}
-                      <select required disabled={busy || !matchStats.isSuccess || matchStats.isFetching} name="player_id" value={matchStatsForm.player_id} onChange={handleMatchStatsChange} className="bg-black border border-white/10 p-3">
-                        <option value="">Select player</option>
-                        {players.map((player) => <option key={player.id || player.playerId} value={player.id}>{player.nickname || [player.first_name, player.last_name].filter(Boolean).join(' ')}</option>)}
-                      </select>
-                      {matchStatsForm.player_id && Object.entries(matchStatsForm).filter(([key]) => key !== 'player_id').map(([key, value]) => (
-                        <div key={key}>
-                          <label className="block text-[10px] uppercase tracking-[0.3em] text-white/40 mb-2">{key.replace(/_/g, ' ')}</label>
-                          <input type="number" min="0" step="any" name={key} value={value} onChange={handleMatchStatsChange} className="w-full bg-black border border-white/10 p-3" />
-                        </div>
-                      ))}
-                      <div className="md:col-span-2 flex gap-3">
-                        <button disabled={busy || !matchStatsForm.player_id || !matchStats.isSuccess} type="submit" className="bg-swoosh-gold text-black px-6 py-3 uppercase tracking-[0.3em] text-sm">Save Match Stats</button>
-                      </div>
-                    </form>
-                  )}
-                </div>
-              )) : <EmptyState title="No matches found" description="Create your first fixture." />}
-            </div>
-          </div>
-        )}
+        {activeSection === 'matches' && <MatchSync data={data} refetch={refetch}/>}
 
         {activeSection === 'products' && (
           <div className="space-y-8">
@@ -1078,7 +847,6 @@ function AdminDashboardPage() {
           onConfirm={() => save(() => {
             if (confirmDelete?.action) return confirmDelete.action();
             if (confirmDelete?.type === 'player') return handleDeletePlayer();
-            if (confirmDelete?.type === 'match') return handleDeleteMatch();
             if (confirmDelete?.type === 'product') return handleDeleteProduct();
             return null;
           })}
