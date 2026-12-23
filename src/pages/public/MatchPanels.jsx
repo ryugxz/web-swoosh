@@ -115,14 +115,9 @@ function Pitch({totals}) {
   </>;
 }
 
-// Public tournament squad cards, keyed by club and unique EA display name.
-const registration = import.meta.env.DEV
-  ? Object.values(import.meta.glob('./roster*.local.json', {eager:true, import:'default'}))[0]
-  : null;
-
 function LineupPlayer({p,team,squad}) {
   const name = p.playername.toLowerCase();
-  const ft = registration?.[team._id]?.[name];
+  const ft = p;
   const matches = team._id === clubId ? squad.filter(member=>member.name.toLowerCase()===name) : [];
   const member = matches.length === 1 ? matches[0] : null;
   const portrait = member?.photo_url ? member : {name:p.playername, photo_url:ft?.photo};
@@ -152,7 +147,7 @@ function Sidebar({match,stats,round}) {
       <h2>{match.team[side]?.name}</h2>
       {players.length ? <>
         <p>EA Clubs · {players.length} recorded players · Rating</p>
-        {registration && <p>Shirt numbers · FT tournament squad</p>}
+        {players.some(p=>p.number!=null) && <p>Shirt numbers · FT tournament squad</p>}
         {players.map(p=><LineupPlayer key={p.playername} p={p} team={match.team[side]} squad={squad}/>)}
       </> : <p>Lineup unavailable for this match.</p>}
     </>}
@@ -179,7 +174,7 @@ export function Matchday({match,previous,round}) {
           </> : <>
             <h2>Full <i>time</i></h2>
             <Metrics totals={match.fullTime.map(goals=>({goals}))} fields={{goals:'Goals'}}/>
-            <p>FT Leagues · No verified EA stats for this match.</p>
+            <p>{match.reportsError ? 'Player stats temporarily unavailable' : 'FT Leagues · No verified EA stats for this match.'}</p>
           </>}
         </section>
         {!stats && <Performance match={match} previous={previous}/>}

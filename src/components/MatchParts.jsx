@@ -24,7 +24,7 @@ export function Stats({ match, compact }) {
   const players = ordered(stats.players);
   const table = <div className="mt-stats" tabIndex={0}>
     <table>
-      <caption>EA Clubs · Player stats · Local preview</caption>
+      <caption>EA Clubs · Player stats</caption>
       <thead><tr>{['Player','Position','Rating','Goals','Assists','Shots','Passes','Tackles','Saves'].map(h => <th key={h}>{h}</th>)}</tr></thead>
       <tbody>{players.map(p => <tr key={p.playername}>
         <th>{p.playername}</th><td>{p.pos}</td><td>{p.rating}</td>

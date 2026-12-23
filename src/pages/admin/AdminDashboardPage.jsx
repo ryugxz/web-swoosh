@@ -1,3 +1,4 @@
+import MatchSync from './components/MatchSync';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import '../../styles/admin.css';
@@ -878,6 +879,7 @@ function AdminDashboardPage() {
 
         {activeSection === 'matches' && (
           <div className="space-y-8">
+            <MatchSync accountId={account.id}/>
             <button className="office-add" onClick={() => {
               resetMatchForm();
               setEditor(editor === 'matches' ? '' : 'matches');

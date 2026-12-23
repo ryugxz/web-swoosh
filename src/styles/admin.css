@@ -45,3 +45,9 @@
   .office .fixed>div.relative { width:90vw }
   .office .fixed .bg-swoosh-card { margin:0 }
 }
+
+.office-sync { display:grid; gap:12px; border:var(--line); background:#181713; padding:22px; border-radius:10px }
+.office-sync label { display:grid; gap:6px; border-top:var(--line); padding-top:14px }
+.office-sync summary,.office-sync a { cursor:pointer; color:var(--champagne) }
+.office-sync button { justify-self:start }
+.office-sync select,.office-sync input { width:100%; min-width:0 }

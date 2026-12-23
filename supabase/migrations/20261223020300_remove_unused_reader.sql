@@ -1,0 +1,1 @@
+alter table public.club_scheduler drop column reader_token;

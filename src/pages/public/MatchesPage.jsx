@@ -1,3 +1,4 @@
+import { reportsQuery } from '../../services/matchStats';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { clubId, format, fixturesQuery, hasScore } from '../../services/fixtures';
@@ -32,7 +33,9 @@ export default function MatchesPage() {
   const {matchId} = useParams();
   const [params,setParams] = useSearchParams();
   const {data: all = [], dataUpdatedAt: updated, isLoading, isError, refetch} = useQuery(fixturesQuery);
-  const data = all.filter(m => m.team.some(t => t?._id === clubId));
+  const {data:reports={},isError:reportsError} = useQuery(reportsQuery);
+  const data = all.filter(m => m.team.some(t => t?._id === clubId))
+    .map(m=>({...m,report:reports[m.matchId],reportsError}));
   const [venue,setVenue] = useState('All venues');
   const results = data.filter(hasScore).reverse();
   const fixtures = data.filter(m => !hasScore(m));

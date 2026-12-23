@@ -1,8 +1,11 @@
-import { hasScore } from './fixtures';
+import { readReports } from '../repositories/clubFeed';
+import { clubId, hasScore } from './fixtures';
 
-const preview = import.meta.env.DEV
-  ? Object.values(import.meta.glob('../pages/public/stats*.local.json', { eager: true, import: 'default' }))[0]
-  : null;
+export const reportsQuery = {
+  queryKey:['club-reports'],
+  staleTime:60000, refetchInterval:60000,
+  queryFn: readReports,
+};
 
 const ranks = { goalkeeper: 0, defender: 1, midfielder: 2, forward: 3 };
 
@@ -11,7 +14,8 @@ export function ordered(players) {
 }
 
 export function matchStats(match) {
-  if (!hasScore(match) || preview?.id !== match.matchId || preview.kickoff !== match.kickOff ||
-      !match.team.every((t,i) => t?._id === preview.teams[i] && match.fullTime[i] === preview.score[i])) return null;
-  return preview;
+  const report = match.report;
+  if (!hasScore(match) || report?.id !== match.matchId || report.kickoff !== match.kickOff ||
+      !match.team.every((t,i) => t?._id === report.teams[i] && match.fullTime[i] === report.score[i])) return null;
+  return {...report, players:report.squads[match.team.findIndex(t=>t?._id===clubId)] ?? []};
 }
