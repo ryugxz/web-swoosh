@@ -1,6 +1,6 @@
 const leagues = [
-  ['FIFA Thailand', 'EA FC Clubs · Thailand', 'https://ftleagues.com/'],
-  ['TEL Super League', 'Thailand Esports League', 'https://www.telsuperleague.com/'],
+  ['FIFA Thailand', 'FTLeagues', 'https://ftleagues.com/'],
+  ['TEL', 'Thailand EAFC League', 'https://www.telsuperleague.com/'],
 ];
 
 export default function LeagueSection() {
