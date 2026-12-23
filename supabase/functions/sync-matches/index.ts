@@ -8,14 +8,9 @@ const ftBase='https://api.ftleagues.com/api/';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info'};
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:cors});
 async function get(path:string) {
-  const client=path.startsWith('https://proclubs.ea.com/') ? Deno.createHttpClient({http2:false}) : undefined;
-  try {
-  const res=await fetch(path,{client,signal:AbortSignal.timeout(10000)});
+  const res=await fetch(path,{signal:AbortSignal.timeout(10000)});
   if (!res.ok) throw Error('HTTP '+res.status);
-  const body=await res.text();
-  if (!body.trim()) throw Error('Empty body');
-  return JSON.parse(body);
-  }finally{client?.close()}
+  return res.json();
 }
 async function allowed(req:Request){
   const secret=req.headers.get('x-sync-token');
@@ -45,16 +40,14 @@ Deno.serve(async req=>{
   if(!lock.data?.length) return reply({error:'Sync busy'},409);
   let phase='EA';
   try {
-    let ea='ok';
-    try{
-      const response=edit?.games ?? await get('https://proclubs.ea.com/api/fc/clubs/matches?platform=common-gen5&clubIds=671277&matchType=friendlyMatch&maxResultCount=10');
-      if(!Array.isArray(response)||response.length>10) throw Error('Invalid data');
-      const clean=response.map(cleanGame).filter(Boolean);
-      if(edit?.games && !clean.length) throw Error('Invalid data');
-      if(edit?.games) ea='imported';
-      if(clean.length) await db.from('club_games').upsert(clean,{ignoreDuplicates:true}).throwOnError();
-      else ea='empty';
-    }catch(e){if(edit?.games) throw e; ea=/^(HTTP [0-9]+|Empty body)$/.test(e.message) ? e.message : e.name;console.error('EA',e.name,e.message?.slice(-210))}
+    let ea='archive';
+    if (edit?.games) {
+      if (!Array.isArray(edit.games) || edit.games.length>10) throw Error('Invalid data');
+      const clean=edit.games.map(cleanGame).filter(Boolean);
+      if (!clean.length) throw Error('No friendly matches');
+      await db.from('club_games').upsert(clean,{ignoreDuplicates:true}).throwOnError();
+      ea='imported';
+    }
     phase='FT fixtures';
     const calendar=await get(ftBase+'tournaments/fixtures/'+tournament);
     const fixtures=calendar.filter(m=>m.team?.some(t=>t?._id==='6609798d55398026bf3eac3b'));
@@ -62,7 +55,12 @@ Deno.serve(async req=>{
     phase='archive';
     const {data:old}=await db.from('club_review').select('*').throwOnError();
     const {data:reg}=await db.from('club_registration').select('roster').eq('tournament',tournament).maybeSingle().throwOnError();
-    const {data:games}=await db.from('club_games').select('*').order('kickoff',{ascending:false}).limit(1000).throwOnError();
+    const games=[];
+    for(let offset=0;;offset+=100){
+      const {data:page}=await db.from('club_games').select('*').order('id').range(offset,offset+99).throwOnError();
+      games.push(...page);
+      if(page.length<100) break;
+    }
     const batch=[];
     let pending=0,changed=false;
     for(const fixture of fixtures){

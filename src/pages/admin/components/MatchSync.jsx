@@ -44,11 +44,11 @@ export default function MatchSync({accountId}) {
     <h3>FT Leagues & EA Clubs</h3>
     <p>{isError?'Status unavailable':status?.status} {status?.finished_at && time(status.finished_at)}</p>
     {info && <p>EA {info.ea || '—'} · {info.archived ?? '—'} archived · {info.verified ?? '—'} verified</p>}
-    <button className="office-add" disabled={busy} onClick={()=>run()}>{busy?'Syncing…':'Sync now'}</button>
-    <details>
+    <button className="office-add" disabled={busy} onClick={()=>run()}>{busy?'Syncing…':'Sync FT now'}</button>
+    <details open>
       <summary>Import EA friendly matches</summary>
       <a href={eaUrl} target="_blank" rel="noreferrer">Open EA data ↗</a>
-      <p>Save the JSON file and select it here. Only Swoosh friendly matches are accepted.</p>
+      <p>Save the latest 10 games as JSON and select the file here. Only Swoosh friendly matches are accepted.</p>
       <input type="file" disabled={busy} accept=".json,application/json" onChange={upload}/>
     </details>
     <p role="status">{message}</p>

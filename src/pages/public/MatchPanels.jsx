@@ -117,14 +117,13 @@ function Pitch({totals}) {
 
 function LineupPlayer({p,team,squad}) {
   const name = p.playername.toLowerCase();
-  const ft = p;
   const matches = team._id === clubId ? squad.filter(member=>member.name.toLowerCase()===name) : [];
   const member = matches.length === 1 ? matches[0] : null;
-  const portrait = member?.photo_url ? member : {name:p.playername, photo_url:ft?.photo};
+  const portrait = member?.photo_url ? member : {name:p.playername, photo_url:p.photo};
   return <div className="mp-player">
     <PlayerPortrait player={portrait}/>
     <div><small>{p.pos}</small><strong>
-      {ft?.number != null && <span className="mp-number">{ft.number}.</span>}{p.playername}
+      {p.number != null && <span className="mp-number">{p.number}.</span>}{p.playername}
     </strong></div>
     <small>{+p.goals>0 && p.goals+' G '}{+p.assists>0 && p.assists+' A'}</small>
     <b>{p.rating}</b>
