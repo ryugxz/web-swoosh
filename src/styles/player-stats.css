@@ -1,0 +1,39 @@
+.mc-player-stats {
+  margin-top:clamp(16px,2vw,32px);
+  padding:clamp(16px,2vw,36px);
+  border:var(--line);
+  background:#151513;
+  border-radius:12px;
+}
+.ps-heading,.ps-name { display:flex; align-items:center; gap:10px }
+.ps-heading { flex-wrap:wrap; margin-bottom:24px }
+.ps-heading h2 { margin:7px 0 0; color:white }
+.ps-heading select { min-height:42px; border-radius:6px }
+.ps-heading select:focus-visible { outline:2px solid var(--champagne); outline-offset:2px }
+.mt .mc-player-stats table { border-collapse:collapse; font-variant-numeric:tabular-nums; white-space:normal }
+.mt .mc-player-stats :is(th,td) { text-align:center; padding:10px 5px; overflow-wrap:anywhere }
+.mt .mc-player-stats th:first-child { position:static; background:transparent; text-align:left }
+.mc-player-stats thead th,.mc-player-stats thead th:first-child {
+  background:#22201b;
+  color:#e2d6be;
+  font-size:12px;
+  padding-block:15px;
+}
+.mc-player-stats tbody tr:hover { background:#dbb97309 }
+.mt .mc-player-stats td:nth-child(2) { color:#bab6ad; text-transform:capitalize }
+.mc-player-stats td b { display:inline-block; border-radius:5px; padding:5px 10px; background:#302a1d; color:var(--champagne) }
+.mc-player-stats td .ps-high { background:var(--champagne); color:#151513 }
+.ps-name i { font:21px var(--display); min-width:26px; text-align:center }
+.ps-name .fc-portrait { width:42px; height:42px; border-radius:50% }
+@media(max-width:900px){
+  .mc-player-stats table,.mc-player-stats tbody { display:block }
+  .mc-player-stats thead { position:absolute; clip-path:inset(100%); width:1px; height:1px; overflow:hidden }
+  .mc-player-stats tr { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:10px 0; border-top:var(--line) }
+  .mc-player-stats tbody th { grid-column:1/4 }
+  .mt .mc-player-stats td:nth-child(2) { grid-row:1; grid-column:4; text-align:right; font-size:11px; align-self:center }
+  .mt .mc-player-stats :is(td,th) { border:none; padding:7px 0 }
+  .mc-player-stats td:not(:nth-child(2))::before { content:attr(data-label); display:block; color:#aba79e; font-size:11px; margin-bottom:4px }
+  .mc-player-stats td b { padding:0 6px }
+  .ps-name { gap:5px }
+  .ps-name .fc-portrait { width:34px; height:34px }
+}

@@ -130,6 +130,11 @@
 .mp-clubs .fc-brand span { width:25px; height:36px }
 .mp-player .fc-portrait { width:44px; height:48px; border-radius:50% }
 .mp-player .mp-number { color:var(--champagne); margin-right:6px }
+.mp-unit { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px; border-top:var(--line); padding:17px 0 }
+.mp-unit h3 { font:23px var(--display); margin:0 }
+.mp-unit span { border-radius:25px; padding:6px 11px; background:#dbb97315; color:var(--champagne); font-size:12px }
+.mc .mp-warning { padding:12px; color:#ffda9e; border-left:2px solid var(--champagne); background:#dbb97312 }
+.mp-columns .mp-player { grid-template-columns:auto minmax(0,1fr) auto auto }
 @media(max-width:600px){
   .mp-metrics b,.mp-share b { font-size:14px }
   .mp-metrics b[data-lead=true]::before,.mp-share b[data-lead=true]::before { left:0; width:5px; height:5px }

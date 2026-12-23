@@ -1,0 +1,93 @@
+.public{width:100%;max-width:none}
+.public nav,.public .heading{width:94%;margin:auto}
+.public .heading{padding:12px 0;position:absolute;left:3%;z-index:1}
+.public h1{font:700 12px Arial;letter-spacing:2px;text-transform:uppercase}
+.public select{font-size:13px;border-radius:6px}
+.banner{display:flex;align-items:end;padding:0 3% 20px;min-height:clamp(450px,37vw,760px);background:linear-gradient(#09080770,transparent 35%,#0a0907a6),url('../../src/assets/images/roster/captains.webp') center 17%/cover}
+.glass{display:grid;grid-template-columns:2fr 1fr;align-items:center;width:100%;background:#1b150cbf;backdrop-filter:blur(18px);border:1px solid #dbb97344;border-radius:9px;padding:1.4vw 2vw}
+.team,.clubs,.person,.unit,.options,.options button,.stats th div,.other{display:flex;align-items:center}
+.team{font:normal 4.1vw/1.2 Georgia;text-transform:uppercase;gap:1vw;letter-spacing:-.05em}
+.team+.team{margin-top:.5vw}
+.team i{margin-left:auto;padding-right:3vw;font-style:normal}
+.team img,.team .badge{width:4.6vw;height:4.6vw;font-size:1.1vw}
+.team img{background:#f2ebd9;object-position:center;border-radius:6px;object-fit:cover}
+.meta{text-align:center;font-size:13px;color:#d4cec4;border-left:var(--line)}
+.meta small{display:inline-block;padding:6px 14px;color:#201606;background:var(--gold);border-radius:30px}
+.meta strong{display:block;color:white;margin:10px 0 3px}
+.report,.stats{width:min(1380px,94%);margin:32px auto}
+.report{display:grid;grid-template-columns:1.6fr 1fr;align-items:start;gap:24px}
+.result section{background:#151513;border:var(--line);border-radius:12px;padding:clamp(16px,2vw,36px);min-width:0}
+.result h2{font-size:clamp(28px,2.3vw,42px)}
+.clubs{justify-content:space-around;margin:4px 0 28px}
+.clubs div{display:grid;justify-items:center;width:42%;gap:15px;font-weight:bold;font-size:14px}
+.clubs img,.sides img{transform:scale(1.55)}
+.share{display:block;background:#544539;border-radius:7px;margin-top:22px;width:100%}
+.compare{display:grid;grid-template-columns:24% 52% 24%;text-align:center;align-items:center;font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:14px 0}
+.compare+.compare{border-top:var(--line)}
+.compare strong{position:relative;font:18px Georgia}
+.lead:after{content:'';position:absolute;top:40%;left:5%;width:6px;height:6px;background:var(--gold);border-radius:50%}
+.lead:last-child:after{left:auto;right:5%;background:white}
+.result p{font-size:12px}
+.result details{padding:0}
+.result summary{list-style:none;color:#fff;padding:17px 0;font:25px Georgia}
+.result summary:after{content:'+';float:right;color:var(--gold)}
+.result details[open] summary:after{content:'−'}
+.options{margin-bottom:22px}
+.options button{flex:1;justify-content:center;gap:10px;height:52px;font-size:14px;border-bottom:var(--line);font-weight:bold}
+.options button[aria-pressed=true]{border-bottom:3px solid var(--gold)}
+.sides{gap:10px}
+.sides button{border:var(--line);border-radius:6px}
+.sides button[aria-pressed=true]{background:#dbb97312;border:1px solid var(--gold)}
+.sides img,.sides .badge{width:26px;height:28px;font-size:8px}
+.unit,.other{justify-content:space-between;border-top:var(--line);margin-top:18px;padding:16px 0;gap:4px}
+.unit h3{font:23px Georgia;margin:0}
+.unit span{border-radius:30px;color:var(--gold);background:#30291c;padding:6px 10px;font-size:12px}
+.person{gap:12px;padding:11px 0;border-top:var(--line);font-size:14px;font-weight:bold}
+.person small{display:block;font:12px Arial;color:#bbb6ae;letter-spacing:0;margin-bottom:3px}
+.person i,.stats th i{font:21px Georgia;width:26px;text-align:center}
+.person span:not(.face){margin-left:auto;font:12px Arial}
+.face{width:42px;height:42px;display:inline-block;border-radius:50%;object-fit:cover;object-position:top;background:#302c26 center/200% auto no-repeat}
+.other b{white-space:nowrap}
+.stats header{margin-bottom:24px}
+.stats h2{margin-top:7px}
+.stats table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.stats th,.stats td{text-align:center;padding:10px 4px;border-top:var(--line)}
+.stats th div{gap:10px}
+.stats th:first-child{text-align:left}
+.stats thead th{background:#22201b;color:#e2d6be;font-size:12px;padding-block:15px}
+.stats tr:hover{background:#dbb97309}
+.stats td b{display:inline-block;border-radius:5px;padding:5px 10px;background:#302a1d}
+.stats td .high{background:var(--gold);color:#151513}
+.stats td:nth-child(2){color:#bab6ad}
+@media(max-width:1000px){
+ .report{grid-template-columns:1.2fr 1fr;gap:12px}
+ .person{gap:6px}.compare{padding:19px 0}
+}
+@media(max-width:800px){
+ .report{grid-template-columns:1fr}.result section{padding:16px}
+ .banner{background-position:68% top;min-height:440px}
+ .glass{grid-template-columns:1fr;padding:14px}
+ .team{font-size:6vw;gap:10px}.team img,.team .badge{width:38px;height:38px;font-size:10px}
+ .meta{border-left:0;border-top:var(--line);margin-top:12px;padding-top:10px;font-size:12px}
+ .meta small{font-size:9px;margin-right:10px;padding:4px 8px}.meta strong{display:inline-block;margin:0 0 5px}
+ .meta br{display:none}.meta{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+ .meta strong{margin:0}.compare{padding:13px 0}
+ .stats table,.stats tbody{display:block}
+ .stats thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ .stats tr{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0;border-top:var(--line)}
+ .stats tbody th{grid-column:1/4}.stats td:nth-child(2){grid-row:1;grid-column:4;text-align:right;font-size:11px;align-self:center}
+ .stats td,.stats th{border:none;padding:7px 0}
+ .stats td:not(:nth-child(2)):before{content:attr(data-label);display:block;color:#aba79e;font-size:11px;margin-bottom:4px}
+ .stats td b{padding:0 6px}.stats header{flex-wrap:wrap}.stats select{width:auto}
+}
+@media(max-width:560px){
+ .public .heading{flex-direction:row;align-items:center;gap:4px}
+ .public h1{font-size:10px;letter-spacing:1px}
+ .public select{width:auto;max-width:65%;padding:9px 5px;font-size:12px}
+ .banner{background-size:auto 100%;background-position:75% top}
+ .report,.stats{margin:16px auto}
+ .team{font-size:6.4vw}.team img,.team .badge{height:30px;width:30px;font-size:8px}
+ .person{font-size:13px}.face{width:34px;height:34px}.unit h3{font-size:20px}
+ .compare{letter-spacing:0;font-size:10px}.clubs div{font-size:12px}
+ .stats th div{gap:5px}
+}

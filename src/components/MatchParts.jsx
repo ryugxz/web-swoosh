@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { matchStats, ordered } from '../services/matchStats';
 import { clubId } from '../services/fixtures';
 import logo from '../assets/images/logo-swoosh.png';
+import PlayerStats from './PlayerStats';
 
 export function ClubBadge({ team }) {
   const [failed, setFailed] = useState(false);
@@ -18,9 +19,11 @@ export function Team({ team, badgeOnly }) {
   </span>;
 }
 
-export function Stats({ match, compact }) {
+export function Stats({ match, compact, lineup }) {
   const stats = matchStats(match);
-  if (!stats) return null;
+  if (!stats?.players?.length) return null;
+  if (!compact) return <PlayerStats key={match.matchId} players={stats.players}
+    team={match.team.find(t=>t?._id===clubId)?.name} lineup={lineup}/>;
   const players = ordered(stats.players);
   const table = <div className="mt-stats" tabIndex={0}>
     <table>
@@ -33,5 +36,5 @@ export function Stats({ match, compact }) {
       </tr>)}</tbody>
     </table>
   </div>;
-  return compact ? <details className="mt-quick"><summary>Player stats</summary>{table}</details> : table;
+  return <details className="mt-quick"><summary>Player stats</summary>{table}</details>;
 }

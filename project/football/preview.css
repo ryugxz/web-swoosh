@@ -1,0 +1,9 @@
+.sync{max-width:1050px}
+.sync .scenario{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--gold)}
+.scenario select{margin-left:auto;color:white}
+.sample{color:var(--gold);padding:15px 0;text-decoration:underline}
+@media(max-width:760px){
+.scenario b{width:100%}
+.scenario select{margin:0;width:auto;flex:1}
+.sync select{min-width:0}
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<job>
+  <script language="JScript"><![CDATA[
+    // GUI host starts PowerShell without first allocating a visible console.
+    var shell = new ActiveXObject("WScript.Shell");
+    var file = new ActiveXObject("Scripting.FileSystemObject");
+    var runner = file.BuildPath(file.GetParentFolderName(WScript.ScriptFullName), "ea-background.ps1");
+    var ps = shell.ExpandEnvironmentStrings("%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe");
+    WScript.Quit(shell.Run('"' + ps + '" -NoProfile -NonInteractive -File "' + runner + '"', 0, true));
+  ]]></script>
+</job>

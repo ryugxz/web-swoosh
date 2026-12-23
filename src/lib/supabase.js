@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseUrl = import.meta.env.DEV ? window.location.origin + '/__dev_db' : import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.DEV ? 'local-preview' : import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 /**
  * Shared Supabase client. Database, Auth, and Storage operations belong in

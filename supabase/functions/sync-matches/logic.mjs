@@ -1,18 +1,20 @@
 const club = '671277';
 const stats = ['shots','passesmade','passattempts','tacklesmade','tackleattempts','saves','assists','redcards','goals'];
-const pick = (row, fields) => Object.fromEntries(fields.filter(k=>row[k]!=null).map(k=>[k,row[k]]));
+const pick = (row, fields) => Object.fromEntries(fields.filter(k=>['string','number'].includes(typeof row?.[k])).map(k=>[k,row[k]]));
 
 export function cleanGame(g) {
+  if (!g || !/^\d+$/.test(String(g.timestamp)) || !Number.isFinite(new Date(Number(g.timestamp)*1000).getTime()) ||
+      !['number','string'].includes(typeof g.matchId) || (typeof g.matchId==='number' && !Number.isSafeInteger(g.matchId))) return null;
   const ids = Object.keys(g.clubs ?? {});
   if (ids.length!==2 || !ids.includes(club) || !/^\d+$/.test(g.matchId) ||
       !Number.isFinite(+g.timestamp) || !g.players?.[club] ||
-      ids.some(id=>!/^\d+$/.test(g.clubs[id].score) || String(g.clubs[id].matchType)!=='5')) return null;
+      ids.some(id=>!/^\d+$/.test(id) || !/^\d+$/.test(g.clubs[id]?.score) || String(g.clubs[id].matchType)!=='5')) return null;
   const clubs = {};
   for (const id of ids) {
     clubs[id] = {
       score:Number(g.clubs[id].score),
       totals:pick(g.aggregate?.[id] ?? {},stats),
-      players:Object.values(g.players[id] ?? {}).map(p=>pick(p,[...stats,'playername','pos','rating'])).filter(p=>p.playername)
+      players:Object.values(g.players[id] ?? {}).map(p=>pick(p,[...stats,'playername','pos','rating'])).filter(p=>typeof p.playername==='string' && p.playername.trim())
     };
   }
   if (!clubs[club].players.length) return null;
@@ -39,7 +41,7 @@ export function buildReview(ft,games,choice,registration={}) {
     return {...p,number:details?.number,photo:details?.photo};
   }));
   return {...row,selected,report:{id:ft.matchId,kickoff,score,teams:ft.team.map(t=>t._id),
-    squads,totals:ids.map(id=>clubs[id].totals)}};
+    squads,eaScore:ids.map(id=>clubs[id].score),totals:ids.map(id=>clubs[id].totals)}};
 }
 
 export function resolveDuplicates(rows) {

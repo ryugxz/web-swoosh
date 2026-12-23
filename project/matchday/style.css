@@ -1,0 +1,83 @@
+*{box-sizing:border-box}
+body{--gold:#dbb973;--line:1px solid #ffffff26;font:15px/1.55 Arial,Tahoma,sans-serif}
+main{width:min(1160px,92%);margin:auto;padding-bottom:60px}
+button,select,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:hover,a:hover,i,b,small,button[aria-pressed=true]{color:var(--gold)}
+nav,header,.score,.selection,.metric,.versus,.actions,.rating,.fixture{display:flex;align-items:center;gap:12px}
+nav{border-bottom:var(--line);font-weight:bold;font-size:14px}
+nav small,.selection b,.rating small,.fixture strong{margin-left:auto}
+nav button{padding:18px 8px;border-bottom:3px solid transparent}
+nav [aria-pressed=true]{border-color:var(--gold)}
+small{font-size:11px;letter-spacing:1.6px;font-weight:bold}
+header,.metric,.versus{justify-content:space-between}
+h1,h2{font:normal clamp(34px,4vw,58px)/1.1 Georgia,serif;margin:0;letter-spacing:-.04em}
+h2{font-size:clamp(25px,2.4vw,32px)}
+.heading{margin:30px 0}
+select{padding:9px 12px;background:#181714;border:var(--line);max-width:100%}
+.hero{text-align:center;padding:34px 6px;background:linear-gradient(#090909ae,#0a0806ef),url('../../src/assets/images/roster/hero.webp') center 33%/cover;border:var(--line);border-radius:12px}
+.score{margin:22px auto;max-width:770px;font:bold clamp(14px,2vw,24px) Georgia}
+.score>div{flex:1;display:grid;justify-items:center;gap:10px}
+.score strong{font:normal clamp(36px,6vw,78px) Georgia;white-space:nowrap}
+img,.badge{height:36px;width:36px;object-fit:contain}
+.portrait{border-radius:50%;background:#322c22;object-fit:cover;object-position:top}
+.score img,.versus img{transform:scale(1.55)}
+.badge{display:grid;place-items:center;background:#903f38;clip-path:polygon(0 0,100% 0,92% 74%,50% 100%,8% 74%);font:bold 11px Georgia;color:white;border-top:4px solid #efcb87}
+.badge[data-code=ATU]{background:#315280}.badge[data-code=EVC]{background:#317064}
+.score img,.score .badge{height:66px;width:60px;font-size:19px}
+.panels{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start;margin-top:24px}
+.panels section{padding:24px;background:#151513;border:var(--line);border-radius:12px;min-width:0}
+header b{font-size:13px;text-align:right}
+.pitch{position:relative;isolation:isolate;margin:24px 0 14px;padding:12px 0;display:grid;gap:20px;background:repeating-linear-gradient(#1a3930 0 10%,#18332b 10% 20%);border:1px solid #acc9b960}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#c6dece59;z-index:-1}
+.pitch>div{display:flex;justify-content:space-around}
+.pitch button{font:bold 13px Arial;min-width:22%;padding:6px 0}
+.pitch span{display:grid;place-items:center;margin:0 auto 6px;background:linear-gradient(100deg,#080808,#302e29,#090909);color:var(--gold);width:54px;height:48px;font: bold 21px Georgia;clip-path:polygon(30% 0,50% 10%,70% 0,100% 20%,90% 49%,78% 43%,78% 100%,22% 100%,22% 43%,10% 49%,0 20%)}
+.pitch .keeper{background:#9e392d;color:white}
+.pitch [aria-pressed=true] span{background:var(--gold);color:#14120f}
+.selection{padding:8px 0 18px}
+details{border-top:var(--line);padding-top:16px}
+summary{cursor:pointer;color:var(--gold)}
+.versus{margin:26px 0 10px;font:bold 13px Arial;text-align:center}
+.versus span,.fixture small,.rating small,p{color:#bdbab1}
+.metric{flex-wrap:wrap;font-size:14px;padding:15px 0;color:#d0cdc6}
+.metric strong{color:white;font-size:18px}
+.metric div{flex:0 0 100%;height:4px;background:linear-gradient(to right,var(--gold) var(--ratio),#756f65 var(--ratio))}
+.metric+header{border-top:var(--line);margin:18px 0;padding-top:24px}
+.rating,.fixture{width:100%;padding:14px 10px;border-bottom:var(--line);text-align:left;font-weight:bold}
+.rating span,.rating b{width:28px;text-align:center}
+.rating[aria-pressed=true],.fixture[aria-pressed=true]{background:#dbb97312;box-shadow:inset 3px 0 var(--gold)}
+.fixture{padding:22px 14px;margin-top:12px}
+.fixture small{display:block;margin-top:4px}
+.fixture strong{white-space:nowrap}
+.status{width:76px;text-align:center;color:#ccc;font-size:13px}
+.Matched,.Manual{color:#91d8ab}.Review{color:#ffad8b}
+p,.empty{font-size:14px;line-height:1.8}
+.empty{text-align:center;padding:50px 8px;color:#ccc}
+.notice{background:#38271c;color:#ffd7a8;padding:12px;border-left:2px solid #ecab72}
+.actions{gap:6px}
+.actions button,.view{padding:10px 6px;border:var(--line);flex:1;font-size:14px}
+.actions button[aria-pressed=true]{border-color:var(--gold)}
+.view{background:var(--gold);color:#12110e;width:100%;font-weight:bold}
+.view:hover{background:#f5d692;color:black}
+@media(max-width:900px){.panels{grid-template-columns:1fr}main{max-width:640px}}
+@media(max-width:560px){
+ nav{flex-wrap:wrap;gap:0;padding-top:14px}
+ nav button{width:50%;padding:12px 0}
+ .heading{align-items:start;flex-direction:column;margin:20px 0}
+ select{width:100%}
+ .panels{gap:14px;margin-top:14px}
+ .panels section{padding:14px}
+ .hero{padding:18px 4px}
+ .hero small{font-size:10px;letter-spacing:.6px}
+ .score{gap:3px;margin:16px 0}
+ .score img,.score .badge{width:44px;height:48px;font-size:14px}
+ .pitch span{width:43px;height:39px;font-size:17px}
+ .selection,.versus,.fixture{gap:6px;font-size:13px}
+ .fixture{padding:14px 6px}
+ .fixture small{font-size:10px;letter-spacing:0}
+ .status{width:auto;font-size:12px}
+ .versus img,.versus .badge,.fixture .badge{width:28px;height:30px;font-size:9px;flex-shrink:0}
+ header b{font-size:12px}
+ .actions button{font-size:13px;padding:12px 2px}
+}

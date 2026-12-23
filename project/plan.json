@@ -1,0 +1,229 @@
+{
+  "phase": 1,
+  "updated": "2026-12-24T01:44:38.9318170+07:00",
+  "teams": [
+    "Project Lead",
+    "UI / UX",
+    "Front-end",
+    "Database",
+    "Football Data",
+    "Admin",
+    "QA",
+    "Release"
+  ],
+  "tasks": [
+    {
+      "team": 1,
+      "by": "Codex → Ryu",
+      "title": "Phase 01.2 · Match Centre และ Admin",
+      "status": "review",
+      "note": "ผ่านแบบทั้งสองหน้า พัฒนาระบบบน development แล้ว · Codex ดูแลการเชื่อม FT และ EA, stats12 ทำ Player stats, admin12 ทำ Match Sync",
+      "next": "ตรวจหน้า Results และ Admin ด้วยข้อมูลจำลองก่อนเข้า Phase 01.3 ยังไม่ได้ทดสอบบน Supabase จริง",
+      "file": "project-status.md"
+    },
+    {
+      "team": 4,
+      "by": "data01",
+      "title": "ตรวจการรับเกมจาก EA และผล FT",
+      "status": "done",
+      "note": "ตัวตั้งเวลาปัจจุบันจับคู่ข้อมูลในคลังเท่านั้น รายการที่ไม่มีเกม EA ถูกซ่อนจากหน้าตรวจเดิม",
+      "next": "แสดงนัดที่ขาดข้อมูลและระบุแหล่งเวลาซิงก์ให้ชัด",
+      "file": "api-integration.md"
+    },
+    {
+      "team": 4,
+      "by": "data01 + Codex",
+      "title": "ออกแบบการเก็บเกมขณะเปิดและปิดเครื่อง",
+      "status": "done",
+      "note": "เปรียบเทียบตัวเก็บเกมบน Windows เครื่องสำรอง และการนำเข้า JSON",
+      "next": "เปลี่ยนเป็น Cloud ตามมติ 24 ธ.ค.",
+      "file": "phase01-data.md"
+    },
+    {
+      "team": 5,
+      "by": "Codex → Ryu",
+      "title": "ตรวจต้นแบบ Match Sync และวิธีเก็บเกม",
+      "status": "done",
+      "note": "Ryu อนุมัติ Match Sync แล้ว เปลี่ยนจาก Windows เป็น Cloud",
+      "next": "ตรวจระบบเมื่อจบ Phase",
+      "file": "phase01-data.md"
+    },
+    {
+      "team": 3,
+      "by": "database01",
+      "title": "แยกประวัติซิงก์ FT และการบันทึกเกม EA",
+      "status": "done",
+      "note": "แยกเวลาซิงก์ FT เวลาตรวจ EA และเวลาที่มีเกมใหม่ บันทึกสถิติรายรอบและเตือนเมื่อเกมอาจขาดช่วง",
+      "next": "ทดสอบ migration บน Supabase สำหรับพัฒนาก่อนเปิดใช้จริง",
+      "file": "phase01-data.md"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "Phase 01.2.1 · ทดสอบ EA บน GitHub Actions",
+      "status": "blocked",
+      "note": "GitHub Actions #51393310821 รันหนึ่งครั้ง EA ตอบ HTTP 403 ไม่มีข้อมูลใหม่ ไม่ได้ตั้งเวลาและไม่มีงาน Windows",
+      "next": "สอบถามช่องทางเข้าถึงข้อมูลที่ EA หรือ FT รองรับ ระหว่างนี้ใช้ FT และคลังเดิม",
+      "file": "ea-collector.md"
+    },
+    {
+      "team": 5,
+      "by": "admin01 + Codex",
+      "title": "เชื่อมหน้า Matches กับข้อมูลทดสอบ",
+      "status": "done",
+      "note": "หน้าทดสอบใช้คอมโพเนนต์และกติกาจับคู่เดียวกับ Admin ทดลองเปลี่ยนเกม พักสถิติ และนำเข้าซ้ำได้",
+      "next": "ตรวจหน้า Admin กับบัญชีทดสอบเมื่อมี Supabase แยก",
+      "file": "phase01-data.md"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "ตรวจข้อมูลซ้ำ ขาดช่วง และผล FT เปลี่ยน",
+      "status": "done",
+      "note": "ผ่าน 19 รายการ รวมส่งซ้ำหลังขาดการตอบรับ เกมซ้ำ ข้อมูลขาด การเลือกเกม และผล FT เปลี่ยน",
+      "next": "ส่งผลให้ Ryu ตรวจรับระบบ",
+      "file": "project-status.md"
+    },
+    {
+      "team": 0,
+      "by": "Ryu",
+      "title": "ตรวจรับระบบ Phase 01",
+      "status": "waiting",
+      "note": "ตรวจรับการเก็บเกมจาก Cloud และทดสอบหน้า Admin ด้วยข้อมูลจำลอง เปิดหน้า Match Sync จากแถบด้านบน",
+      "next": "การเชื่อม Supabase จริงและการปล่อยงานต้องอนุมัติแยก",
+      "file": "project-status.md"
+    }
+  ],
+  "phases": [
+    [
+      "Project foundation",
+      "ตรวจระบบเดิมและแยกสภาพแวดล้อม",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    [
+      "Football data",
+      "เก็บเกม EA และจับคู่ FT ให้ต่อเนื่อง",
+      [
+        4,
+        3,
+        5,
+        6
+      ]
+    ],
+    [
+      "Seasons & competitions",
+      "เลือกฤดูกาลและรายการจากหลังบ้าน",
+      [
+        3,
+        5
+      ]
+    ],
+    [
+      "Season statistics",
+      "สถิติสะสมของนักเตะและทีม",
+      [
+        4,
+        2
+      ]
+    ],
+    [
+      "Match Centre",
+      "ตารางคะแนนและรายละเอียดการแข่งขัน",
+      [
+        1,
+        2,
+        4
+      ]
+    ],
+    [
+      "Admin redesign",
+      "จัดเมนูและสิทธิ์ผู้ดูแล",
+      [
+        5,
+        1,
+        3
+      ]
+    ],
+    [
+      "News & match reports",
+      "ระบบข่าวและรายงานหลังเกม",
+      [
+        5,
+        2
+      ]
+    ],
+    [
+      "Swoosh TV",
+      "ไฮไลต์และลิงก์ถ่ายทอดสด",
+      [
+        2,
+        1
+      ]
+    ],
+    [
+      "Club history",
+      "ประวัติทีมและรายละเอียดแชมป์",
+      [
+        1,
+        5
+      ]
+    ],
+    [
+      "Staff & former players",
+      "บุคลากรและอดีตนักเตะ",
+      [
+        5,
+        3
+      ]
+    ],
+    [
+      "Social media",
+      "สร้างกราฟิกสำหรับโพสต์",
+      [
+        1,
+        2
+      ]
+    ],
+    [
+      "Recruitment & lineups",
+      "รับสมัครและจัดตัวจริง",
+      [
+        5,
+        3
+      ]
+    ],
+    [
+      "Availability & calendar",
+      "เช็กความพร้อมและเพิ่มลงปฏิทิน",
+      [
+        4,
+        3
+      ]
+    ],
+    [
+      "Partners",
+      "พื้นที่ผู้สนับสนุน",
+      [
+        1,
+        5
+      ]
+    ],
+    [
+      "Release review",
+      "ตรวจคุณภาพ ประสิทธิภาพ และแผนปล่อยงาน",
+      [
+        6,
+        7
+      ]
+    ]
+  ]
+}
