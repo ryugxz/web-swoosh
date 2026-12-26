@@ -1,0 +1,13 @@
+.player-rail{position:absolute;top:10%;right:0;display:flex;flex-direction:column;z-index:4;box-shadow:0 5px 24px #0006}
+.player-rail>a,.player-rail>button{position:relative;display:grid;place-items:center;width:62px;height:56px;padding:0;background:#e7cc92;color:#19150e;font:bold 10px Arial;text-transform:uppercase;letter-spacing:1px;border:none;border-bottom:1px solid #0003;cursor:pointer;text-decoration:none}
+.player-rail>a[aria-label]{background:#11100e;color:white;font:22px Arial}
+.player-rail .rail-preview{display:none;position:absolute;right:100%;height:100%;align-items:center;gap:12px;padding-right:18px;color:#fff;background:#11100ef5;white-space:nowrap;font:bold 13px Arial;text-transform:none}
+.player-rail a:is(:hover,:focus-visible) .rail-preview{display:flex}
+.rail-preview .fc-portrait{width:48px;height:100%;overflow:hidden;position:relative}
+.rail-preview img{position:absolute;max-width:none;width:100%;height:100%;object-fit:cover}
+.rail-preview img[style]{object-fit:fill}
+.player-rail>:is(a,button):is(:hover,:focus-visible){background:#fff;color:#121212}
+@media(max-width:850px){
+ .player-rail{top:16px}
+ .player-rail>a,.player-rail>button{width:50px;height:46px;font-size:9px}
+}

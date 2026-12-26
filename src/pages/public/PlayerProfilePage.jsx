@@ -1,3 +1,4 @@
+import PlayerRail from '../../components/ui/PlayerRail';
 import { useState } from 'react';
 import { portraitSheet } from '../../utils/portraitSheets';
 import { useParams, Link } from 'react-router-dom';
@@ -12,7 +13,7 @@ import '../../styles/player.css';
 
 const positions = { GK: 'Goalkeeper', DEF: 'Defender', MID: 'Midfielder', FWD: 'Forward' };
 
-function Profile({ player }) {
+function Profile({ player, players }) {
   const [failed, setFailed] = useState(false);
   const hasBack = !failed && portraitSheet(player);
   const role = positions[getPositionGroup(player.position)] || player.position;
@@ -27,6 +28,7 @@ function Profile({ player }) {
   return (
     <article className="player-view">
       <div className="player-stage">
+        <PlayerRail players={players} player={player} Anchor={Link} link={p => ({to: "/player/" + p.id})} squad={{to:"/squad"}} />
         <div className="player-digit" aria-hidden="true">{player.shirt_number ?? player.position}</div>
         <div className="player-id">
           <p className="fc-kicker">Swoosh FC &nbsp; / &nbsp; {role}</p>
@@ -63,17 +65,7 @@ export default function PlayerProfilePage() {
       <div className="player-toolbar">
         <Link to="/squad" className="fc-textlink">← Full squad</Link>
       </div>
-      <Profile key={player.id} player={player} />
-      <section className="fc-section">
-        <div className="fc-title"><h2>Explore squad</h2></div>
-        <div className="player-strip">
-          {players.filter(p => p.id !== player.id).map(p =>
-            <Link key={p.id} to={'/player/' + p.id}>
-              <PlayerPortrait player={p} />
-              <span>{p.shirt_number != null && <b>#{p.shirt_number} </b>}{p.name}</span>
-            </Link>)}
-        </div>
-      </section>
+      <Profile key={player.id} player={player} players={players} />
     </>
   );
 }

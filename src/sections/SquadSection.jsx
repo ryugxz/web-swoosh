@@ -47,9 +47,18 @@ export default function SquadSection({ full = false }) {
           <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{title}</button>)}
       </div>}
       {isLoading ? <p>Loading squad…</p> : isError ? <button onClick={() => refetch()}>Unable to load squad · Retry</button> :
-        list.length ? <div className={full ? 'fc-grid fc-all' : 'fc-grid'}>
+        !list.length ? <p>No players in this group.</p> : full ?
+        [...new Set([...Object.keys(positions), ...list.map(p => getPositionGroup(p.position))])].map(group => {
+          const members = list.filter(p => getPositionGroup(p.position) === group);
+          return members.length ? <section key={group} className="fc-unit">
+            <h2>{filters[group] || group || 'Other'}</h2>
+            <div className="fc-grid fc-all">
+              {members.map(player => <PlayerCard key={player.id} full player={player} />)}
+            </div>
+          </section> : null;
+        }) : <div className="fc-grid">
           {list.map(player => <PlayerCard key={player.id} full={full} player={player} />)}
-        </div> : <p>No players in this group.</p>}
+        </div>}
       {!full && team.length > 3 && <div className="fc-pager">
         <button aria-label="Previous players" onClick={() => setStart((start + team.length - 3) % team.length)}>←</button>
         <button aria-label="Next players" onClick={() => setStart((start + 3) % team.length)}>→</button>

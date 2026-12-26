@@ -81,7 +81,7 @@ function LoginPage() {
           </button>
 
           <div className="text-center text-xs text-white/50 mt-4">
-            สนใจเสื้อทีม? <a href="https://www.facebook.com/profile.php?id=61557700601275" target="_blank" rel="noopener noreferrer" className="text-swoosh-gold hover:underline">ติดต่อแฟนเพจ</a>
+            สนใจเสื้อทีม? <a href="https://www.facebook.com/profile.php?id=61557700601275" target="_blank" rel="noopener noreferrer" className="text-swoosh-gold underline underline-offset-2">ติดต่อแฟนเพจ</a>
           </div>
         </form>
       </div>

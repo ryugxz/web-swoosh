@@ -695,7 +695,7 @@ function AdminDashboardPage() {
 
             <div className="bg-swoosh-card border border-white/10 p-6">
               <h3 className="text-xl uppercase tracking-[0.3em] mb-4" id="career">Player Career Stats</h3>
-              <select disabled={busy} value={selectedPlayerStatsId} onChange={(event) => handlePlayerStatsSelect(event.target.value)} className="w-full bg-black border border-white/10 p-3 mb-6">
+              <select aria-label="Select a player for career stats" disabled={busy} value={selectedPlayerStatsId} onChange={(event) => handlePlayerStatsSelect(event.target.value)} className="w-full bg-black border border-white/10 p-3 mb-6">
                 <option value="">Select a player</option>
                 {players.map((player) => <option key={player.id || player.playerId} value={player.id}>{player.nickname || [player.first_name, player.last_name].filter(Boolean).join(' ')}</option>)}
               </select>
@@ -703,8 +703,8 @@ function AdminDashboardPage() {
                 <form onSubmit={e => { e.preventDefault(); save(() => handlePlayerStatsSubmit(e)); }} className="grid gap-4 md:grid-cols-2">
                   {Object.entries(playerStatsForm).map(([key, value]) => (
                     <div key={key}>
-                      <label className="block text-[10px] uppercase tracking-[0.3em] text-white/40 mb-2">{key.replace(/_/g, ' ')}</label>
-                      <input type="number" min="0" step="any" name={key} value={value} onChange={(event) => setPlayerStatsForm((prev) => ({ ...prev, [key]: event.target.value }))} className="w-full bg-black border border-white/10 p-3" />
+                      <label htmlFor={`career-stat-${key}`} className="block text-[10px] uppercase tracking-[0.3em] text-white/40 mb-2">{key.replace(/_/g, ' ')}</label>
+                      <input id={`career-stat-${key}`} type="number" min="0" step="any" name={`career-stat-${key}`} value={value} onChange={(event) => setPlayerStatsForm((prev) => ({ ...prev, [key]: event.target.value }))} className="w-full bg-black border border-white/10 p-3" />
                     </div>
                   ))}
                   <div className="md:col-span-2 flex gap-3">

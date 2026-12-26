@@ -28,7 +28,7 @@ function ImageCropper({ imageToCrop, crop, zoom, setCrop, setZoom, onCropComplet
           max={3}
           step={0.1}
           onChange={(e) => setZoom(Number(e.target.value))}
-          className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-swoosh-gold"
+          className="w-full h-1 bg-white/10 rounded-none appearance-none cursor-pointer accent-swoosh-gold"
         />
       </div>
 

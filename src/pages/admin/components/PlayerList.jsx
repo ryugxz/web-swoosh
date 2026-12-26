@@ -57,7 +57,7 @@ function PlayerList({
           <div key={p.id} className="flex items-center justify-between bg-swoosh-card border border-white/5 p-3 hover:border-swoosh-gold/30 transition-all">
             <div className="flex items-center gap-6">
               <span className="text-2xl font-bold text-swoosh-gold w-8">{p.number?.toString().padStart(2, '0')}</span>
-              <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 bg-black flex-shrink-0">
+              <div className="w-10 h-10 rounded-none overflow-hidden border border-white/10 bg-black flex-shrink-0">
                 <img src={p.thumbnailURL || p.photoURL || playerProfile} alt="" className="w-full h-full object-cover" />
               </div>
               <div><p className="font-bold leading-tight">{p.name}</p><p className="text-[9px] text-gray-500 uppercase tracking-widest">{p.position} • {p.status}</p></div>

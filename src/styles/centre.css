@@ -8,7 +8,7 @@
 .mc-top h1.fc-kicker { color:white; font:bold 11px/1.5 Arial; letter-spacing:2px; margin:0; text-align:right }
 .mc-board {
   display:grid; grid-template-columns:1.9fr 1fr; align-items:center; gap:3vw;
-  padding:18px 2vw; border:1px solid #ffe3a22b; border-radius:10px;
+  padding:18px 2vw; border:1px solid #ffe3a22b; border-radius:0;
   background:linear-gradient(105deg,#120f0bde,#302310b5 65%,#100e09e8); backdrop-filter:blur(16px);
 }
 .mc-side { padding:5px 0; font:clamp(30px,4.4vw,86px)/1.05 var(--display); letter-spacing:-.045em; text-transform:uppercase }
@@ -16,13 +16,13 @@
 .mc-side strong { color:var(--champagne); font-weight:400; padding-left:10px }
 .mc-side .mt-team b,.mc-side .mt-team .fc-brand {
   width:clamp(52px,4.9vw,88px); height:clamp(52px,4.9vw,88px);
-  display:grid; place-items:center; background:#f4ebd9; border-radius:6px; margin:0;
+  display:grid; place-items:center; background:#f4ebd9; border-radius:0; margin:0;
 }
 .mc-side .mt-team b { clip-path:none; font:bold 15px Arial; letter-spacing:1px; padding:0 }
 .mc-side .fc-brand span { width:60%; height:auto; aspect-ratio:37/54 }
 .mc-meta { display:grid; justify-items:center; text-align:center; gap:5px; color:#d5cfc4; border-left:var(--line); font-size:13px }
 .mc-meta b { color:white }
-.mc-meta .mc-ft { background:var(--champagne); color:#16120c; border-radius:30px; padding:6px 14px; margin-bottom:10px; text-transform:uppercase; font-size:11px; letter-spacing:1px }
+.mc-meta .mc-ft { background:var(--champagne); color:#16120c; border-radius:0; padding:6px 14px; margin-bottom:10px; text-transform:uppercase; font-size:11px; letter-spacing:1px }
 .mc-meta a { color:var(--champagne); text-decoration:underline; padding:6px }
 .mc-clock { display:flex; gap:clamp(4px,2vw,14px); margin-bottom:10px; font:bold 26px Arial; color:white; font-variant-numeric:tabular-nums }
 .mc-clock span { min-width:50px; background:linear-gradient(90deg,#fff2 48%,transparent 48% 52%,#fff2 52%) top/100% 35px no-repeat; letter-spacing:10px; text-indent:4px; line-height:35px }
@@ -30,14 +30,14 @@
 .mc-content { width:min(88%,1380px); margin:auto; padding:44px 0 80px }
 .mp-columns { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr); gap:30px; align-items:start }
 .mp-columns>div { display:grid; gap:26px; min-width:0 }
-.mp-columns section { background:#161512; padding:clamp(18px,2vw,36px); border:1px solid #ffffff12; border-radius:12px; min-width:0 }
+.mp-columns section { background:#161512; padding:clamp(18px,2vw,36px); border:1px solid #ffffff12; border-radius:0; min-width:0 }
 .mc .mp-columns h2 { font:clamp(26px,2.3vw,40px)/1.15 var(--display); margin:0 0 9px; letter-spacing:-.04em }
 .mp-columns p,.mp-columns small { font-size:12px; color:#c4bfb6 }
 .mp-columns p { margin:0 0 22px }
 .mp-columns .fc-kicker { display:block; margin-bottom:16px }
 .mp-history,.mp-performance,.mp-teams,.mp-metrics>div,.mp-share,.mp-scores>div,.mp-player { display:grid; align-items:center; text-align:center; gap:10px }
 .mp-history { grid-template-columns:repeat(4,1fr); font-size:12px }
-.mp-history div { background:#24211b; border-radius:7px; padding:16px 0 }
+.mp-history div { background:#24211b; border-radius:0; padding:16px 0 }
 .mp-history b { display:block; font:30px var(--display); color:var(--champagne); margin-bottom:4px }
 .mp-performance { grid-template-columns:1fr 1.25fr 1fr; gap:16px; border-top:var(--line); padding-top:20px }
 .mp-performance .mp-metrics { grid-column:2; grid-row:1; border-inline:var(--line); padding:0 14px }
@@ -50,7 +50,7 @@
 .mp-metrics b,.mp-share b { font:bold 16px Arial; color:#fff }
 .mp-metrics b:first-child,.mp-share b:first-child { color:var(--champagne) }
 .mp-form { display:flex; justify-content:center; gap:4px; margin:16px 0 6px }
-.mp-form span { width:22px; line-height:22px; border-radius:50%; font-size:11px; background:#55534c }
+.mp-form span { width:22px; line-height:22px; border-radius:0; font-size:11px; background:#55534c }
 .mp-form span:last-child { outline:1px solid #ddd; outline-offset:1px; margin-left:4px }
 .mp-form [data-result=W] { background:#26704c }
 .mp-form [data-result=L] { background:#a33933 }
@@ -63,7 +63,7 @@
 .mp-scores span:first-child { text-align:right }
 .mp-scores span:last-child { text-align:left }
 .mp-scores b,.mp-player b { color:var(--champagne) }
-.mp-columns svg { width:100%; border-radius:9px; margin:22px 0 0 }
+.mp-columns svg { width:100%; border-radius:0; margin:22px 0 0 }
 .mp-columns summary { display:flex; justify-content:space-between; font:26px var(--display); padding:18px 0; border-top:var(--line) }
 .mp-columns summary:after { content:'+'; color:var(--champagne) }
 .mp-columns details[open] summary:after { content:'−' }
@@ -71,7 +71,7 @@
 .mp-switch button { flex:1; padding:12px 0; border-bottom:3px solid transparent; font-weight:bold }
 .mp-switch [aria-pressed=true] { border-color:var(--champagne); color:var(--champagne) }
 .mp-clubs { border:0; gap:10px }
-.mp-clubs button { border:var(--line); border-radius:6px; font-size:12px }
+.mp-clubs button { border:var(--line); border-radius:0; font-size:12px }
 .mp-clubs [aria-pressed=true] { background:#dbb97315 }
 .mp-player { grid-template-columns:auto 1fr auto auto; text-align:left; border-top:var(--line); padding:13px 0 }
 
@@ -128,7 +128,7 @@
 .mp-clubs .mt-team { flex:none }
 .mp-clubs .mt-badge,.mp-clubs .mt-team .fc-brand { width:34px; height:36px }
 .mp-clubs .fc-brand span { width:25px; height:36px }
-.mp-player .fc-portrait { width:44px; height:48px; border-radius:50% }
+.mp-player .fc-portrait { width:44px; height:48px; border-radius:0 }
 .mp-player .mp-number { color:var(--champagne); margin-right:6px }
 @media(max-width:600px){
   .mp-metrics b,.mp-share b { font-size:14px }
