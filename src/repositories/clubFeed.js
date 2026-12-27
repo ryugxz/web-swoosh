@@ -1,9 +1,9 @@
 import { supabase } from '../lib/supabase';
 
-export async function readLineup(id,signal) {
+export async function readLineups({signal}) {
   const {data}=await supabase.from('club_lineups').select('ft_id,kickoff,teams,sides')
-    .eq('ft_id',id).abortSignal(signal).throwOnError();
-  return data.find(row=>String(row.ft_id)===String(id)) ?? null;
+    .abortSignal(signal).throwOnError();
+  return Object.fromEntries(data.map(row=>[row.ft_id,row]));
 }
 
 export async function readReports() {

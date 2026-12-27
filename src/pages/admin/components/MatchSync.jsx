@@ -64,15 +64,15 @@ function MatchDecision({ row, rows, run, disabled, preview }) {
       <p>friendlyMatch #{candidate.id} · ทั้งสองทีมตรงกัน · เวลาห่างกัน {Math.round(candidate.delta/60000)} นาที</p>
     </>}
     <p>{reason(row,status)}</p>
-    {mismatch && <p className="ms-warning">สกอร์ต่างกัน ใช้เฉพาะสถิติจาก EA โดยผลทางการยังเป็น {fixture.score.join(' – ')}</p>}
+    {mismatch && <p className="ms-warning">สกอร์ต่างกัน สำรองสถิติด้วย EA โดยผลทางการยังเป็น {fixture.score.join(' – ')}</p>}
     {other && <p className="ms-warning">เกมนี้จับคู่กับ FT #{other.ft_id} แล้ว ตรวจสอบและพักสถิตินัดเดิมก่อนเลือกเกมนี้</p>}
     {canEdit && <div className="ms-options">
       <button type="button" aria-pressed={!choice} disabled={disabled || !choice} onClick={()=>save('')}>Auto</button>
-      <button type="button" aria-pressed={choice==='hold'} disabled={disabled || choice==='hold'} onClick={()=>save('hold')}>พักสถิติ</button>
+      <button type="button" aria-pressed={choice==='hold'} disabled={disabled || choice==='hold'} onClick={()=>save('hold')}>พัก EA</button>
       {candidate && <button type="button" aria-pressed={choice===candidate.id} disabled={disabled || !!other || choice===candidate.id}
-        onClick={()=>save(candidate.id)}>ใช้สถิติ EA</button>}
+        onClick={()=>save(candidate.id)}>เลือก EA สำรอง</button>}
     </div>}
-    <p aria-live="polite">{selected ? 'แสดงสถิติ EA พร้อมผล FT' : 'ยังไม่แสดงสถิติ EA'}</p>
+    <p aria-live="polite">{selected ? 'เลือก EA ไว้สำรองแล้ว' : 'ยังไม่แสดงสถิติ EA'}</p>
     {preview ? row.report?.squads?.map((players,i)=>
       <div className="ms-sample" key={i}><strong>{fixture.names[i]} · {players.length} คน</strong>
         {players.map((p,j)=><div key={j}>{p.playername} · {p.pos} · Rating {p.rating ?? '—'}</div>)}
@@ -93,8 +93,7 @@ export function MatchSyncView({ data, run, busy, message, now }) {
     return () => clearInterval(timer);
   }, [now]);
   const currentTime = now ?? tick;
-  const stale = currentTime - Date.parse(ea?.last_attempt_at ?? ea?.checked_at) > 35 * 60000;
-  const alert = ea?.failed ? 'ติดต่อ EA ไม่สำเร็จ' : stale ? 'ตัวเก็บเกมขาดการติดต่อ' : !ea?.checked_at ? 'รอตัวเก็บเกม' : '';
+  const alert = ea?.failed ? 'ตรวจข้อมูลสำรองไม่สำเร็จ' : '';
   // An expired two-minute server lock must not keep the manual retry disabled.
   const ftState = state.status === 'running' && currentTime - Date.parse(state.started_at) > 120000
     ? 'expired' : state.status;
@@ -137,7 +136,7 @@ export function MatchSyncView({ data, run, busy, message, now }) {
     <div className="ms-title"><h2>Match <i>Sync</i></h2><p>เวลาไทย · ICT</p></div>
     <div className="ms-feeds">
       <section>
-        <small>01 &emsp; OFFICIAL RESULTS</small><h3>FT Leagues</h3>
+        <small>01 &emsp; PRIMARY · RESULTS & STATS</small><h3>FT Leagues</h3>
         <b className={ftState === 'done' ? 'ms-ok' : 'ms-gold'}>
           ● {{ done: 'ซิงก์สำเร็จ', running: 'กำลังซิงก์', expired: 'หมดเวลา ลองซิงก์อีกครั้ง', failed: 'รอบล่าสุดไม่สำเร็จ' }[ftState] || 'รอซิงก์'}
         </b>
@@ -149,8 +148,8 @@ export function MatchSyncView({ data, run, busy, message, now }) {
         </div>
       </section>
       <section>
-        <small>02 &emsp; FRIENDLY MATCH</small><h3>EA Clubs</h3>
-        <b className={alert ? 'ms-gold' : 'ms-ok'}>● {alert || 'ตรวจ EA สำเร็จ'}</b>
+        <small>02 &emsp; BACKUP · FRIENDLY MATCH</small><h3>EA Clubs</h3>
+        <b className={alert ? 'ms-gold' : 'ms-ok'}>● {alert || (ea?.checked_at ? 'มีประวัติการตรวจ EA' : 'ยังไม่มีข้อมูลสำรอง')}</b>
         <p>ตรวจ EA สำเร็จล่าสุด <strong>{time(ea?.checked_at)}</strong></p>
         <p>เก็บเกมใหม่ล่าสุด <strong>{time(ea?.new_at)}</strong> · {source(ea?.new_source)}</p>
         {ea?.imported_at && <p>ตรวจไฟล์ JSON ล่าสุด {time(ea.imported_at)}</p>}
@@ -164,7 +163,7 @@ export function MatchSyncView({ data, run, busy, message, now }) {
       </section>
     </div>
     {ea?.failed && <p className="ms-warning">ตรวจ EA ไม่สำเร็จเมื่อ {time(ea.last_attempt_at)} · คงข้อมูลเดิมไว้ ลองนำเข้า JSON สำรอง</p>}
-    {stale && <p className="ms-warning">ไม่ได้รับรายงานจาก Windows เกิน 35 นาที ตรวจเครื่องและอินเทอร์เน็ต หรือขอไฟล์ย้อนหลังจากทีม</p>}
+    <p>ใช้ผลและสถิติ FT ก่อนเสมอ เลือก EA สำรองเฉพาะทีมที่ยังไม่มีสถิติจาก FT</p>
     {ea?.gap && <div className="ms-warning">พบ 10 เกมที่ไม่ทับกับรอบก่อน อาจมีเกมตกหล่น ตรวจประวัติและนำเข้าไฟล์เก่าหากจำเป็น
       <button type="button" disabled={disabled} onClick={() => {
         if (window.confirm('ตรวจประวัติแล้วและต้องการปิดคำเตือนนี้ใช่ไหม? การรับทราบจะไม่กู้เกมที่ขาด')) submit({ ackGap: true });
@@ -215,7 +214,7 @@ export default function MatchSync({ data, refetch }) {
         setMessage('รับทราบคำเตือนแล้ว');
         return;
       }
-      setMessage(counts + (result.ftFailed ? 'ซิงก์ FT ไม่สำเร็จ ลองซิงก์อีกครั้ง' : `เผยแพร่สถิติแล้ว ${result.verified} นัด`));
+      setMessage(counts + (result.ftFailed ? 'ซิงก์ FT ไม่สำเร็จ ลองซิงก์อีกครั้ง' : `จับคู่ EA สำรองแล้ว ${result.verified} นัด`));
       await Promise.all(['club-reports','ft-lineup'].map(key=>client.invalidateQueries({queryKey:[key]})));
     } catch (error) {
       const errors = {

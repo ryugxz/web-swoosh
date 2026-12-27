@@ -1,0 +1,28 @@
+.sc-panel { color-scheme:dark; color:#f6f2e9; font:15px/1.55 Arial,Tahoma,sans-serif; overflow-wrap:anywhere }
+.sc-panel fieldset { margin:0; border:0; padding:0; min-width:0 }
+.sc-panel section { border-top:1px solid #ffffff30; padding:28px 0 }
+.sc-panel section:first-child { background:linear-gradient(110deg,#252117,#151512); padding:clamp(16px,3vw,36px); border-top:2px solid #ddbd79 }
+.sc-panel h2 { font:normal clamp(25px,3vw,38px)/1.25 Georgia,Tahoma,serif; margin:6px 0 14px; letter-spacing:-.025em }
+.sc-panel h3 { font:normal 21px Georgia,Tahoma; margin:5px 0 }
+.sc-panel small,.sc-panel label { color:#e1c68d; font:600 12px/1.55 Arial,Tahoma,sans-serif; letter-spacing:.035em }
+.sc-panel p { margin:6px 0; color:#d1cabb; font-size:14px }
+.sc-fields,.sc-entry { display:grid; align-items:end; gap:16px; margin:18px 0; grid-template-columns:minmax(140px,1fr) minmax(170px,1.6fr) auto }
+.sc-fields:first-of-type:is(form) { grid-template-columns:minmax(130px,1fr) auto }
+.sc-entry { grid-template-columns:minmax(0,1.4fr) minmax(190px,1fr) auto auto; padding:22px 0; border-top:1px solid #ffffff28; margin:0; align-items:center }
+.sc-panel :is(select,input,button) { box-sizing:border-box; min-height:46px; border:1px solid #ffffff40; background:#10100f; padding:10px 14px; color:white; font:15px Arial,Tahoma,sans-serif; border-radius:0 }
+.sc-panel :is(input,select) { width:100%; display:block; margin-top:6px }
+.sc-panel :is(label,form,div) { min-width:0 }
+.sc-panel button { cursor:pointer; border-color:#dbb973; color:#dbb973 }
+.sc-panel .sc-save,.sc-panel button:enabled:hover { background:#dbb973; color:#100e09 }
+.sc-panel :disabled:not(fieldset) { opacity:.52; cursor:default }
+.sc-panel :focus-visible { outline:2px solid #fce0a7; outline-offset:3px }
+.sc-panel .sc-check { display:flex; align-items:center; gap:8px; min-height:44px; font-size:14px; cursor:pointer }
+.sc-check input[type=checkbox] { width:19px; min-height:19px; margin:0; accent-color:#dbb973 }
+.sc-warning { grid-column:1/-1 }
+.sc-notice { position:sticky; top:8px; z-index:2; background:#ddbd79; color:#16120e; padding:10px 18px }
+.sc-notice[role=alert] { background:#ffc6b6 }
+@media(max-width:800px) {
+  .sc-panel .sc-fields,.sc-panel .sc-fields:first-of-type:is(form) { grid-template-columns:1fr }
+  .sc-entry { grid-template-columns:1fr 1fr; gap:10px }
+  .sc-entry>div,.sc-entry>label:first-of-type { grid-column:1/-1 }
+}

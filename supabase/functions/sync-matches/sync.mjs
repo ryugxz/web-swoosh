@@ -16,7 +16,7 @@ export function archiveInput(input, automatic, now = new Date()) {
     collected_at:at.toISOString(), failure:failure || (automatic && invalid) };
 }
 
-export async function prepareReviews({fixtures,games,old=[],edit={},registration={},detail}) {
+export async function prepareReviews({fixtures,games,old=[],edit={},registration={},rosters=new Map(),detail}) {
   const priorById=new Map(old.map(row=>[String(row.ft_id),row]));
   const batch=[];
   let changed=false;
@@ -44,7 +44,7 @@ export async function prepareReviews({fixtures,games,old=[],edit={},registration
     let row;
     if (ids && Number.isFinite(start)) {
       const team=ft.team.map((t,i)=>({...t,eaClubId:ids[i].ea}));
-      row=buildReview({...ft,team},relevant,choice,registration);
+      row=buildReview({...ft,team},relevant,choice,rosters.get(ft.cupId)??registration);
       row.fixture.ids=ids;
     } else {
       row={id:ft.matchId, fixture:{kickoff:ft.kickOff || null,score:ft.fullTime,names:ft.team.map(t=>t?.name || 'TBC'),

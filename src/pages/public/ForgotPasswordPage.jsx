@@ -48,9 +48,11 @@ function ForgotPasswordPage() {
           )}
 
           <div className="flex flex-col gap-2">
-            <label className="text-white/70 text-xs tracking-widest uppercase">Email</label>
-            <input 
-              type="email" 
+            <label htmlFor="recovery-email" className="text-white/70 text-xs tracking-widest uppercase">Email</label>
+            <input
+              id="recovery-email"
+              type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="bg-transparent border border-white/20 p-3 text-white focus:border-swoosh-gold outline-none transition-colors"
@@ -67,7 +69,7 @@ function ForgotPasswordPage() {
           </button>
 
           <div className="text-center text-xs text-white/50 mt-4">
-            Remembered your password? <Link to={ROUTES.LOGIN} className="text-swoosh-gold hover:underline">Login</Link>
+            Remembered your password? <Link to={ROUTES.LOGIN} className="text-swoosh-gold underline underline-offset-2">Login</Link>
           </div>
         </form>
       </div>

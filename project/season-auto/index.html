@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Season preview · SWOOSH FC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0a;color:#f7f4ed;font:15px/1.6 Arial,Tahoma,sans-serif;--gold:#dfbb73;--line:#ffffff26}
+main,header{max-width:1170px;margin:auto;padding:0 4vw}header,.row,nav,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:78px}.brand{font:700 20px Georgia}.brand img{width:35px;height:48px;object-fit:contain}small,nav button{font:bold 11px/1.6 Arial,Tahoma;letter-spacing:1.6px;color:var(--gold);text-transform:uppercase}
+a{color:inherit;text-decoration:none}aside{background:#191813;padding:18px 0;border-block:1px solid var(--line)}select,button{background:#111;color:inherit;font:inherit;border:1px solid #695b42;padding:10px 14px;cursor:pointer;border-radius:0;max-width:100%}button:hover,select:hover{border-color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 32px/1.14 Georgia}h1{font-size:clamp(44px,6vw,76px);margin:7px 0 13px;letter-spacing:-.04em}i{color:var(--gold)}.hero{background:linear-gradient(105deg,#0d0c09 30%,#342815);padding:40px 0}.hero strong{font:italic clamp(60px,10vw,136px)/1 Georgia;color:#dbb974;letter-spacing:-.06em}
+nav{justify-content:start;border-bottom:1px solid var(--line);gap:28px}nav button{background:none;border:none;padding:19px 0;color:#bbb;border-bottom:3px solid transparent}nav [aria-pressed=true]{color:var(--gold);border-color:currentColor}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:36px;margin:32px 0}.entry{padding:16px 0;border-bottom:1px solid var(--line)}.entry b{display:block}.entry span,p{color:#c2bfb8;font-size:14px}em{font-style:normal;color:var(--gold);white-space:nowrap}h3{font-size:24px}article{background:#191815;padding:24px;align-self:start}.match{background:#f2eee4;color:#171510;padding:21px 0}.match small{color:#714e13}.match b{font-size:18px}.match span{font-size:14px}footer{margin:26px auto 60px;border-top:1px solid var(--line);padding-top:15px;color:#c2bfb8}section[hidden]{display:none}#reason{margin-top:8px}.right{text-align:right}
+@media(max-width:740px){.grid{grid-template-columns:1fr;gap:22px}.match .row,aside .row,.hero .row{align-items:start;flex-direction:column;gap:6px}.hero strong{display:none}.hero{padding:25px 0}h2{font-size:26px}.row{flex-wrap:wrap}nav{gap:16px}nav button{letter-spacing:.7px}.brand{font-size:17px}aside select{width:100%}article{padding:18px}}
+</style>
+<header><div class="brand"><img src="../../src/assets/images/logo-swoosh.png" alt="">SWOOSH FC</div><small>02.14 · ข้อมูลจำลอง</small></header>
+<aside><main><div class="row"><label for="scenario">ทดลองเปลี่ยนสถานการณ์</label><select id="scenario">
+<option>01　ลีกและบอลถ้วยแข่งพร้อมกัน</option><option>02　FT ประกาศฤดูกาลหน้า</option><option>03　ฤดูกาลใหม่เริ่มแล้ว</option><option>04　FT ระบุภาคเกมไม่ได้</option><option>05　FT ติดต่อไม่ได้</option></select></div></main></aside>
+<nav style="max-width:1170px;margin:auto;padding-inline:4vw"><button aria-pressed="true" id="publicTab">Supporters</button><button aria-pressed="false" id="adminTab">Admin · Match Sync</button></nav>
+<div aria-live="polite">
+<div class="hero"><main class="row"><div><small id="kicker"></small><h1 id="headline"></h1><p id="reason"></p></div><strong id="year"></strong></main></div>
+<section id="supporters">
+<div class="match"><main class="row" id="next"></main></div>
+<main class="grid"><div><div class="row"><h2>Matches</h2><select id="cup" aria-label="รายการแข่งขัน"></select></div><div id="games"></div></div>
+<article><small>League standings</small><h3 id="league"></h3><div id="table"></div><div class="entry"><small>Player statistics · DemoMid</small><b id="profile"></b><p id="career"></p></div></article></main>
+</section>
+<section id="admin" hidden><main class="grid"><div><h2>Competitions</h2><div id="list"></div></div><article><small>Admin · Exceptions</small><h3 id="alert"></h3><p id="help"></p><button hidden id="resolve">กำหนดเป็น 2026/27</button></article></main></section>
+</div>
+<main><footer>ตัวอย่างสำหรับตรวจแบบเท่านั้น · ไม่มีการเขียนข้อมูลลงฐาน · ฤดูกาลของชุดแข่งและรายการแชมป์ยังจัดการแยกตามเดิม</footer></main>
+<script>
+const el=id=>document.getElementById(id);
+const old='2026/27',fresh='2027/28';
+const row=(left,sub,right)=>'<div class="entry row"><div><b>'+left+'</b><span>'+sub+'</span></div><em>'+right+'</em></div>';
+let fixed=false;
+function preview(){
+ const n=el('scenario').selectedIndex,rolled=n===2,offline=n===4;
+ const competitions=[
+  {name:'FT Leagues 7',season:old,league:true,apps:2,games:[[1,'Atlas FC','2 – 0'],[3,'West City','1 – 1'],[8,'North United',rolled?'1 – 0':'']]},
+  {name:'FT Fusion Cup',season:old,apps:1,games:[[2,'East City','1 – 0'],[5,'Harbour FC',rolled?'2 – 1':'']]},
+  {name:'Division B',season:old,other:true,games:[]},
+  {name:'Invitational',season:old,hidden:true,games:[[4,'South FC','']]}
+ ];
+ if(n===1||rolled)competitions.push({name:'FT Leagues 8',season:fresh,league:true,apps:rolled?1:0,games:[[12,'Atlas FC',rolled?'1 – 0':''],[14,'East City','']]});
+ if(n===3)competitions.push({name:'FT Open Cup',season:fixed?old:null,apps:0,games:[[4,'East City','']]});
+ for(const c of competitions)c.state=rolled&&c.season===old?'FINISHED':c.season===fresh&&!rolled?'UPCOMING':'ONGOING';
+ const ours=competitions.filter(c=>!c.other&&!c.hidden),visible=ours.filter(c=>c.season);
+ const season=visible.filter(c=>c.state==='ONGOING').map(c=>c.season).sort().at(-1);
+ const league=visible.find(c=>c.league&&c.season===season);
+ const all=visible.flatMap(c=>c.games.map(([day,team,result])=>({day,team,result,c})));
+ const next=all.filter(g=>!g.result&&g.c.state!=='FINISHED').sort((a,b)=>a.day-b.day)[0];
+ const date=d=>d<10?d+' Jul 2027':(d-10)+' Aug 2027';
+ const waiting=ours.find(c=>!c.season);
+ const admin=el('adminTab').getAttribute('aria-pressed')==='true';
+ el('kicker').textContent=(admin?'Admin · FT Leagues':'EA FC Clubs')+' / Season '+season;
+ el('headline').innerHTML=admin?'Match <i>Sync</i>':'Season <i>'+season+'</i>';
+ el('year').textContent=season.slice(-2);
+ el('reason').textContent=offline?'FT ติดต่อไม่ได้ · แสดงข้อมูลล่าสุดที่ซิงก์สำเร็จ':admin?'รายการที่ตรวจพบทีมและฤดูกาลครบ จะซิงก์โดยอัตโนมัติ':league.name+' · '+visible.filter(c=>c.state==='ONGOING').length+' active competitions';
+ el('next').innerHTML='<div><small>Next match</small><br>'+next.c.name+'</div><b>SWOOSH FC　v　'+next.team+'</b><span>'+date(next.day)+' · 22:00 ICT</span>';
+ const select=el('cup');
+ select.replaceChildren(new Option('All competitions',''),...visible.map(c=>new Option(c.name,c.name)));
+ function matches(){
+  const games=all.filter(g=>!select.value||g.c.name===select.value).sort((a,b)=>a.result&&b.result?b.day-a.day:a.result?1:b.result?-1:a.day-b.day);
+  el('games').innerHTML=games.map(g=>row('SWOOSH FC　v　'+g.team,g.c.name+' · '+date(g.day),g.result||'22:00 ICT')).join('');
+ }
+ select.onchange=matches;matches();
+ el('league').textContent=league.name;
+ el('table').innerHTML=row('1　SWOOSH FC',rolled?'P 1':'P 2',rolled?'3 pts':'4 pts')+row('2　West City',rolled?'P 1':'P 2',rolled?'1 pt':'2 pts');
+ el('profile').textContent=season+' · All competitions · '+visible.filter(c=>c.season===season).reduce((s,c)=>s+c.apps,0)+' apps';
+ el('career').textContent=rolled?'Career · 2026/27 (3) + 2027/28 (1)':'Career · 2026/27 (3)';
+ el('list').innerHTML=competitions.map(c=>row(c.name,(c.season||'ไม่ทราบฤดูกาล')+' · '+c.state,c.other?'ข้าม · ไม่มี Swoosh':c.hidden?'ซ่อนตามที่ตั้งไว้':!c.season?'พักไว้':offline?'ข้อมูลล่าสุด':c.state==='FINISHED'?'ประวัติ':c.state==='UPCOMING'?'เตรียมโปรแกรม':'ซิงก์อัตโนมัติ')).join('');
+ el('alert').textContent=waiting?'FT Open Cup':offline?'รอเชื่อมต่ออีกครั้ง':'ไม่มีงานรอตรวจ';
+ el('help').textContent=waiting?'ไม่พบภาคเกม จึงพักรายการนี้ไว้จนกว่าจะกำหนดฤดูกาล':offline?'คงข้อมูลเดิมและลองใหม่ในรอบถัดไป':'ระบบจะคงค่าที่แอดมินเคยตั้งไว้ รวมทั้งรายการที่ซ่อน';
+ el('resolve').hidden=!waiting;
+}
+el('resolve').onclick=()=>{fixed=true;preview()};
+el('scenario').onchange=()=>{fixed=false;preview()};
+for(const id of ['adminTab','publicTab'])el(id).onclick=()=>{
+ const admin=id==='adminTab';
+ el('adminTab').setAttribute('aria-pressed',admin);el('publicTab').setAttribute('aria-pressed',!admin);
+ el('supporters').hidden=admin;el('admin').hidden=!admin;preview();
+};
+preview();
+</script></html>

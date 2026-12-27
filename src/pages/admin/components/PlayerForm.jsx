@@ -62,7 +62,7 @@ function PlayerForm({
         />
 
         <label className="md:col-span-2 text-white/70 text-sm">อัปโหลดรูปภาพ:</label>
-        <input type="file" name="photoFile" onChange={handleChange} ref={fileInputRef} accept="image/*" className="md:col-span-2 bg-black border border-white/10 p-3 focus:border-swoosh-gold outline-none transition-all file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-swoosh-gold file:text-black hover:file:bg-white" />
+        <input type="file" name="photoFile" onChange={handleChange} ref={fileInputRef} accept="image/*" className="md:col-span-2 bg-black border border-white/10 p-3 focus:border-swoosh-gold outline-none transition-all file:mr-4 file:py-2 file:px-4 file:rounded-none file:border-0 file:text-sm file:font-semibold file:bg-swoosh-gold file:text-black hover:file:bg-white" />
 
         {isCropping && (
           <ImageCropper
@@ -78,9 +78,9 @@ function PlayerForm({
         )}
 
         {previewUrl && (
-          <div className="md:col-span-2 flex flex-col items-center gap-3 p-4 border border-white/5 bg-white/5 rounded-lg">
+          <div className="md:col-span-2 flex flex-col items-center gap-3 p-4 border border-white/5 bg-white/5 rounded-none">
             <p className="text-[10px] text-swoosh-gold uppercase tracking-[0.3em] font-bold">Image Preview</p>
-            <div className="w-32 h-40 overflow-hidden rounded border border-swoosh-gold/40 shadow-xl">
+            <div className="w-32 h-40 overflow-hidden rounded-none border border-swoosh-gold/40 shadow-xl">
               <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
             </div>
           </div>

@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openDevDb } from './dev-db.mjs';
+import { initSeasons, executeSeasons } from './seasons-dev.mjs';
+import { demoFT } from './football-demo.mjs';
+import { discover } from './football-data.mjs';
+
+test('02.3 · active admin, defaults, manual entries and FT sync',async t=>{
+  const db=await openDevDb('memory://');
+  t.after(()=>db.close());
+  await initSeasons(db);
+  const execute=command=>executeSeasons(db,command);
+  const start=await execute();
+  assert.deepEqual(start.seasons,['2026/27','2025/26']);
+  assert.equal(start.competitions.length,3);
+  const manual={action:'manual',title:'Demo TEL',season:'2026/27'};
+  await assert.rejects(execute({action:'season',season:'2026/28'}),{code:'22023'});
+  await execute({action:'season',season:'2027/28'});
+  await assert.rejects(execute({action:'season',season:'2027/28'}),{code:'23505'});
+  const added=await execute(manual);
+  assert.ok(added.competitions.find(c=>c.title===manual.title).id.startsWith('manual:'));
+  await assert.rejects(execute(manual),{code:'23505'});
+  const choice={action:'defaults',season:'2026/27',tournament:'ft:B'};
+  await execute(choice);
+  await initSeasons(db);
+  assert.equal((await execute()).defaults.tournament,'ft:B');
+  await assert.rejects(execute({...choice,season:'2025/26'}),{code:'22023'});
+  const edit={action:'edit',tournament:'ft:B',season:'2027/28',hidden:false,previousSeason:null,previousHidden:false};
+  const moved=await execute(edit);
+  assert.equal(moved.defaults.season,'2027/28');
+  await assert.rejects(execute(edit),{code:'40001'});
+  const hidden=await execute({...edit,previousSeason:edit.season,hidden:true});
+  assert.equal(hidden.defaults.tournament,null);
+  await assert.rejects(execute({...choice,season:edit.season}),{code:'22023'});
+  await discover(db,demoFT().read);
+  const item=(await execute()).competitions.find(c=>c.id==='ft:B');
+  assert.equal(item.hidden,true);
+  assert.equal(item.override,edit.season);
+  const restored=await execute({...edit,season:null,previousSeason:edit.season,previousHidden:true});
+  assert.equal(restored.competitions.find(c=>c.id==='ft:B').season,'2026/27');
+  assert.equal(restored.competitions.length,4);
+  const {rows:[{id}]}=await db.query("insert into auth.users(id,email) values(gen_random_uuid(),'visitor@example.invalid') returning id");
+  for (const [role,status] of [['member','active'],['admin','inactive']]){
+    await db.query('update public.profiles set role=$1,status=$2 where id=$3',[role,status,id]);
+    await assert.rejects(executeSeasons(db,{},id),{code:'42501'});
+    await assert.rejects(executeSeasons(db,choice,id),{code:'42501'});
+  }
+  await db.exec('set role anon');
+  await assert.rejects(db.query('select public.manage_football_seasons()'),{code:'42501'});
+});

@@ -1,7 +1,7 @@
 import { ClubBadge } from '../../components/MatchParts';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { featuredMatch, fixturesQuery, format, hasScore } from '../../services/fixtures';
+import { featuredMatch, currentSeason, matchLink, fixturesQuery, format, hasScore } from '../../services/fixtures';
 import { useSquad } from '../../hooks/queries/usePlayerQueries';
 import SquadSection from '../../sections/SquadSection';
 import KitSection from '../../sections/KitSection';
@@ -15,7 +15,7 @@ function NextMatch() {
   return (
     <div className="fc-fixture">
       <span className="fc-kicker">{label}</span>
-      {match ? <Link className="fc-game" to={'/matches/' + match.matchId}>
+      {match ? <Link className="fc-game" to={matchLink(match)}>
         <strong>
           <span><ClubBadge key={match.team[0]?._id} team={match.team[0]}/>{match.team[0]?.name || 'TBC'}</span>
           <i>{hasScore(match) ? match.fullTime.join(' – ') : 'vs'}</i>
@@ -31,7 +31,7 @@ function NextMatch() {
   );
 }
 
-// Only display the campaign photo when the featured shirts match the live roster.
+// Dev uses synthetic player IDs. Keep the shirt check for the live roster.
 const campaign = [
   ['99f1dd91-4df2-4f36-ac8d-86432f462ba6', 24],
   ['87149a7c-244f-4b76-83cb-8d0681cb5922', 23],
@@ -39,15 +39,16 @@ const campaign = [
 ];
 
 export default function HomePage() {
+  const season=currentSeason(useQuery(fixturesQuery).data??[]);
   const { data: players } = useSquad();
-  const current = !players || campaign.every(([id, number]) =>
+  const current = import.meta.env.DEV || !players || campaign.every(([id, number]) =>
     players?.some(player => player.id === id && player.shirt_number === number)
   );
   return (
     <>
       <section className={current ? "fc-hero" : "fc-hero fc-crest-hero"}>
         <div>
-          <span className="fc-kicker">EA FC Clubs &nbsp; / &nbsp; Season 26–27</span>
+          <span className="fc-kicker">EA FC Clubs {season && ' / Season '+season}</span>
           <h1><i>The</i><br />SWOOSH</h1>
           <p>Elegance &nbsp; · &nbsp; Power &nbsp; · &nbsp; Glory</p>
           <Link className="fc-action" to="/#squad-section">Meet the squad <span>→</span></Link>

@@ -41,7 +41,9 @@ export default function MatchCentre({match, all, demo}) {
   return <div className="mt mc">
     <div className="mc-hero">
       <div className="mc-top">
-        <Link className="fc-textlink" to={played ? '/matches?tab=results' : '/matches'}>← {played ? 'Results' : 'Fixtures'}</Link>
+        <Link className="fc-textlink" to={{pathname:'/matches',search:new URLSearchParams({
+          ...(played?{tab:'results'}:{}),...(match.cupId?{cup:match.cupId}:{})
+        }).toString()}}>← {played ? 'Results' : 'Fixtures'}</Link>
         <h1 className="fc-kicker">{demo ? 'Countdown demo · Simulated kick-off' : 'Match Centre'}</h1>
       </div>
       <div className="mc-board">

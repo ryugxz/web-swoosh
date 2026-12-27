@@ -1,9 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import logo from '../src/assets/images/logo-swoosh.png';
 import plan from './plan.json';
 import './board.css';
 
-const files = import.meta.glob('../docs/{roadmap,development-rules,project-status,testing-checklist,design-system,deployment-guide,api-integration,phase01-data,ea-collector}.md', {query:'?raw', import:'default', eager:true});
+const files = import.meta.glob('../docs/{roadmap,development-rules,project-status,testing-checklist,design-system,deployment-guide,api-integration,phase01-data,phase02-audit,phase02-architecture,phase0214-design,phase0214-development,phase0215-validation,phase02-admin,phase02-profile,phase025-history,ea-collector}.md', {query:'?raw', import:'default', eager:true});
 const updated = new Date(plan.updated).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'});
 const {teams, tasks, phases, phase} = plan;
 const statuses = {active:'กำลังทำ', design:'รอตรวจดีไซน์', review:'รอตรวจระบบ', waiting:'รอขั้นก่อนหน้า', blocked:'ติดขัด', done:'เสร็จแล้ว'};
@@ -21,8 +21,13 @@ export default function Board(){
   const [team,setTeam] = useState('');
   const [status,setStatus] = useState('');
   const [tab,setTab] = useState(0);
-  const [file,setFile] = useState('');
+  const [file,setFile] = useState(() => new URLSearchParams(window.location.search).get('review') === '02.2' ? 'phase02-architecture.md' : '');
   const dialog = useRef();
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('review') === '02.2') {
+      dialog.current.showModal();
+    }
+  }, []);
   const selected = id => !team || String(id) === team;
   const visible = tasks.filter(t=>selected(t.team) && (!status || t.status===status));
   const done = tasks.filter(t=>t.status==='done').length;
@@ -42,6 +47,7 @@ export default function Board(){
       </section>
       <section className="approval"><strong>Ryu</strong><div>{check==='design'?'ตรวจดีไซน์ก่อน แล้วตรวจระบบอีกครั้งเมื่อจบระยะ':'ตรวจความพร้อมของระบบ'} · Phase {number(phase)}</div>
         {phase===1 && <div><a href="/matches/demo-result">ทดสอบ Match Centre 01.2 ↗</a><br/><a href="/project/football/">ทดสอบ Admin Match Sync ↗</a><br/><a href="/project/matchday/">ดูต้นแบบที่อนุมัติ ↗</a></div>}
+        {phase===2 && <div><a href="/matches">ปฏิทิน 02.14 ↗</a><br/><a href="/project/season-auto/">Season Automation 02.14 ↗</a><br/><a href="/docs/phase02-review.html">ตรวจผลฐานข้อมูล 02.2 ↗</a><br/><a href="?review=02.2">เอกสารฐานข้อมูล ↗</a><br/><a href="/squad">Player Statistics 02.4 · เลือก DemoMid ↗</a><br/><a href="/project/seasons/admin/">Admin Seasons 02.3 ↗</a></div>}
         <button onClick={()=>{setTab(0);setStatus(check);setTeam('')}}>ดูงานรอตรวจ ↓</button></section>
       {phase===1 && <CollectorStatus/>}
       <nav>{groups.map((g,i)=><button key={g} aria-pressed={tab===i} onClick={()=>{setTab(i);setStatus('');setTeam('')}}>{g}</button>)}</nav>

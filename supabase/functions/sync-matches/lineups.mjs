@@ -1,9 +1,24 @@
 // The FT response embeds account records. Project only matchday display fields.
+function performance(raw) {
+  // FT percentages may be rounded. Never infer successful attempts.
+  if (!Number.isFinite(raw?.matchRating) || raw.matchRating<=0 || raw.matchRating>10) return {};
+  const stats={rating:raw.matchRating};
+  for (const key of ['goals','assists','shots','passes','tackles','saves','redCards','passAccuracy','tackleSuccessRate']) {
+    const value=raw[key];
+    const percent=key==='passAccuracy' || key==='tackleSuccessRate';
+    if (value>=0 && (percent ? Number.isFinite(value) && value<=100 : Number.isSafeInteger(value))) {
+      stats[key==='redCards'?'redcards':key]=value;
+    }
+  }
+  return {ftStats:stats};
+}
+
 function player(entry) {
   const name=entry?.player?.displayName;
   if (typeof name!=='string' || !name.trim()) return [];
   const shirt=entry.shirtNumber;
   return [{
+    ...performance(entry.rawData),
     playername:name.trim().slice(0,80),
     number:/^\d{1,3}$/.test(String(shirt)) ? Number(shirt) : null,
     pos:typeof entry.position==='string' && /^[A-Z]{1,5}$/.test(entry.position) ? entry.position : null
@@ -24,7 +39,10 @@ export function projectLineups(match,raw,now) {
   if (!raw || typeof raw!=='object' || Array.isArray(raw) ||
       Object.keys(raw).some(k=>!['home','away'].includes(k))) throw Error('Unexpected FT lineup');
   return {ft_id:match.matchId,kickoff:match.kickOff,teams:match.team.map(t=>t._id),
-    checked_at:now,sides:[side(raw.home),side(raw.away)]};
+    checked_at:now,sides:[raw.home,raw.away].map(data=>{
+      const lineup=side(data);
+      return lineup && {...lineup,score:match.fullTime};
+    })};
 }
 
 // Bounded round-robin backfill. Failures must not prevent publishing verified EA reports.

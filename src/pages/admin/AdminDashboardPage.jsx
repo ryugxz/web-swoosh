@@ -1,5 +1,7 @@
 import { reviewMatches } from '../../repositories/clubFeed';
 import MatchSync from './components/MatchSync';
+import Seasons from './components/Seasons';
+import { manageSeasons } from '../../repositories/seasonsRepository';
 import HonoursManager from './components/HonoursManager';
 import { listHonours } from '../../repositories/honoursRepository';
 import { useSearchParams } from 'react-router-dom';
@@ -57,6 +59,7 @@ const NOTIFICATION_FORM_INITIAL_STATE = {
 
 const sections = {
   dashboard: 'Overview', players: 'Players', matches: 'Matches', honours: 'Honours',
+  ...(import.meta.env.DEV || import.meta.env.VITE_FOOTBALL_PROFILES==='true' ? {seasons:'Seasons & competitions'} : {}),
   products: 'Products', orders: 'Orders', users: 'Members', notifications: 'Notifications',
 };
 
@@ -68,6 +71,7 @@ async function fetchSection(section) {
     }
     case 'players': return { players: await adminService.getPlayers() };
     case 'matches': return reviewMatches();
+    case 'seasons': return manageSeasons();
     case 'honours': return listHonours();
     case 'products': return { products: await adminService.getProducts() };
     case 'orders': return { orders: await adminService.getOrders() };
@@ -563,7 +567,7 @@ function AdminDashboardPage() {
               <div className="bg-swoosh-card border border-white/10 p-6">
                 <h3 className="text-lg uppercase tracking-[0.3em] text-white/70 mb-4">Quick Actions</h3>
                 <div className="grid gap-3">
-                  {['players', 'matches', 'honours', 'products', 'orders', 'users'].map((section) => (
+                  {Object.keys(sections).filter(section=>!['dashboard','notifications'].includes(section)).map((section) => (
                     <button key={section} type="button" onClick={() => setActiveSection(section)} className="border border-white/10 px-4 py-3 text-left text-sm uppercase tracking-[0.2em] text-white/70 hover:border-swoosh-gold/30 hover:text-swoosh-gold transition-all">
                       Manage {sections[section]}
                     </button>
@@ -574,6 +578,11 @@ function AdminDashboardPage() {
           </div>
         )}
 
+        {activeSection === 'seasons' && <Seasons data={data} busy={busy || isFetching} submit={command=>save(async()=>{
+          const changed=await manageSeasons(command);
+          client.setQueryData(['admin',account.id,'seasons'],changed);
+          client.invalidateQueries({queryKey:['football-profile']});
+        })}/>}
         {activeSection === 'players' && (
           <div className="space-y-8">
             <button className="office-add" onClick={() => {
@@ -695,7 +704,7 @@ function AdminDashboardPage() {
 
             <div className="bg-swoosh-card border border-white/10 p-6">
               <h3 className="text-xl uppercase tracking-[0.3em] mb-4" id="career">Player Career Stats</h3>
-              <select disabled={busy} value={selectedPlayerStatsId} onChange={(event) => handlePlayerStatsSelect(event.target.value)} className="w-full bg-black border border-white/10 p-3 mb-6">
+              <select aria-label="Select a player for career stats" disabled={busy} value={selectedPlayerStatsId} onChange={(event) => handlePlayerStatsSelect(event.target.value)} className="w-full bg-black border border-white/10 p-3 mb-6">
                 <option value="">Select a player</option>
                 {players.map((player) => <option key={player.id || player.playerId} value={player.id}>{player.nickname || [player.first_name, player.last_name].filter(Boolean).join(' ')}</option>)}
               </select>
@@ -703,8 +712,8 @@ function AdminDashboardPage() {
                 <form onSubmit={e => { e.preventDefault(); save(() => handlePlayerStatsSubmit(e)); }} className="grid gap-4 md:grid-cols-2">
                   {Object.entries(playerStatsForm).map(([key, value]) => (
                     <div key={key}>
-                      <label className="block text-[10px] uppercase tracking-[0.3em] text-white/40 mb-2">{key.replace(/_/g, ' ')}</label>
-                      <input type="number" min="0" step="any" name={key} value={value} onChange={(event) => setPlayerStatsForm((prev) => ({ ...prev, [key]: event.target.value }))} className="w-full bg-black border border-white/10 p-3" />
+                      <label htmlFor={`career-stat-${key}`} className="block text-[10px] uppercase tracking-[0.3em] text-white/40 mb-2">{key.replace(/_/g, ' ')}</label>
+                      <input id={`career-stat-${key}`} type="number" min="0" step="any" name={`career-stat-${key}`} value={value} onChange={(event) => setPlayerStatsForm((prev) => ({ ...prev, [key]: event.target.value }))} className="w-full bg-black border border-white/10 p-3" />
                     </div>
                   ))}
                   <div className="md:col-span-2 flex gap-3">

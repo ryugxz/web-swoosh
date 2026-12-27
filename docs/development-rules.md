@@ -1,5 +1,23 @@
 # สภาพแวดล้อมพัฒนา
 
+## การเลือกฐานข้อมูลตอนรัน Vite
+
+ค่าเริ่มต้นของ npm run dev ยังเป็น PGlite หากทดสอบบริการจริง ตั้ง VITE_DEV_ONLY_BACKEND เฉพาะโปรเซสเป็น staging หรือ local และตั้ง VITE_DEV_ONLY_PUBLIC_KEY เป็น publishable key ของปลายทางนั้น ห้ามใช้ secret หรือ service role หน้าเว็บกำหนด URL เฉพาะ web-swoosh-staging หรือ 127.0.0.1:54321 ตามโหมด ควรแยกพอร์ตและโปรไฟล์เบราว์เซอร์ ห้ามใช้ npm run preview สำหรับงานนี้
+
+## Phase 01.3 · เตรียม Supabase Local
+
+ใช้พื้นที่แยก `node_modules/.cache/swoosh-local-tools` เท่านั้น ห้ามรัน Supabase start ที่ราก repo เพราะโฟลเดอร์หลักมี migration สำหรับระบบจริง หากแคชถูกล้าง ให้ติดตั้งและ init ใหม่ด้วยสองคำสั่งแรกก่อนเตรียมไฟล์
+
+```powershell
+npm install --prefix node_modules/.cache/swoosh-local-tools --no-save --no-package-lock --no-audit --no-fund supabase@3.8.0
+& '.\node_modules\.cache\swoosh-local-tools\node_modules\.bin\supabase.cmd' init --workdir node_modules/.cache/swoosh-local-tools --yes
+node scripts/prepare-local.mjs
+```
+
+เมื่อ Docker Engine พร้อม ให้ตรวจ config ปิดการสมัครและมี hook จำกัดแอดมิน แล้วใช้ CLI ตัวเดิมกับ `start --workdir node_modules/.cache/swoosh-local-tools` เท่านั้น เก็บคีย์ในเครื่อง ห้ามคัดลอกผลลัพธ์ที่มีคีย์ลงบันทึก เว็บ Dev ยังใช้ PGlite จนกว่าจะตั้งค่าการเชื่อมต่อแยก
+
+## ฐานจำลองเดิม
+
 ใช้ development ในเครื่อง ติดตั้งด้วย npm ci แล้วรัน npm run db:check และ npm run dev -- --port 5177 --strictPort เปิด /project/ สำหรับตรวจงาน และ /squad สำหรับดูข้อมูลสมมติ
 
 - scripts/dev-db.mjs สร้างฐาน PGlite ที่ .dev-db/ ครั้งแรก จากรายการ migration ที่เลือก ใช้ตารางจำลองสำหรับ Auth กับ Storage ไม่โหลดข้อมูลส่วนตัวหรือ secrets จาก Production

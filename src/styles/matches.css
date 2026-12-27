@@ -9,7 +9,9 @@
 .mt p,.mt-info,.mt-date small { color:#c3bfb5 }
 .mt-content { padding:0 var(--gutter) 90px; min-height:420px }
 .mt-tabs,.mt-open,.mt-pair,.mt-team,.mt-label { display:flex; align-items:center }
-.mt-tabs { gap:36px; border-bottom:var(--line); margin-bottom:36px }
+.mt-tabs select { max-width: min(100%, 320px); min-width:0 }
+.mt-tabs select + select { margin-left:0 }
+.mt-tabs { flex-wrap:wrap; gap:36px; border-bottom:var(--line); margin-bottom:36px }
 .mt button,.mt select,.mt summary { cursor:pointer }
 .mt-tabs button { font-weight:bold; padding:22px 0; border-bottom:3px solid transparent }
 .mt-tabs [aria-pressed=true] { border-color:currentColor }
@@ -40,7 +42,8 @@
   .mt header { background-position:center,72% top }
   .mt h1 i { display:block }
   .mt header p { max-width:60%; font-size:12px }
-  .mt-tabs { gap:20px }
+  .mt-tabs { gap:8px 16px; padding-bottom:14px }
+  .mt-tabs select { max-width:100%; width:100% }
   .mt select { padding:8px 4px; font-size:12px }
   .mt-open { flex-wrap:wrap; justify-content:space-between; padding:14px 0 23px; gap:16px 0 }
   .mt-date,.mt-label { width:auto; font-size:11px }

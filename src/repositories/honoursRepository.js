@@ -1,6 +1,6 @@
-import { supabase } from '../lib/supabase';
+import { previewDatabase, supabase } from '../lib/supabase';
 
-export const previewOnly = import.meta.env.DEV && import.meta.env.VITE_HONOURS_BACKEND !== 'supabase';
+export const previewOnly = previewDatabase;
 const key = 'swoosh.honours.preview.v1';
 export const initialHonours = [
   { id: 'tel', name: 'TEL Cup', edition: '2025', type: 'cup' },

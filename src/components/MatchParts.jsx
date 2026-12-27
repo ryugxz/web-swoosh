@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { matchStats, ordered } from '../services/matchStats';
 import { clubId } from '../services/fixtures';
 import logo from '../assets/images/logo-swoosh.png';
+import { statPair } from '../services/lineups.mjs';
 import PlayerStats from './PlayerStats';
 
 export function ClubBadge({ team }) {
@@ -20,19 +21,19 @@ export function Team({ team, badgeOnly }) {
 }
 
 export function Stats({ match, compact, lineup }) {
-  const stats = matchStats(match);
+  const {stats} = matchStats(match);
   if (!stats?.players?.length) return null;
-  if (!compact) return <PlayerStats key={match.matchId} players={stats.players}
+  if (!compact) return <PlayerStats key={match.matchId} players={stats.players} source={stats.source}
     team={match.team.find(t=>t?._id===clubId)?.name} lineup={lineup}/>;
   const players = ordered(stats.players);
   const table = <div className="mt-stats" tabIndex={0}>
     <table>
-      <caption>EA Clubs · Player stats</caption>
+      <caption>{stats.source || 'EA Clubs'} · Player stats</caption>
       <thead><tr>{['Player','Position','Rating','Goals','Assists','Shots','Passes','Tackles','Saves'].map(h => <th key={h}>{h}</th>)}</tr></thead>
-      <tbody>{players.map(p => <tr key={p.playername}>
+      <tbody>{players.map((p,i) => <tr key={i}>
         <th>{p.playername}</th><td>{p.pos}</td><td>{p.rating}</td>
-        <td>{p.goals}</td><td>{p.assists}</td><td>{p.shots}</td>
-        <td>{p.passesmade}/{p.passattempts}</td><td>{p.tacklesmade}/{p.tackleattempts}</td><td>{p.saves}</td>
+        <td>{p.goals ?? "—"}</td><td>{p.assists ?? "—"}</td><td>{p.shots ?? "—"}</td>
+        <td>{statPair(p,true)}</td><td>{statPair(p,false)}</td><td>{p.saves ?? "—"}</td>
       </tr>)}</tbody>
     </table>
   </div>;

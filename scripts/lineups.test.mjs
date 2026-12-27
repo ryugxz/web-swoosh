@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {projectLineups,refreshLineups} from '../supabase/functions/sync-matches/lineups.mjs';
-import {matchLineups,recordedTotals} from '../src/services/lineups.mjs';
+import {matchLineups,recordedTotals,selectStats} from '../src/services/lineups.mjs';
 import {openDevDb} from './dev-db.mjs';
 
 const now='2026-01-01T00:00:00.000Z';
@@ -57,4 +57,29 @@ test('lineups can be published independently of reports, clients can only read d
     await assert.rejects(db.exec('delete from public.club_lineups'),{code:'42501'});
     await assert.rejects(db.exec('select checked_at from public.club_lineups'),{code:'42501'});
   }
+});
+
+test('FT ratings take priority per side and survive missing EA without exposing private fields',()=>{
+  const rawData={matchRating:8,passes:20,passAccuracy:84,shots:0,private:'omit',saves:-1};
+  const projected=projectLineups(match,{away:{xI:[{...entry,rawData}]}},now);
+  assert.equal(JSON.stringify(projected).includes('omit'),false);
+  const ea={squads:[[{shots:4}],[{playername:'Demo',rating:6,shots:7}]],totals:[{shots:4},{shots:7}]};
+  for(const fallback of [ea,null]){
+    const sides=matchLineups(match,projected,fallback);
+    const stats=selectStats(sides,fallback,1);
+    assert.equal(stats.source,'FT Leagues');
+    assert.equal(stats.players[0].rating,8);
+    assert.equal(stats.players[0].saves,undefined);
+    assert.equal(stats.players[0].passesmade,undefined);
+    assert.equal(recordedTotals(stats)[1].shots,0);
+    assert.equal(recordedTotals(stats)[0].shots,fallback ? 4 : undefined);
+  }
+  assert.equal(selectStats(matchLineups({...match,fullTime:[0,0]},projected,null),null,1),null);
+});
+test('score stands independently and missing FT ratings allow verified EA fallback',()=>{
+  const projected=projectLineups(match,{away:{xI:[{...entry,rawData:{matchRating:null}}]}},now);
+  const ea={squads:[[],[{playername:'Demo',rating:7}]]};
+  assert.equal(selectStats(matchLineups(match,projected,ea),ea,1),ea);
+  assert.equal(selectStats(matchLineups(match,projected,null),null,1),null);
+  assert.deepEqual(match.fullTime,[1,0]);
 });

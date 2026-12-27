@@ -3,10 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import PlayerPortrait from '../../components/ui/PlayerPortrait';
 import { useSquad } from '../../hooks/queries/usePlayerQueries';
 import { Team, Stats } from '../../components/MatchParts';
-import { clubId, format, getStandings, hasScore } from '../../services/fixtures';
+import { clubId, format, fixturesQuery, hasScore } from '../../services/fixtures';
 import { matchStats, ordered } from '../../services/matchStats';
-import { readLineup } from '../../repositories/clubFeed';
-import { matchLineups, recordedTotals } from '../../services/lineups.mjs';
+import { recordedTotals } from '../../services/lineups.mjs';
 
 function record(team, games) {
   const total = {played:0,wins:0,draws:0,losses:0,scored:0,against:0,form:[]};
@@ -61,21 +60,26 @@ function Scores({round}) {
   </div>;
 }
 
-function Standings({match}) {
-  const {data=[],isLoading,isError,refetch} = useQuery({
-    queryKey:['ft','standings'],queryFn:getStandings,staleTime:60000,refetchInterval:60000,retry:1,
-  });
+function Standings() {
+  const {data:calendar=[]}=useQuery(fixturesQuery);
+  const [choice,select]=useState('');
+  const leagues=[...new Map(calendar.filter(m=>m.status==='ONGOING'&&m.standings?.length)
+    .map(m=>[m.cupId,m])).values()].sort((a,b)=>b.season.localeCompare(a.season));
+  const league=leagues.find(m=>m.cupId===choice)??leagues[0];
+  if(!league)return null;
+  const data=league.standings;
   return <section>
     <span className="fc-kicker">FT Leagues</span>
     <h2>League <i>table</i></h2>
-    <p>{match.tnm.fullName} · Latest standings</p>
-    {isError && <button onClick={()=>refetch()}>Standings unavailable · Retry</button>}
-    {data.length ? <table className="mp-standings">
+    {leagues.length>1?<select aria-label="League" value={league.cupId} onChange={e=>select(e.target.value)}>
+      {leagues.map(m=><option key={m.cupId} value={m.cupId}>{m.tnm.fullName} · {m.season}</option>)}
+    </select>:<p>{league.tnm.fullName} · Latest standings</p>}
+    <table className="mp-standings">
       <thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>PTS</th></tr></thead>
-      <tbody>{data.map((row,i)=><tr key={row.club._id} className={match.team.some(t=>t?._id===row.club._id)?'mp-highlight':''}>
+      <tbody>{data.map((row,i)=><tr key={row.club._id} className={row.club._id===clubId?'mp-highlight':''}>
         <td>{i+1}</td><th>{row.club.name}</th><td>{row.played}</td><td>{row.gd>0?'+':''}{row.gd}</td><td>{row.points}</td>
       </tr>)}</tbody>
-    </table> : !isError && <p>{isLoading?'Loading…':'No standings yet.'}</p>}
+    </table>
   </section>;
 }
 
@@ -95,7 +99,7 @@ export function Fixture({match,previous,round}) {
       <Performance match={match} previous={previous}/>
       <section className="mp-round"><h2>Matchday <i>{match.matchDay}</i></h2><p>Other fixtures · Bangkok time</p><div tabIndex={0} aria-label="Other fixtures" className="mp-scroll"><Scores round={round}/></div></section>
     </div>
-    <Standings match={match}/>
+    <Standings/>
   </div>;
 }
 
@@ -149,7 +153,7 @@ function Sidebar({match,stats,round,lineups,loading,failed}) {
         <button key={i} aria-pressed={side===i} onClick={()=>setSide(i)} aria-label={t?.name || "TBC"}><Team team={t} badgeOnly/>{t?.abb || "TBC"}</button>)}</div>
       <h2>{match.team[side]?.name}</h2>
       {lineup ? <>
-        <p>FT Leagues · Lineup{players.length ? ' / EA Clubs · Rating' : ''}</p>
+        <p>FT Leagues · Lineup{lineup.primary ? ' & Rating' : players.length ? ' / EA Clubs · Rating' : ''}</p>
         <div className="mp-unit"><h3>Starting XI</h3>
           {lineup.formation && <span>Formation {lineup.formation}</span>}
         </div>
@@ -168,16 +172,10 @@ function Sidebar({match,stats,round,lineups,loading,failed}) {
 }
 
 export function Matchday({match,previous,round}) {
-  const stats = matchStats(match);
-  const query=useQuery({
-    queryKey:['ft-lineup',match.matchId],
-    queryFn:({signal})=>readLineup(match.matchId,signal),
-    staleTime:60000,refetchInterval:60000,retry:1,
-    enabled:!Object.hasOwn(match,'demoLineup'),
-  });
-  const lineups=matchLineups(match,Object.hasOwn(match,'demoLineup') ? match.demoLineup : query.data,stats);
+  const {stats,lineups}=matchStats(match);
   const club=lineups[match.team.findIndex(t=>t?._id===clubId)];
-  const totals=stats && recordedTotals(stats);
+  const recorded=stats && recordedTotals(stats);
+  const totals=recorded && Object.keys(recorded[0]).some(k=>Number.isFinite(recorded[1][k])) ? recorded : null;
   return <>
     <div className="mp-columns">
       <div>
@@ -187,7 +185,7 @@ export function Matchday({match,previous,round}) {
             {stats.eaScore?.some((g,i)=>g!==match.fullTime[i]) &&
               <p className="mp-warning">EA game {stats.eaScore.join(' – ')} · Official result {match.fullTime.join(' – ')} (FT Leagues)</p>}
             <Pitch totals={totals}/>
-            <p>EA Clubs · Recorded player totals</p>
+            <p>{stats.sources?.join(' / ') || 'EA Clubs'} · Recorded player totals</p>
             {Object.entries({
               Attack:{shots:'Total shots',assists:'Assists'},
               Passing:{passattempts:'Attempted',passesmade:'Completed'},
@@ -198,12 +196,12 @@ export function Matchday({match,previous,round}) {
           </> : <>
             <h2>Full <i>time</i></h2>
             <Metrics totals={match.fullTime.map(goals=>({goals}))} fields={{goals:'Goals'}}/>
-            <p>{match.reportsError ? 'Player stats temporarily unavailable' : 'FT Leagues · No verified EA stats for this match.'}</p>
+            <p>FT Leagues · {stats ? 'Team comparison unavailable' : 'Player stats unavailable'}</p>
           </>}
         </section>
         {!stats && <Performance match={match} previous={previous}/>}
       </div>
-      <Sidebar match={match} stats={stats} round={round} lineups={lineups} loading={query.isLoading} failed={query.isError}/>
+      <Sidebar match={match} stats={stats} round={round} lineups={lineups} loading={match.lineupLoading} failed={match.lineupFailed}/>
     </div>
     <Stats match={match} lineup={club && [...club.starters,...club.subs]}/>
   </>;

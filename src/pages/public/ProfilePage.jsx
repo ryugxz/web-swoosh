@@ -36,7 +36,7 @@ function ProfilePage() {
         <div className="bg-white/5 border border-white/10 p-8 flex flex-col md:flex-row gap-8 items-start">
 
           <div className="flex flex-col items-center gap-4 w-full md:w-1/3 border-r border-white/10 pr-0 md:pr-8">
-            <div className="w-32 h-32 bg-white/10 rounded-full flex items-center justify-center text-4xl text-swoosh-gold overflow-hidden">
+            <div className="w-32 h-32 bg-white/10 rounded-none flex items-center justify-center text-4xl text-swoosh-gold overflow-hidden">
               {profile.avatar_url ? (
                 <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
               ) : (

@@ -1,6 +1,6 @@
 {
-  "phase": 1,
-  "updated": "2026-12-24T01:44:38.9318170+07:00",
+  "phase": 2,
+  "updated": "2026-12-27T19:17:11.342Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -13,85 +13,211 @@
   ],
   "tasks": [
     {
-      "team": 1,
-      "by": "Codex → Ryu",
-      "title": "Phase 01.2 · Match Centre และ Admin",
-      "status": "review",
-      "note": "ผ่านแบบทั้งสองหน้า พัฒนาระบบบน development แล้ว · Codex ดูแลการเชื่อม FT และ EA, stats12 ทำ Player stats, admin12 ทำ Match Sync",
-      "next": "ตรวจหน้า Results และ Admin ด้วยข้อมูลจำลองก่อนเข้า Phase 01.3 ยังไม่ได้ทดสอบบน Supabase จริง",
-      "file": "project-status.md"
+      "team": 7,
+      "by": "Codex",
+      "title": "Release 02 · Production",
+      "status": "active",
+      "file": "project-status.md",
+      "note": "สำรองข้อมูลซิงก์และ Edge รุ่น 5 ลงฐาน 11 ไฟล์ ตรวจสิทธิ์ครบ ซิงก์รุ่น 6 สองรอบ ผลตรง FT 23 นัด",
+      "next": "ตรวจเว็บหลัง Vercel เปลี่ยนรุ่น แล้วให้ Admin ยืนยันรหัส FT ก่อนแสดงสถิติ"
     },
     {
-      "team": 4,
-      "by": "data01",
-      "title": "ตรวจการรับเกมจาก EA และผล FT",
+      "team": 7,
+      "by": "Codex",
+      "title": "Phase 02.15 · Final Staging & Release Validation",
       "status": "done",
-      "note": "ตัวตั้งเวลาปัจจุบันจับคู่ข้อมูลในคลังเท่านั้น รายการที่ไม่มีเกม EA ถูกซ่อนจากหน้าตรวจเดิม",
-      "next": "แสดงนัดที่ขาดข้อมูลและระบุแหล่งเวลาซิงก์ให้ชัด",
-      "file": "api-integration.md"
-    },
-    {
-      "team": 4,
-      "by": "data01 + Codex",
-      "title": "ออกแบบการเก็บเกมขณะเปิดและปิดเครื่อง",
-      "status": "done",
-      "note": "เปรียบเทียบตัวเก็บเกมบน Windows เครื่องสำรอง และการนำเข้า JSON",
-      "next": "เปลี่ยนเป็น Cloud ตามมติ 24 ธ.ค.",
-      "file": "phase01-data.md"
-    },
-    {
-      "team": 5,
-      "by": "Codex → Ryu",
-      "title": "ตรวจต้นแบบ Match Sync และวิธีเก็บเกม",
-      "status": "done",
-      "note": "Ryu อนุมัติ Match Sync แล้ว เปลี่ยนจาก Windows เป็น Cloud",
-      "next": "ตรวจระบบเมื่อจบ Phase",
-      "file": "phase01-data.md"
-    },
-    {
-      "team": 3,
-      "by": "database01",
-      "title": "แยกประวัติซิงก์ FT และการบันทึกเกม EA",
-      "status": "done",
-      "note": "แยกเวลาซิงก์ FT เวลาตรวจ EA และเวลาที่มีเกมใหม่ บันทึกสถิติรายรอบและเตือนเมื่อเกมอาจขาดช่วง",
-      "next": "ทดสอบ migration บน Supabase สำหรับพัฒนาก่อนเปิดใช้จริง",
-      "file": "phase01-data.md"
+      "file": "phase0215-validation.md",
+      "note": "Staging 11/11 · FT 23 นัด · จำลอง 4 รอบแล้วย้อนกลับ · Chrome RC ผ่าน",
+      "next": "Ryu อนุมัติ Release 02 แล้ว"
     },
     {
       "team": 4,
       "by": "Codex",
-      "title": "Phase 01.2.1 · ทดสอบ EA บน GitHub Actions",
-      "status": "blocked",
-      "note": "GitHub Actions #51393310821 รันหนึ่งครั้ง EA ตอบ HTTP 403 ไม่มีข้อมูลใหม่ ไม่ได้ตั้งเวลาและไม่มีงาน Windows",
-      "next": "สอบถามช่องทางเข้าถึงข้อมูลที่ EA หรือ FT รองรับ ระหว่างนี้ใช้ FT และคลังเดิม",
-      "file": "ea-collector.md"
+      "title": "Phase 02.14 · Automated Season & Competition Integration",
+      "status": "review",
+      "file": "phase0214-development.md",
+      "note": "ปฏิทินหลายรายการและฤดูกาลอัตโนมัติบน Dev ผ่าน 47/47, lint, build และ Chrome 390/1366",
+      "next": "Ryu ตรวจระบบพอร์ต 5187 แล้วตรวจ club_registration และเตรียมซ้อม Staging แยกก่อนปล่อยจริง"
     },
     {
-      "team": 5,
-      "by": "admin01 + Codex",
-      "title": "เชื่อมหน้า Matches กับข้อมูลทดสอบ",
-      "status": "done",
-      "note": "หน้าทดสอบใช้คอมโพเนนต์และกติกาจับคู่เดียวกับ Admin ทดลองเปลี่ยนเกม พักสถิติ และนำเข้าซ้ำได้",
-      "next": "ตรวจหน้า Admin กับบัญชีทดสอบเมื่อมี Supabase แยก",
-      "file": "phase01-data.md"
+      "team": 7,
+      "by": "Codex",
+      "title": "Phase 02.13 · Production Readiness & Release Plan",
+      "status": "review",
+      "file": "phase0213-release-plan.md",
+      "note": "ซ้อมอัปเกรด 10 ไฟล์และย้อนธุรกรรมใน PGlite ผ่าน 45/45 ข้อ ตรวจ Production และ Staging แบบอ่านอย่างเดียว พบ Staging ขาด club_registration",
+      "next": "รอ Ryu ตรวจแผนและอนุมัติทดสอบตัวซิงก์เต็มแบบแยกบน Staging ก่อนตัดสินใจปล่อยจริง"
+    },
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "Phase 02.12 · Release Candidate & Live Sync Verification",
+      "status": "review",
+      "file": "phase0212-release.md",
+      "note": "Chrome ผ่าน RC พอร์ต 5182 ทดสอบ 44/44 ข้อ คลาวด์อ่าน FT 23 นัด มีตัวจริง 18 นัด ไม่พบ Rating ตรวจเขียนข้อมูลจำลองและย้อนกลับแล้ว",
+      "next": "Ryu ตรวจ RC และตัดสินใจขอบเขตข้อมูลที่ขาดก่อนทดสอบตัวซิงก์เต็มบน Staging ยังไม่อนุมัติ Production"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "Phase 02.11 · Live Data Integration",
+      "status": "review",
+      "file": "phase0211-live-data.md",
+      "note": "Staging รับผลจำลองผ่าน RPC และทดสอบ Chrome ยืนยัน 2 นัด ตรวจสิทธิ์ผู้ชม ย้อนกลับ และตรวจการแก้สกอร์ ผ่าน 44/44 ข้อ",
+      "next": "รอ Ryu ตรวจ Staging ยังไม่ได้ Deploy ตัวซิงก์ เปิด Cron หรือนำเข้าข้อมูลจริง"
     },
     {
       "team": 6,
       "by": "Codex",
-      "title": "ตรวจข้อมูลซ้ำ ขาดช่วง และผล FT เปลี่ยน",
+      "title": "Phase 02.10 · Staging & Release Validation",
+      "status": "review",
+      "file": "phase0210-staging.md",
+      "note": "Staging นับ Swoosh 12 จาก 14 นัด ตรวจ Chrome และ SQL ย้อนรายการแล้ว ผ่าน 43/43 ข้อ lint และ build",
+      "next": "รอ Ryu ตรวจ Staging ยังต้องเชื่อมการยืนยันรหัสและซิงก์ FT เข้าสถิติออนไลน์ก่อนปล่อย Release 02"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "Phase 02.9 · Player Identity & Final Integration",
+      "status": "review",
+      "file": "phase029-integration.md",
+      "note": "ทดสอบ Dev 42/42 ข้อ ตรวจ FT 246 นัด 50 รหัส พักยอดรายคน 9 นัด ตรวจโปรไฟล์และหน้าตัวอย่างใน Chrome",
+      "next": "Ryu ตรวจหน้าแยกคิวและระบบ Dev ก่อนต่อ Staging ต้องยืนยันรหัสจริงและตรวจเส้นทางซิงก์ก่อนปล่อย"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "Phase 02.8 · Historical Data Reconciliation",
+      "status": "review",
+      "file": "phase028-reconciliation.md",
+      "note": "ตรวจ FT 246 นัด ผลทีมตรงปฏิทิน 9 นัดที่ยอดต่าง ตรวจชื่อ 50 รหัส EA ตรง 2 นัด Chrome ผ่าน Dev 5179",
+      "next": "Ryu ตรวจรายชื่อและหลักฐานก่อนผูก UUID จริง สาเหตุยอดต่างยังไม่ยืนยัน"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "Phase 02.7 · Pre-Release Validation",
+      "status": "review",
+      "file": "phase027-validation.md",
+      "note": "FT 246 นัด 50 รหัส 9 นัดยอดต่าง Staging ข้อมูลจำลอง 14 นัด Chrome ผ่านทั้ง Player และ Admin ชุดทดสอบ 40/40",
+      "next": "ตรวจข้อยกเว้นต่อในรายงาน 02.8"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "Phase 02.6 · Integration Testing & QA",
       "status": "done",
-      "note": "ผ่าน 19 รายการ รวมส่งซ้ำหลังขาดการตอบรับ เกมซ้ำ ข้อมูลขาด การเลือกเกม และผล FT เปลี่ยน",
-      "next": "ส่งผลให้ Ryu ตรวจรับระบบ",
+      "file": "phase026-qa.md",
+      "note": "ผ่าน 39/39 ตรวจ Full Squad → Player, Admin และ Import บน Chrome ออฟไลน์ 3 ขนาด ป้องกันเปลี่ยนตัวเลือกหลังตรวจยอด HTTP localhost ยังหมดเวลา",
+      "next": "Ryu ผ่านการตรวจระบบจำลองแล้ว ตรวจขอบเขต Staging ต่อใน 02.7"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "Phase 02.5 · Historical Data Import & Player Mapping",
+      "status": "review",
+      "file": "phase025-history.md",
+      "note": "บันทึกประวัติจำลองตามรหัส FT และฝั่งทีมใน PGlite ป้องกันซ้ำและย้อนกลับรอบล่าสุด ทดสอบ 36/36 และ Chrome 5 แถว ยังไม่เชื่อม FT จริง",
+      "next": "Ryu ตรวจ Import และ Player พร้อมผลรวม Phase 02.6"
+    },
+    {
+      "team": 2,
+      "title": "Phase 02.4 · Player Profile & Statistics",
+      "status": "review",
+      "note": "Match stats แสดงทีมที่ลงเล่นรายนัดและคู่แข่ง ตัดข้อความสรุปสองจุด Career แยกทีม ตรวจ Chrome ด้วย Harbour FC และ Swoosh และทดสอบ 34/34",
+      "by": "Codex",
+      "file": "phase02-profile.md",
+      "next": "Ryu ตรวจใน Seasons.html ก่อนตรวจรับระบบทั้งระยะ"
+    },
+    {
+      "team": 5,
+      "title": "Phase 02.3 · Admin Seasons & Competitions",
+      "status": "done",
+      "note": "ทดสอบเพิ่มฤดูกาลและรายการ บันทึกค่าเริ่มต้น ซ่อนและรีเฟรชใน Chrome ผ่านด้วยฐานจำลอง",
+      "by": "Codex",
+      "file": "phase02-admin.md",
+      "next": "Ryu ให้ดำเนินงาน 02.4 ต่อแล้ว"
+    },
+    {
+      "team": 4,
+      "title": "ค้นหารายการ FT และจัดฤดูกาล",
+      "by": "Codex",
+      "status": "done",
+      "note": "ทดสอบด้วยข้อมูลจำลอง แยกสถานะ FT และสถานะทีม รักษาค่าที่แอดมินแก้",
+      "next": "Ryu ให้ดำเนินงาน 02.3 ต่อแล้ว",
+      "file": "phase02-architecture.md"
+    },
+    {
+      "team": 3,
+      "by": "Codex",
+      "title": "Phase 02.2 · โครงสร้างฐานข้อมูลฟุตบอล",
+      "status": "done",
+      "note": "สร้างฐาน Dev แบบ A และตรวจซิงก์ซ้ำ แยกสิทธิ์ ยืนยันผู้เล่น และถอนสถิติเมื่อ FT แก้ผล ผ่านการทดสอบ 28/28",
+      "next": "Ryu ให้ดำเนินงาน 02.3 ต่อแล้ว",
+      "file": "phase02-architecture.md"
+    },
+    {
+      "team": 7,
+      "by": "Codex",
+      "status": "done",
+      "title": "Release 01 ขึ้น Production",
+      "note": "main 40ec0fd · Vercel READY · lint, build, 6/6 และ Chrome 390/1440 ผ่านทั้งข้อมูลจำลองและหน้าเว็บจริง ไม่ได้ทดสอบบันทึกหลังบ้านจริง",
+      "next": "รอ Ryu ตรวจเว็บจริง พัก Phase 02.2",
       "file": "project-status.md"
     },
     {
-      "team": 0,
-      "by": "Ryu",
-      "title": "ตรวจรับระบบ Phase 01",
+      "team": 1,
+      "title": "ปรับมุมกรอบให้ตรงทั้งระบบ",
+      "status": "done",
+      "by": "Codex",
+      "note": "แก้ CSS และคลาส Tailwind ในหน้าสาธารณะ หลังบ้าน และต้นแบบ ตรวจ Chrome 7 หน้า ที่ 390 และ 1440 พิกเซล",
+      "next": "Ryu ตรวจดีไซน์ผ่านแล้ว",
+      "file": "design-system.md"
+    },
+    {
+      "team": 1,
+      "title": "ต้นแบบโปรไฟล์และสถิติ",
+      "status": "done",
+      "note": "รวม Match stats เพิ่ม Position map และ Career เอาภาพ Attack ออก ตรวจตัวกรองและสลับฤดูกาล Chrome 390 และ 1440 พิกเซล",
+      "by": "Codex",
+      "file": "project-status.md",
+      "next": "Ryu ตรวจดีไซน์ผ่านแล้ว"
+    },
+    {
+      "team": 2,
+      "title": "Full Squad และ Player Navigation",
+      "status": "done",
+      "note": "Ryu ตรวจแบบผ่านแล้ว",
+      "by": "Codex",
+      "file": "project-status.md",
+      "next": "คงแบบเดิม"
+    },
+    {
+      "team": 5,
+      "title": "ต้นแบบตั้งค่าฤดูกาล",
+      "status": "done",
+      "note": "ทดลองเลือกค่าเริ่มต้นในแท็บ Admin",
+      "by": "Codex",
+      "file": "project-status.md",
+      "next": "Ryu ให้คงแบบนี้ไว้ก่อน"
+    },
+    {
+      "team": 4,
+      "title": "Phase 02.1 · ตรวจข้อมูลรายนัด",
+      "status": "done",
+      "note": "พบ 246 นัดจาก 19 รายการ FT มีรายชื่อตัวจริง 154 นัด รายการล่าสุดไม่มีคะแนน FT จับคู่ EA อัตโนมัติได้ 2 นัด",
+      "by": "Codex",
+      "file": "phase02-audit.md",
+      "next": "02.2 โครงสร้างฤดูกาล รายการ และการผูกผู้เล่นใน Dev"
+    },
+    {
+      "team": 6,
+      "title": "ตรวจรับระบบ",
       "status": "waiting",
-      "note": "ตรวจรับการเก็บเกมจาก Cloud และทดสอบหน้า Admin ด้วยข้อมูลจำลอง เปิดหน้า Match Sync จากแถบด้านบน",
-      "next": "การเชื่อม Supabase จริงและการปล่อยงานต้องอนุมัติแยก",
-      "file": "project-status.md"
+      "note": "ตรวจอีกครั้งหลังพัฒนา",
+      "by": "รอเริ่ม",
+      "file": "project-status.md",
+      "next": "รอขั้นก่อนหน้า"
     }
   ],
   "phases": [
@@ -120,11 +246,13 @@
       ]
     ],
     [
-      "Seasons & competitions",
-      "เลือกฤดูกาลและรายการจากหลังบ้าน",
+      "Seasons & player profiles",
+      "เลือกฤดูกาลและรายการ พร้อมดูโปรไฟล์นักเตะ",
       [
-        3,
-        5
+        1,
+        2,
+        5,
+        4
       ]
     ],
     [

@@ -30,13 +30,22 @@ const game=cleanGame({timestamp:Date.parse(kickOff)/1000+600,matchId:501,
 export default function ResultReview(){
   const [params,setParams]=useSearchParams();
   const mode=params.get('case') || 'matched';
+  const ftSide=rows=>lineup(rows.map((p,i)=>({...p,rawData:i<11 ? {
+    matchRating:7.5,shots:i===9?3:0,goals:i===9?(rows===home?2:1):0,assists:0,
+    passes:20,passAccuracy:85,tackles:2,tackleSuccessRate:50,saves:0,redCards:0
+  }:null})));
   const manual=mode==='manual';
   const match={...fixture,fullTime:manual?[0,3]:[2,1],demoLineup:mode==='missing'?null:demoLineup};
   match.report=buildReview(match,[game],manual?'501':mode==='hold'?'hold':null).report;
+  if (['ft','mixed'].includes(mode)) {
+    match.demoLineup=projectLineups(match,{home:ftSide(home),away:mode==='mixed'?lineup(away):ftSide(away)},kickOff);
+    if (mode==='ft') match.report=null;
+  }
   return <>
     <div style={{padding:'14px 6%',background:'#211c13',color:'#dbb973'}}>
       <label>ข้อมูลจำลอง · Phase 01.2 <select style={{background:'#151513',padding:8}} value={mode} onChange={e=>setParams({case:e.target.value})}>
-        <option value="matched">จับคู่แล้ว</option><option value="hold">พักสถิติ EA</option>
+        <option value="ft">สถิติ FT ทั้งคู่ ไม่มี EA</option><option value="mixed">FT และ EA สำรองคนละทีม</option>
+        <option value="matched">FT มีรายชื่อ ใช้ EA สำรอง</option><option value="hold">พักสถิติ EA</option>
         <option value="manual">แอดมินเลือกสกอร์ต่าง</option><option value="missing">ไม่มีรายชื่อ FT</option>
       </select></label>
     </div>

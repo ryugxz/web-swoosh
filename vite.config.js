@@ -5,6 +5,7 @@ import { promisify } from 'node:util'
 import process from 'node:process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 // https://vite.dev/config/
 export default defineConfig(({command}) => ({
@@ -17,7 +18,7 @@ export default defineConfig(({command}) => ({
   }),
   server: {
     host: '127.0.0.1',
-    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.dev-db/**'] },
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.dev-db/**', '**/.cache/swoosh-local-tools/**', '**/.cache/swoosh-seasons/**'] },
     watch: { ignored: ['**/.dev-db/**'] },
   },
 }))
@@ -27,7 +28,12 @@ function localDatabase() {
   return {
     name: 'local-database',
     apply: 'serve',
-    configureServer(server) {
+    async configureServer(server) {
+      if (!server.config.env.VITE_DEV_ONLY_BACKEND) {
+        const url = pathToFileURL(join(server.config.root,'scripts/seasons-dev.mjs'))
+        const { installSeasons } = await import(url.href)
+        installSeasons(server)
+      }
       // Local counters only. Keep the actual match archive outside Vite's root.
       server.middlewares.use('/__ea_status', async (req,res) => {
         res.setHeader('Content-Type','application/json')

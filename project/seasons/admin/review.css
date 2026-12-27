@@ -1,0 +1,24 @@
+body{--gutter:5%;--display:Georgia,serif;--champagne:#dbb973;--line:1px solid #ffffff28}
+.review-nav {display:flex;align-items:center;gap:10px;padding:16px 0;flex-wrap:wrap}
+.review-nav small{margin-right:auto;color:#dbb973}
+.review-nav a{padding:14px 18px;text-decoration:none;border:var(--line)}
+.review-nav a[aria-current]{color:#141311;background:#dbb973}
+
+.player-links,.player-toolbar .fc-textlink[href="/"]{display:none}
+.player-view .fc-portrait{display:block;width:100%;height:100%;overflow:hidden}
+.player-figure img{width:100%;height:100%;object-fit:cover;object-position:top}
+.player-view dl,.player-view dd{margin:0}
+.player-view .fc-kicker{font-size:12px;letter-spacing:.16em;color:#dbb973;text-transform:uppercase}
+.player-rail a{text-decoration:none}
+.season-profile{width:100%}
+@media(max-width:720px){.review-nav small{width:100%}.player-stage{min-height:360px}.player-id h1{font-size:clamp(28px,8vw,48px)}}
+
+.history-review .sc-entry {grid-template-columns:minmax(0,1fr) minmax(210px,1fr) minmax(160px,0.6fr)}
+.history-review strong {color:#dbb973}
+.history-review .conflict {color:#ffab96}
+@media(max-width:740px){.history-review .sc-entry{grid-template-columns:1fr}.review-nav a{padding:12px}}
+
+#squad-section { padding-inline:0; }
+#squad-section a { color:inherit; text-decoration:none; }
+#squad-section button { background:none; color:inherit; border:0; border-bottom:3px solid transparent; cursor:pointer; }
+#squad-section button[aria-pressed=true] { color:var(--champagne); border-color:currentColor; }

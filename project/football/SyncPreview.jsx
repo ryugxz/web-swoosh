@@ -4,7 +4,7 @@ import { MatchSyncView } from '../../src/pages/admin/components/MatchSync';
 import { archiveInput, prepareReviews } from '../../supabase/functions/sync-matches/sync.mjs';
 import { base, extra, fixtures, detail, observed, offline } from './sample.mjs';
 
-const scenarios = ['ปกติ', 'เครื่องปิด', 'EA ไม่ตอบสนอง', 'เสี่ยงเกมตกหล่น','ซิงก์ FT ล้มเหลว'];
+const scenarios = ['ปกติ', 'ข้อมูลสำรองเก่า', 'EA ไม่ตอบสนอง', 'เสี่ยงเกมตกหล่น','ซิงก์ FT ล้มเหลว'];
 const now = Date.parse(observed)+60000;
 const seed = archiveInput({games:base},false).games;
 const initialRows=await review(seed,[],{});

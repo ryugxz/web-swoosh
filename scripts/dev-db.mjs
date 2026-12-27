@@ -51,25 +51,55 @@ function matchData(sql) {
   return sql.slice(tables, scheduler) + sql.slice(publish);
 }
 
-async function bootstrap(db) {
+const steps = [
+  ['local-stubs', () => stubs],
+  ['20260722_v2_schema_and_policies'],
+  ['20261221171027_roster_and_profile_access'],
+  ['20261221175227_firebase_roster_import'],
+  ['20261222210000_temporary_admin_login_gate'],
+  ['20261223020000_match_feed', async name => matchData(await migration(name))],
+  ['20261223025829_club_honours'],
+  ['20261223110000_ea_archive'],
+  ['20261223165500_match_lineups'],
+  ['20261227030000_football'],
+  ['20261227040000_admin_seasons'],
+  ['20261227050000_player_profile'],
+  ['20261227060000_fixture_crests'],
+  ['20261227070000_appearance_side'],
+  ['20261227110000_profile_access'],
+  ['20261227120000_club_scope'],
+  ['20261227133921_football_ingest'],
+  ['20261228015040_competition_calendar'],
+  // Local sync needs the roster lookup even when no shirts have been registered.
+  ['20261227010000_local_registration', () => `
+    create table public.club_registration (tournament text primary key, roster jsonb not null);
+    alter table public.club_registration enable row level security;
+    revoke all on public.club_registration from public,anon,authenticated;
+    grant select on public.club_registration to service_role;
+  `],
+  ['local-players', () => fixtures],
+];
+
+export async function localSchema() {
+  const files=[];
+  for (const [name,load=migration] of steps) {
+    if (name==='local-stubs') continue;
+    const sql=await load(name);
+    if (/\b(?:pg_cron|pg_net|club_scheduler|queue_club_sync)\b|\b(?:cron|net|vault)\s*\.|https?:\/\//i.test(sql)) {
+      throw Error('Hosted SQL in '+name);
+    }
+    files.push({name,sql});
+  }
+  return files;
+}
+
+async function bootstrap(db,selected=steps) {
   await db.transaction(async tx => {
     await tx.exec(`create schema if not exists dev_local;
       create table if not exists dev_local.applied (name text primary key);`);
     const { rows } = await tx.query('select name from dev_local.applied');
     const applied = new Set(rows.map(row => row.name));
-    const steps = [
-      ['local-stubs', () => stubs],
-      ['20260722_v2_schema_and_policies'],
-      ['20261221171027_roster_and_profile_access'],
-      ['20261221175227_firebase_roster_import'],
-      ['20261222210000_temporary_admin_login_gate'],
-      ['20261223020000_match_feed', async name => matchData(await migration(name))],
-      ['20261223025829_club_honours'],
-      ['20261223110000_ea_archive'],
-      ['20261223165500_match_lineups'],
-      ['local-players', () => fixtures],
-    ];
-    for (const [name, load = migration] of steps) {
+    for (const [name, load = migration] of selected) {
       if (applied.has(name)) continue;
       const sql = await load(name);
       if (/\b(?:pg_cron|pg_net|club_scheduler|queue_club_sync)\b|\b(?:cron|net|vault)\s*\./i.test(sql)) {
@@ -79,6 +109,18 @@ async function bootstrap(db) {
       await tx.query('insert into dev_local.applied(name) values ($1)', [name]);
     }
   });
+}
+
+// Isolated Release 01 model for upgrade tests. Never accept a database URL.
+export async function openRelease01Fixture() {
+  const db=new PGlite('memory://',{extensions:{citext,pgcrypto}});
+  const end=steps.findIndex(([name])=>name==='20261223025829_club_honours');
+  if(end<0)throw Error('Review baseline');
+  try{
+    await bootstrap(db,steps.slice(0,end+1));
+    await db.exec(fixtures);
+    return db;
+  }catch(error){await db.close();throw error;}
 }
 
 export async function openDevDb(location = directory) {

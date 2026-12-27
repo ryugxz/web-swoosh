@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {openDevDb} from './dev-db.mjs';
+import {initSeasons} from './seasons-fixture.mjs';
+import {demoFT} from './football-demo.mjs';
+import {profileBatch} from '../supabase/functions/sync-matches/profile.mjs';
+
+test('02.11 · guarded FT import, manual identity, undo, repeated sync and score correction',async t=>{
+  const db=await openDevDb('memory://');
+  t.after(()=>db.close());
+  await initSeasons(db);
+  const {catalogue,calendars}=demoFT();
+  const game=calendars.B[0];
+  const xI=[{player:{_id:'demo-new',displayName:'DemoKeeper',email:'excluded'},rawData:{matchRating:8,saves:3}}];
+  const sheets=new Map([[game._id,{home:{xI}}]]);
+  const make=n=>profileBatch(catalogue[1],[game],sheets,'2099-01-0'+n+'T00:00:00Z');
+  const send=batch=>db.transaction(async tx=>{
+    await tx.exec('set local role service_role');
+    return (await tx.query('select public.receive_football_ft($1) n',[JSON.stringify(batch)])).rows[0].n;
+  });
+  const review=(command={},admin=true)=>db.transaction(async tx=>{
+    if(admin)await tx.query("select set_config('request.jwt.claim.sub',id::text,true) from public.profiles where role='admin'");
+    await tx.exec('set local role authenticated');
+    return (await tx.query('select public.review_football_ft($1) r',[JSON.stringify(command)])).rows[0].r;
+  });
+  const first=make(1);
+  assert.doesNotMatch(JSON.stringify(first),/email|excluded/);
+  assert.equal(await send(first),1);
+  await assert.rejects(review({},false),{code:'42501'});
+  const pending=await review();
+  assert.equal(pending.appearances,0);
+  const choices={'demo-new':pending.players.find(p=>p.name==='DemoKeeper').id};
+  const save=async version=>review({operation:'save',choices,version});
+  await assert.rejects(save(pending.version),{code:'40001'});
+  const confirm=async()=>save((await review({choices})).version);
+  assert.equal((await confirm()).added,1);
+  const current=await review();
+  assert.equal(current.rows.length,0);
+  assert.equal((await review({operation:'undo',version:current.version})).removed,1);
+  await confirm();
+  const apps=async()=> (await db.query("select saves from football.appearances where person='demo-new'")).rows;
+  xI[0].rawData.saves=5;
+  await send(make(2));
+  assert.equal(await send(first),0);
+  assert.deepEqual(await apps(),[{saves:5}]);
+  assert.equal((await review()).canUndo,false);
+  game.fullTime=[0,2];
+  sheets.clear();
+  await send(make(3));
+  assert.deepEqual(await apps(),[]);
+});
