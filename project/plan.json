@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "updated": "2026-12-27T19:17:11.342Z",
+  "updated": "2026-12-27T19:18:57.187Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -16,10 +16,10 @@
       "team": 7,
       "by": "Codex",
       "title": "Release 02 · Production",
-      "status": "active",
+      "status": "done",
       "file": "project-status.md",
-      "note": "สำรองข้อมูลซิงก์และ Edge รุ่น 5 ลงฐาน 11 ไฟล์ ตรวจสิทธิ์ครบ ซิงก์รุ่น 6 สองรอบ ผลตรง FT 23 นัด",
-      "next": "ตรวจเว็บหลัง Vercel เปลี่ยนรุ่น แล้วให้ Admin ยืนยันรหัส FT ก่อนแสดงสถิติ"
+      "note": "Production 20df746 · เว็บจริงผ่าน Chrome 390/1366 ผลตรง FT 23 นัด ซิงก์รุ่น 6 ผ่านรอบอัตโนมัติ",
+      "next": "Admin ตรวจและยืนยันรหัส FT ของผู้เล่นก่อนเผยแพร่สถิติรายคน"
     },
     {
       "team": 7,

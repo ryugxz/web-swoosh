@@ -1,6 +1,6 @@
 # Release 02 · Production
 
-Ryu อนุมัติ Git และ Production แล้ว Codex สำรองตารางซิงก์ 4 ตารางใน schema จำกัดสิทธิ์ swoosh_release01_backup และเก็บ Edge รุ่น 5 ในเครื่อง เว็บก่อนหน้า dpl_BMLmWNY6TRK4uTQFmSVCyw9MGxa5 ที่ 40ec0fd ลง 11 ไฟล์ด้วยธุรกรรม swoosh_release_two_football_calendar ผ่าน 11 จุดตรวจ ตัวซิงก์รุ่น 6 ผ่านรอบแรกและรอบอัตโนมัติ เวลาและสกอร์ตรง FT 23 นัด ยังไม่ผูกตัวตนอัตโนมัติ โปรไฟล์จะแสดงสถิติเมื่อมีนัดที่ยืนยันแล้ว รอตรวจเว็บหลังสลับรุ่น
+Ryu อนุมัติ Git และ Production แล้ว Codex สำรองตารางซิงก์ 4 ตารางใน schema จำกัดสิทธิ์ swoosh_release01_backup และเก็บ Edge รุ่น 5 ในเครื่อง เว็บก่อนหน้า dpl_BMLmWNY6TRK4uTQFmSVCyw9MGxa5 ที่ 40ec0fd ลง 11 ไฟล์ด้วยธุรกรรม swoosh_release_two_football_calendar ผ่าน 11 จุดตรวจ ตัวซิงก์รุ่น 6 ผ่านรอบแรกและรอบอัตโนมัติ เวลาและสกอร์ตรง FT 23 นัด ยังไม่ผูกตัวตนอัตโนมัติ โปรไฟล์จะแสดงสถิติเมื่อมีนัดที่ยืนยันแล้ว [เว็บจริง](https://web-swoosh.vercel.app/) รุ่น 20df746 บน Vercel dpl_6jrfwxiroEJYiifU2z1GcaPXn82q พร้อมใช้งาน ผ่าน Chrome 390 และ 1366 พิกเซล ทั้ง Home ผลการแข่งขัน 23 นัด Match Centre Squad โปรไฟล์ และการส่งผู้ชมจาก Admin ไป Login ไม่มีการล็อกอิน Admin จริง การตรวจหลังปล่อยบันทึกใน development
 
 # Phase 02.15 · รอตรวจรับ Release 02
 
