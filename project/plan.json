@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "updated": "2026-12-28T12:39:19.673Z",
+  "updated": "2026-12-28T12:40:23.869Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -16,10 +16,10 @@
       "team": 7,
       "by": "Codex",
       "title": "Release 02.2 · Match Centre & Squad",
-      "status": "active",
+      "status": "done",
       "file": "phase0218-review.md",
-      "note": "พร้อมปล่อยจาก development ผ่าน main ไม่มี migration",
-      "next": "ตรวจ Vercel และหน้าสาธารณะ"
+      "note": "Production ca196c5 ผ่าน Chrome 390/1366 คู่ Mumbai เปิดได้ 10 คน คู่ Prakan เห็นเลขใหม่ครบ 3 คน",
+      "next": "Phase 03 ออกแบบสถิติสะสมเมื่อ Ryu พร้อม"
     },
     {
       "team": 7,
@@ -37,7 +37,7 @@
       "status": "done",
       "file": "phase0218-review.md",
       "note": "Ryu อนุมัติแบบและปล่อยรุ่น ปรับภาพ 3 คน ลบจำนวนนัดจากแผนผัง ผ่าน 52 รายการและ Chrome 390/1366",
-      "next": "ตรวจเว็บจริง Release 02.2"
+      "next": "ปล่อยใน Release 02.2 แล้ว"
     },
     {
       "team": 7,
