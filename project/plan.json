@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "updated": "2026-12-28T17:54:20.350Z",
+  "updated": "2026-12-28T17:55:16.415Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -18,8 +18,8 @@
       "title": "หน้าแรก · แถบการแข่งขัน",
       "file": "project-status.md",
       "status": "done",
-      "note": "Codex นำแบบที่ Ryu อนุมัติมาใช้กับปฏิทินจริง ตรวจ Chrome 390/1024/1440, lint, build และ 58 tests ผ่าน",
-      "next": "ตรวจหน้าแรกบน Production หลัง Vercel พร้อมใช้งาน"
+      "note": "Codex นำแบบที่ Ryu อนุมัติมาใช้กับปฏิทินจริง ตรวจ Chrome 390/1024/1440, lint, build และ 58 tests ผ่าน เว็บจริง 9251dbd ผ่าน Chrome 390/1440",
+      "next": "ไม่มีปัญหาค้างจากการตรวจ รอ Ryu กำหนดงานถัดไป"
     },
     {
       "team": 2,
