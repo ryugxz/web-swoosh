@@ -1,33 +1,36 @@
 import CompetitionOptions from '../../components/CompetitionOptions';
 import { readLineups } from '../../repositories/clubFeed';
 import { reportsQuery } from '../../services/matchStats';
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { clubId, matchLink, format, fixturesQuery, hasScore } from '../../services/fixtures';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Team, Stats } from '../../components/MatchParts';
-import MatchCentre, { CountdownPreview } from './MatchCentre';
+import MatchCentre, { Countdown, CountdownPreview } from './MatchCentre';
 import '../../styles/matches.css';
+import '../../styles/schedule.css';
 
-function Match({ match: m, updated }) {
+function Match({ match: m, updated, featured }) {
   const played = hasScore(m);
   const scheduled = m.kickOff && Number.isFinite(Date.parse(m.kickOff));
   const clock = scheduled ? format(m.kickOff, {hour:'2-digit', minute:'2-digit'}) : 'TBC';
   const pending = !played && scheduled && Date.parse(m.kickOff) <= updated;
-  return <article className="mt-row">
+  const venue = m.team[0]?._id===clubId?'Home':'Away';
+  return <article className="mt-row" data-featured={!!featured}>
     <Link className="mt-open" to={matchLink(m)}>
       <span className="mt-date">
-        {scheduled ? format(m.kickOff,{ weekday:'short', day:'numeric', month:'short' }) : 'Date TBC'}
-        <small>{m.tnm.fullName} · Matchday {m.matchDay} · {played ? "FT" : pending ? "Awaiting result" : "ICT"}</small>
+        <span className="mt-venue">{venue}</span>
+        {scheduled ? format(m.kickOff,{ weekday:'short', day:'numeric', month:'short', year:'numeric',hour:'2-digit',minute:'2-digit' }) : 'Date TBC'}
+        <small>{m.tnm.fullName} · Matchday {m.matchDay}</small>
       </span>
       <span className="mt-pair">
         <Team team={m.team[0]} />
-        <strong>{played ? m.fullTime.join(' – ') : clock}</strong>
+        <strong>{played ? <>{m.fullTime.map((n,i)=><b key={i}>{n}</b>)}<small>Full time</small></> : pending ? 'Pending' : clock}</strong>
         <Team team={m.team[1]} />
       </span>
+      {featured && <Countdown start={Date.parse(m.kickOff)}/>}
       <span className="mt-label">Match Centre</span>
     </Link>
-    <Stats match={m} compact />
+    {played && <Stats match={m} compact />}
   </article>;
 }
 
@@ -43,16 +46,17 @@ export default function MatchesPage() {
   const data = all.filter(m => (!cup||m.cupId===cup)&&m.team.some(t => t?._id === clubId))
     .map(m=>({...m,report:m.ambiguous?undefined:reports[m.matchId],reportsError,ftLineup:m.ambiguous?undefined:lineups.data?.[m.matchId],
       lineupLoading:lineups.isLoading,lineupFailed:lineups.isError}));
-  const [venue,setVenue] = useState('All venues');
-  const results = data.filter(hasScore).reverse();
-  const fixtures = data.filter(m => !hasScore(m));
-  function changeFilter(tab,competition){
-    const next=new URLSearchParams();
-    if(tab==='Results')next.set('tab','results');
-    if(competition)next.set('cup',competition);
+  const venue=params.get('venue') || 'All venues';
+  const season=params.get('season') || '';
+  const current=params.get('tab') || 'all';
+  function filter(key,value){
+    const next=new URLSearchParams(params);
+    if(key!=='month')next.delete('month');
+    if(key==='season')next.delete('cup');
+    if(value)next.set(key,value);
+    else next.delete(key);
     setParams(next,{replace:true});
   }
-  const current = params.get('tab') === 'results' ? 'Results' : 'Fixtures';
   if (import.meta.env.DEV && matchId === 'preview') return <CountdownPreview all={all}/>;
   if (matchId) {
     const found=data.filter(m=>String(m.matchId)===matchId);
@@ -65,34 +69,48 @@ export default function MatchesPage() {
       {isError && <button onClick={() => refetch()}>Retry</button>}
     </div>;
   }
-  const visible = (current === 'Results' ? results : fixtures).filter(m =>
-    venue === 'All venues' || (m.team[0]?._id === clubId ? 'Home' : 'Away') === venue);
-  const groups = Object.groupBy(visible, m => m.kickOff && Number.isFinite(Date.parse(m.kickOff))
-    ? format(m.kickOff,{month:'long', year:'numeric'}) : 'Date to be confirmed');
-  return <section className="mt">
-    <header>
-      <span className="fc-kicker">First team</span>
-      <h1>Fixtures <i>&amp; Results</i></h1>
-      <p>{cup&&data[0]&&data[0].tnm.fullName+' · '}Bangkok time (UTC+7)</p>
-    </header>
+  const visible=data.filter(m=>(!season || m.season===season) &&
+    (venue==='All venues' || (m.team[0]?._id===clubId?'Home':'Away')===venue));
+  const games=visible.filter(m=>!hasScore(m));
+  const featured=current==='results'?[]:games.filter(m=>Date.parse(m.kickOff)>updated).slice(0,2);
+  const results=current==='fixtures'?[]:visible.filter(hasScore).reverse();
+  const rows=[...(current==='results'?[]:games),...results];
+  const monthOf=m=>Number.isFinite(Date.parse(m.kickOff))
+    ? format(m.kickOff,{month:'long',year:'numeric'}) : 'Date TBC';
+  const months=[...new Set([...rows].sort((a,b)=>Date.parse(b.kickOff)-Date.parse(a.kickOff)).map(monthOf))];
+  const month=months.includes(params.get('month'))?params.get('month'):'';
+  const list=rows.filter(m=>month?monthOf(m)===month:!featured.includes(m));
+  const options=choices.filter(m=>!season || m.season===season);
+  return <section className="mt mt-schedule">
     <div className="mt-content">
+      <h1>Fixtures <i>&amp; Results</i></h1>
       <div className="mt-tabs">
-        {['Fixtures','Results'].map(t => <button key={t} aria-pressed={current===t} onClick={() => changeFilter(t,cup)}>{t}</button>)}
-        <select aria-label="Competition" value={cup||''} onChange={e=>changeFilter(current,e.target.value)}>
+        {['All','Fixtures','Results'].map(t=><button key={t} aria-pressed={current===t.toLowerCase()}
+          onClick={()=>filter('tab',t==='All'?'':t.toLowerCase())}>{t}</button>)}
+        <select aria-label="Competition" value={cup||''} onChange={e=>filter('cup',e.target.value)}>
           <option value="">All competitions</option>
-          <CompetitionOptions calendar={choices} cups={choices.map(m=>({id:m.cupId,title:m.tnm.fullName+' · '+m.season}))}/>
+          <CompetitionOptions calendar={options} cups={options.map(m=>({id:m.cupId,title:m.tnm.fullName+' · '+m.season}))}/>
         </select>
-        <select aria-label="Venue" value={venue} onChange={e => setVenue(e.target.value)}>
+        <select aria-label="Season" value={season} onChange={e=>filter('season',e.target.value)}>
+          <option value="">All seasons</option>
+          {[...new Set(choices.map(m=>m.season).filter(Boolean))].map(s=><option key={s}>{s}</option>)}
+        </select>
+        <select aria-label="Venue" value={venue} onChange={e=>filter('venue',e.target.value)}>
           <option>All venues</option><option>Home</option><option>Away</option>
         </select>
       </div>
       {isError && <p role="alert">Matches unavailable. <button onClick={() => refetch()}>Retry</button></p>}
-      {isLoading ? <p role="status">Loading matches…</p> : !visible.length && !isError &&
-        <p role="status">No {current.toLowerCase()} {venue === 'All venues' ? 'announced yet' : 'for this venue'}.</p>}
-      {Object.entries(groups).map(([month, rows]) => <section key={month}>
-        <h2>{month}</h2>
-        {rows.map(m => <Match key={matchLink(m)} match={m} updated={updated} />)}
-      </section>)}
+      {isLoading ? <p role="status">Loading matches…</p> : !rows.length && !isError &&
+        <p role="status">No matches for this selection.</p>}
+      {!month && !!featured.length && <>
+        <h2>Next games</h2>
+        <div className="mt-next">{featured.map(m=><Match key={matchLink(m)} match={m} updated={updated} featured/>)}</div>
+      </>}
+      {!!rows.length && <div className="mt-months">
+        {['',...months].map(s=><button key={s} aria-pressed={month===s} onClick={()=>filter('month',s)}>{s||'All'}</button>)}
+      </div>}
+      <p className="mt-timezone">Bangkok time (UTC+7)</p>
+      {list.map(m=><Match key={matchLink(m)} match={m} updated={updated}/>)}
     </div>
   </section>;
 }

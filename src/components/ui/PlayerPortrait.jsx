@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { printChest } from '../../utils/printChest';
 import fallback from '../../assets/images/player-portrait-stats.png';
 import { portraitSheet, sheetStyle } from '../../utils/portraitSheets';
 
@@ -5,6 +7,7 @@ import { portraitSheet, sheetStyle } from '../../utils/portraitSheets';
 const chest = { 5:[39,55], 6:[36,58.5], 22:[48,57] };
 
 export default function PlayerPortrait({ player, eager = false }) {
+  const print = useRef(null);
   const shot = portraitSheet(player);
   const style = shot ? sheetStyle(shot) : undefined;
   const changed = shot && shot.number != null && shot.number !== player.shirt_number;
@@ -21,16 +24,16 @@ export default function PlayerPortrait({ player, eager = false }) {
     <span className="fc-portrait">
       <img alt={player.name} loading={eager ? 'eager' : 'lazy'}
         src={shot ? shot.image : player.photo_url || fallback}
-        style={style} onError={event => {
+        style={style} onLoad={event => {
+          if (patch && print.current) printChest(print.current,event.currentTarget,shot,patch,player.shirt_number);
+        }} key={patch ? shot.number+'-'+player.shirt_number : 'original'} onError={event => {
           const img = event.currentTarget;
           if (img.getAttribute('src') === fallback) return;
           img.removeAttribute('style');
           img.src = fallback;
         }} />
-      {patch && <span aria-hidden="true" className="fc-shirt-print"
-        style={{left:patch[0]+'%',top:patch[1]+'%'}}>
-        <span>{player.shirt_number}</span>
-      </span>}
+      {patch && <canvas ref={print} aria-hidden="true" className="fc-shirt-print"
+        width="192" height="150" style={{left:patch[0]+'%',top:patch[1]+'%'}}/>}
     </span>
   );
 }

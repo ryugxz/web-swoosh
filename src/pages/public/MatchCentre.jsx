@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Matchday, Fixture } from './MatchPanels';
+import { matchStats } from '../../services/matchStats';
 import { Team } from '../../components/MatchParts';
 import { clubId, format, hasScore } from '../../services/fixtures';
 import '../../styles/centre.css';
 
-function Countdown({ start }) {
+export function Countdown({ start }) {
   const [now, setNow] = useState(Date.now);
   const remaining = Math.ceil((start - now) / 1000);
   const active = remaining > 0;
@@ -38,27 +39,36 @@ export default function MatchCentre({match, all, demo}) {
   const scheduled = Number.isFinite(start);
   const previous = all.filter(g => hasScore(g) && Date.parse(g.kickOff) < start).reverse();
   const round = all.filter(g => Number.isInteger(match.matchDay) && g.matchDay === match.matchDay && g.matchId !== match.matchId);
+  const {lineups} = played ? matchStats(match) : {lineups:[]};
   return <div className="mt mc">
-    <div className="mc-hero">
+
       <div className="mc-top">
         <Link className="fc-textlink" to={{pathname:'/matches',search:new URLSearchParams({
           ...(played?{tab:'results'}:{}),...(match.cupId?{cup:match.cupId}:{})
         }).toString()}}>← {played ? 'Results' : 'Fixtures'}</Link>
         <h1 className="fc-kicker">{demo ? 'Countdown demo · Simulated kick-off' : 'Match Centre'}</h1>
       </div>
-      <div className="mc-board">
-        <div>{match.team.map((team,i) => <div className="mc-side" key={i}>
-          <Team team={team}/>
-          {played && <strong>{match.fullTime[i]}</strong>}
-        </div>)}</div>
-        <div className="mc-meta">
-          {played ? <b className="mc-ft">Full time</b> : <Countdown key={start} start={start}/>}
-          <b>{match.tnm.fullName}</b>
-          <span>Matchday {match.matchDay} · {scheduled ? format(start,{day:'numeric',month:'long',year:'numeric'}) : 'Date TBC'}</span>
-          {scheduled && <span>KO {format(start,{hour:'2-digit',minute:'2-digit'})} ICT</span>}
-          {demo && <Link to="/matches/13234">Exit demo →</Link>}
-        </div>
+    <div className="mc-banner">
+      <div className="mc-info">
+        <b>{match.team[0]?._id===clubId?'Home':'Away'}</b>
+        <strong>{match.tnm.fullName}</strong>
+        {match.matchDay!=null && <>Matchday {match.matchDay} · </>}
+        {scheduled ? format(start,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' ICT' : 'Date TBC'}
+        {demo && <Link to="/matches/13234">Exit demo →</Link>}
       </div>
+      {match.team.map((team,i)=>{
+        const lineup=lineups[i];
+        const goals=lineup ? [...lineup.starters,...lineup.subs].filter(p=>p.goals>0) : [];
+        return <div className="mc-club" key={i}>
+          <Team team={team} badgeOnly/>
+          <h2>{team?.name || 'TBC'}</h2>
+          {played && goals.reduce((sum,p)=>sum+Number(p.goals),0)===match.fullTime[i] &&
+            <span>{goals.map(p=>p.playername+(p.goals>1?' ×'+p.goals:'')).join(' · ')}</span>}
+        </div>;
+      })}
+      <div className="mc-score">{played ? <>
+        <div><b>{match.fullTime[0]}</b>–<b>{match.fullTime[1]}</b></div>Full time
+      </> : <Countdown key={start} start={start}/>}</div>
     </div>
     <div className="mc-content">
       {played ? <Matchday match={match} previous={previous} round={round}/> :

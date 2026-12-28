@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "updated": "2026-12-28T12:40:23.869Z",
+  "updated": "2026-12-28T15:13:45.883Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,24 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "Match Centre และ Fixtures & Results",
+      "file": "project-status.md",
+      "status": "done",
+      "note": "Ryu ผ่านแบบแล้ว Codex พัฒนาบน development ตรวจ Chrome 390/1440 ข้อมูลจำลอง สลับ Lineups และ Scores เปิด Player stats เฉพาะผลการแข่งขัน ทดสอบผ่าน 52 ข้อและ build ผ่าน",
+      "next": "Ryu ตรวจรับและอนุมัติ Git ทั้งสองสาขาและ Deploy แล้ว รอตรวจเว็บจริง"
+    },
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "ปรับเบอร์เสื้อด้านหน้า 2, 6, 17",
+      "status": "done",
+      "file": "project-status.md",
+      "note": "เลิกใช้พื้นทึบ สร้างลายผ้าบริเวณเลขเก่าและปรับแสงตัวเลข ตรวจภาพ Chrome 390/1323",
+      "next": "Ryu ตรวจรับและอนุมัติ Git ทั้งสองสาขาและ Deploy แล้ว รอตรวจเว็บจริง"
+    },
     {
       "team": 7,
       "by": "Codex",

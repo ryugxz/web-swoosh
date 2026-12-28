@@ -1,0 +1,48 @@
+.mt-schedule .mt-content { padding-top:24px }
+.mt-schedule h1 { font-size:clamp(36px,4vw,72px);margin-bottom:28px }
+.mt-schedule h1 i { display:inline }
+.mt-schedule .mt-tabs { gap:8px;margin:0;padding-bottom:18px }
+.mt-schedule :is(button,select) { min-height:44px;padding:10px 16px;border:var(--line);border-radius:0 }
+.mt-schedule button[aria-pressed=true] { background:var(--champagne);color:#141009 }
+.mt-next { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px }
+.mt-schedule .mt-row { border:var(--line);margin-bottom:12px;background:#131310;min-width:0 }
+.mt-schedule .mt-row:hover { border-color:var(--champagne) }
+.mt-schedule .mt-open { padding:26px;gap:18px }
+.mt-schedule .mt-date { line-height:1.5;width:21% }
+.mt-schedule .mt-date small { display:block;margin:5px 0 0 }
+.mt-venue,.mt-schedule .mt-label,.mt-pair small { font:bold 10px Arial;letter-spacing:1.6px;text-transform:uppercase }
+.mt-venue { display:block;background:#30291d;color:var(--champagne);width:fit-content;padding:6px 10px;margin-bottom:10px }
+.mt-schedule .mt-label { width:21%;justify-content:space-between;padding:10px 16px;border:1px solid #dbb97388 }
+.mt-schedule .mt-pair { align-items:center;width:100%;order:0 }
+.mt-schedule .mt-team { flex-direction:column-reverse;gap:10px;text-align:center }
+.mt-schedule .mt-team :is(.fc-brand,.mt-badge,b) { height:var(--size,60px);width:auto;aspect-ratio:1;justify-content:center;margin:0 }
+.mt-schedule .fc-brand span { height:100%;width:auto;aspect-ratio:37/54 }
+.mt-schedule .mt-team b { font-size:16px }
+.mt-schedule .mt-pair strong { line-height:1.3;color:var(--champagne) }
+.mt-pair strong b { display:inline-block;background:#070706;padding:3px 8px;margin:2px }
+.mt-pair small { display:block;margin-top:6px;color:#d4cdbd }
+.mt-next .mt-row { background:linear-gradient(115deg,#15130f,#221e15 55%,#141310);--size:clamp(70px,7vw,112px) }
+.mt-next .mt-open { flex-direction:column;text-align:center;gap:24px;height:100% }
+.mt-next .mt-date { width:100%;font-size:15px }
+.mt-next .mt-venue { margin:0 auto 12px }
+.mt-next .mt-label { width:min(290px,100%) }
+.mt-next .mc-clock { color:var(--champagne);margin:0;text-align:center }
+.mt-next .mc-clock small { color:#d2ccbf }
+.mt-months { display:flex;gap:6px;overflow:auto;padding:6px 0;margin-top:24px;white-space:nowrap }
+.mt-timezone { font-size:12px;margin:12px 0 20px }
+.mt-schedule .mt-quick { border-top:var(--line);padding:0 24px }
+.mt-quick summary { padding:14px 0 }
+@media(max-width:960px){
+  .mt-next { grid-template-columns:1fr;gap:4px }
+  .mt-schedule .mt-open { flex-direction:column;align-items:center;padding:18px;text-align:center }
+  .mt-schedule .mt-date { width:100% }
+  .mt-schedule .mt-label { width:min(290px,100%) }
+  .mt-venue { margin:0 auto 10px }
+  .mt-schedule .mt-pair { flex:auto }
+  .mt-schedule .mt-pair strong { width:86px;font-size:21px }
+  .mt-schedule .mt-quick { padding:0 12px }
+  .mt-schedule .mt-tabs select { width:calc(50% - 4px);max-width:none;padding:8px }
+  .mt-schedule .mt-tabs select:first-of-type { width:100% }
+}
+
+.mt-schedule .mt-stats caption { position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden }

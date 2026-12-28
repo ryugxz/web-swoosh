@@ -1,0 +1,13 @@
+*{box-sizing:border-box}body{margin:0;background:#0b0b0a}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}button:focus-visible{outline:2px solid white;outline-offset:2px}
+.bar{--pad:max(4vw,(100vw - 1460px)/2)}
+.bar{display:flex;align-items:center;height:74px;padding:0 var(--pad);gap:12px;border-bottom:var(--line)}
+.bar b{font:bold 21px Georgia}.bar small,.bar>span:last-child{text-transform:uppercase;font:700 11px Arial;letter-spacing:2px}
+.bar small{display:block;font-size:8px;color:var(--champagne)}.bar>span:last-child{margin-left:auto;color:var(--champagne)}
+.badge{display:block;height:1em;width:.85em;position:relative;overflow:hidden;flex:none;font-size:44px}
+.badge img{width:209%;position:absolute;left:-54.5%;top:-38%}
+body{color:white}a{color:inherit;text-decoration:none}select{color:white}table{border-collapse:collapse}
+
+.fc-portrait img[src*="#tile"] { width:200%;height:200%;object-fit:fill }
+.fc-portrait img:is([src$="#tile1"],[src$="#tile3"]) { left:-100% }
+.fc-portrait img:is([src$="#tile2"],[src$="#tile3"]) { top:-100% }
+.fc-portrait img[src*="team-3"] { width:300%;height:100% }
