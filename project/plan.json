@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "updated": "2026-12-28T15:13:45.883Z",
+  "updated": "2026-12-28T15:14:55.936Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -19,7 +19,7 @@
       "file": "project-status.md",
       "status": "done",
       "note": "Ryu ผ่านแบบแล้ว Codex พัฒนาบน development ตรวจ Chrome 390/1440 ข้อมูลจำลอง สลับ Lineups และ Scores เปิด Player stats เฉพาะผลการแข่งขัน ทดสอบผ่าน 52 ข้อและ build ผ่าน",
-      "next": "Ryu ตรวจรับและอนุมัติ Git ทั้งสองสาขาและ Deploy แล้ว รอตรวจเว็บจริง"
+      "next": "ปล่อย fd0e1f7 แล้ว ตรวจเว็บจริง Chrome 390/1440 ผ่าน"
     },
     {
       "team": 2,
@@ -28,7 +28,7 @@
       "status": "done",
       "file": "project-status.md",
       "note": "เลิกใช้พื้นทึบ สร้างลายผ้าบริเวณเลขเก่าและปรับแสงตัวเลข ตรวจภาพ Chrome 390/1323",
-      "next": "Ryu ตรวจรับและอนุมัติ Git ทั้งสองสาขาและ Deploy แล้ว รอตรวจเว็บจริง"
+      "next": "ปล่อย fd0e1f7 แล้ว ตรวจเว็บจริง Chrome 390/1440 ผ่าน"
     },
     {
       "team": 7,

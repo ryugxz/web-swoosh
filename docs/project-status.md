@@ -1,8 +1,10 @@
-# Match Centre และ Fixtures & Results · อนุมัติปล่อยเว็บ
+# Match Centre และ Fixtures & Results · Production fd0e1f7
 
 Ryu ผ่านแบบทั้งสองหน้า Codex พัฒนาใน development [ตรวจด้วยข้อมูลจำลอง](http://127.0.0.1:5193/project/centre-review/) แยกตาราง Player stats ไว้ในผลการแข่งขันเท่านั้น แสดงแผนเมื่อมีตัวจริง 11 คน มี GK และรูปแบบที่จัดแถวได้ ใช้ลำดับตัวจริงจากรายการแข่งขัน
 
-ตรวจ Chrome 390/1440 พิกเซล เปิดตาราง เลือกเดือนและฤดูกาล นับถอยหลัง เลือกผู้เล่น สลับ Scores และกรณีรายชื่อขาดหนึ่งทีม ผ่านการทดสอบ 52 ข้อและ build มีคำเตือนไฟล์เกิน 500 kB ภาพใน club-preview/fixtures1440.png และ match1440.png Ryu ตรวจรับและอนุมัติ Git ทั้งสองสาขาและ Deploy รวมงานเสื้อแล้ว Codex ตรวจ lint ผ่าน รอตรวจเว็บจริง ไม่มีการแก้ฐานข้อมูล
+ตรวจ Chrome 390/1440 พิกเซล เปิดตาราง เลือกเดือนและฤดูกาล นับถอยหลัง เลือกผู้เล่น สลับ Scores และกรณีรายชื่อขาดหนึ่งทีม ผ่านการทดสอบ 52 ข้อและ build มีคำเตือนไฟล์เกิน 500 kB ภาพใน club-preview/fixtures1440.png และ match1440.png Ryu ตรวจรับและอนุมัติ Git ทั้งสองสาขาและ Deploy รวมงานเสื้อแล้ว Codex ตรวจ lint ผ่าน ไม่มีการแก้ฐานข้อมูล
+
+Vercel dpl_Eb6jLzgrhGsSNFFH52aaEeBHnswQ พร้อมใช้งาน Codex ตรวจ https://web-swoosh.vercel.app ด้วย Chrome 390/1440 เปิดตารางรายคนใน /matches และเข้า /matches/13234 แสดงแผน 22 คน ไม่มีตารางรายคน สลับ Scores กับ Lineups ได้ ตรวจภาพเลขเสื้อทั้ง 3 วาดลง canvas ใน /squad ไม่พบข้อผิดพลาด JavaScript ระหว่างตรวจ
 
 # ตรวจภาพเบอร์เสื้อหลัง Release 02.2
 
