@@ -30,6 +30,11 @@
 .mt-next .mc-clock small { color:#d2ccbf }
 .mt-months { display:flex;gap:6px;overflow:auto;padding:6px 0;margin-top:24px;white-space:nowrap }
 .mt-timezone { font-size:12px;margin:12px 0 20px }
+.mt-more { display:grid;justify-items:center;gap:10px;margin-top:26px }
+.mt-more button { min-width:min(100%,240px);border-color:var(--champagne);color:var(--champagne);font:bold 11px Arial;letter-spacing:1.5px;text-transform:uppercase }
+.mt-more button span { margin-left:12px;font-size:17px;vertical-align:middle }
+.mt-more button:is(:hover,:focus-visible) { color:#141009;background:var(--champagne) }
+.mt-more small { color:#c3bfb5;font-size:12px }
 .mt-schedule .mt-quick { border-top:var(--line);padding:0 24px }
 .mt-quick summary { padding:14px 0 }
 @media(max-width:960px){

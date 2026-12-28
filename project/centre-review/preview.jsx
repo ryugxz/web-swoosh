@@ -32,13 +32,34 @@ client.setQueryData(['squad'],squad.map(p=>({...p,nickname:p.name})));
 const base={...match,matchDay:14,cupId:'demo',tnm:{fullName:'Swoosh Invitational'},season:'2026/27'};
 const upcoming=(days,id,away)=>({...base,team:away?[{_id:'river',name:'Riverside',abb:'RIV'},team[0]]:team,
   matchDay:14+id-101,matchId:id,kickOff:new Date(Date.now()+days*86400000+15300000).toISOString(),fullTime:[]});
+const clubs=[...team,...['River City','Westport','East Athletic','South United','Harbour FC','Lakeside'].map((name,i)=>({
+  name,_id:'demo-'+i,abb:['RIV','WPT','EAT','SOU','HFC','LAK'][i]
+}))];
+const standings=clubs.map(club=>({club,points:0,played:7,gd:0}));
+const leagueGames=[];
+clubs.forEach((home,i)=>clubs.slice(i+1).forEach((away,k)=>{
+  const j=i+k+1;
+  const fullTime=[(i*3+j)%4,(j*3+i+2)%5];
+  const diff=fullTime[0]-fullTime[1];
+  standings[i].gd+=diff;
+  standings[j].gd-=diff;
+  standings[i].points+=diff>0?3:diff===0?1:0;
+  standings[j].points+=diff<0?3:diff===0?1:0;
+  leagueGames.push({...base,cupId:'league',tnm:{fullName:'Swoosh Premier League'},standings,
+    status:'ONGOING',matchId:200+leagueGames.length,matchDay:leagueGames.length+1,
+    kickOff:new Date(Date.UTC(2026,9,leagueGames.length+1,14)).toISOString(),team:[home,away],fullTime});
+}));
+standings.sort((a,b)=>b.points-a.points||b.gd-a.gd);
 client.setQueryData(['ft','calendar'],[
   {...base,matchId:99,season:'2025/26',cupId:'test',kickOff:'2025-11-15T15:30:00Z'},
+  ...leagueGames,
   ...Array.from({length:6},(_,i)=>({...base,matchId:90+i,matchDay:7+i,
     kickOff:'2026-11-0'+(i+1)+'T15:30:00Z'})),
   {...base,matchId:100,kickOff:'2026-11-12T15:30:00Z',matchDay:13},base,
   {...base,matchId:105,team:[{name:'Hill FC',abb:'HIL'},{name:'City',abb:'CTY'}],fullTime:[1,1]},
-  upcoming(3,102,false),upcoming(6,103,true)]);
+  upcoming(3,102,false),upcoming(6,103,true),
+  ...clubs.slice(0,4).map((club,i)=>({...leagueGames[0],matchId:300+i,matchDay:29,
+    team:[clubs[7-i],club],fullTime:[],kickOff:new Date(Date.now()+9*86400000).toISOString()}))]);
 client.setQueryData(['club-reports'],{101:match.report});
 client.setQueryData(['ft-lineups'],{101:{ft_id:101,kickoff:kickOff,teams:[clubId,'demo'],
   sides:[false,true].map(away=>({formation:'4-3-3',starters:players(away),subs:[{playername:away?'Day':'Sage',pos:'DM',number:12}]}))}});

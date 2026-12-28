@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import LeagueTable from './LeagueTable';
+import { selectLeague } from '../../services/standings';
 import CompetitionOptions from '../../components/CompetitionOptions';
 import { readLineups } from '../../repositories/clubFeed';
 import { reportsQuery } from '../../services/matchStats';
@@ -34,12 +37,29 @@ function Match({ match: m, updated, featured }) {
   </article>;
 }
 
+const pageSize = 5;
+
+function ResultsList({ matches, updated, onViewAll }) {
+  const [limit,setLimit] = useState(pageSize);
+  const shown = matches.slice(0,limit);
+  return <>
+    {shown.map(m=><Match key={matchLink(m)} match={m} updated={updated}/>)}
+    {matches.length > pageSize && <div className="mt-more">
+      {shown.length < matches.length && (onViewAll
+        ? <button onClick={onViewAll}>View all results <span aria-hidden="true">→</span></button>
+        : <button onClick={()=>setLimit(n=>n+pageSize)}>Load more <span aria-hidden="true">↓</span></button>)}
+      {!onViewAll && <small role="status">{shown.length} of {matches.length} matches</small>}
+    </div>}
+  </>;
+}
+
 export default function MatchesPage() {
   const {matchId} = useParams();
   const [params,setParams] = useSearchParams();
+  const standings=!matchId && params.get('tab')==='standings';
   const {data: all = [], dataUpdatedAt: updated, isLoading, isError, refetch} = useQuery(fixturesQuery);
-  const {data:reports={},isError:reportsError} = useQuery(reportsQuery);
-  const lineups=useQuery({queryKey:['ft-lineups'],queryFn:readLineups,
+  const {data:reports={},isError:reportsError} = useQuery({...reportsQuery,enabled:!standings});
+  const lineups=useQuery({queryKey:['ft-lineups'],queryFn:readLineups,enabled:!standings,
     staleTime:60000,refetchInterval:60000,retry:1});
   const cup=params.get('cup');
   const choices=[...new Map([...all].reverse().map(m=>[m.cupId,m])).values()].sort((a,b)=>(b.season??"").localeCompare(a.season??""));
@@ -69,6 +89,7 @@ export default function MatchesPage() {
       {isError && <button onClick={() => refetch()}>Retry</button>}
     </div>;
   }
+  const league=standings ? selectLeague(choices,season,cup) : null;
   const visible=data.filter(m=>(!season || m.season===season) &&
     (venue==='All venues' || (m.team[0]?._id===clubId?'Home':'Away')===venue));
   const games=current==='results'?[]:visible.filter(m=>!hasScore(m));
@@ -80,30 +101,36 @@ export default function MatchesPage() {
   const months=[...new Set([...rows].sort((a,b)=>Date.parse(b.kickOff)-Date.parse(a.kickOff)).map(monthOf))];
   const month=months.includes(params.get('month'))?params.get('month'):'';
   const inMonth=m=>!month || monthOf(m)===month;
-  const list=[
-    ...games.filter(m=>month ? inMonth(m) : !featured.includes(m)),
-    ...results.filter(inMonth).slice(0,5),
-  ];
-  const options=choices.filter(m=>!season || m.season===season);
+  const list=games.filter(m=>month ? inMonth(m) : !featured.includes(m));
+  function viewAllResults(){
+    const next=new URLSearchParams(params);
+    next.set('tab','results');
+    setParams(next);
+    window.scrollTo(0,0);
+  }
+  const selectedSeason=standings ? league?.season || season : season;
+  const options=choices.filter(m=>!selectedSeason || m.season===selectedSeason);
   return <section className="mt mt-schedule">
     <div className="mt-content">
-      <h1>Fixtures <i>&amp; Results</i></h1>
+      <h1>{standings?'Standings':<>Fixtures <i>&amp; Results</i></>}</h1>
       <div className="mt-tabs">
-        {['All','Fixtures','Results'].map(t=><button key={t} aria-pressed={current===t.toLowerCase()}
+        {['All','Fixtures','Results','Standings'].map(t=><button key={t} aria-pressed={current===t.toLowerCase()}
           onClick={()=>filter('tab',t==='All'?'':t.toLowerCase())}>{t}</button>)}
-        <select aria-label="Competition" value={cup||''} onChange={e=>filter('cup',e.target.value)}>
-          <option value="">All competitions</option>
+        <select aria-label="Competition" value={league?.cupId || cup || ''} onChange={e=>filter('cup',e.target.value)}>
+          {!standings && <option value="">All competitions</option>}
           <CompetitionOptions calendar={options} cups={options.map(m=>({id:m.cupId,title:m.tnm.fullName+' · '+m.season}))}/>
         </select>
-        <select aria-label="Season" value={season} onChange={e=>filter('season',e.target.value)}>
-          <option value="">All seasons</option>
+        <select aria-label="Season" value={selectedSeason} onChange={e=>filter('season',e.target.value)}>
+          {!standings && <option value="">All seasons</option>}
           {[...new Set(choices.map(m=>m.season).filter(Boolean))].map(s=><option key={s}>{s}</option>)}
         </select>
-        <select aria-label="Venue" value={venue} onChange={e=>filter('venue',e.target.value)}>
+        {!standings && <select aria-label="Venue" value={venue} onChange={e=>filter('venue',e.target.value)}>
           <option>All venues</option><option>Home</option><option>Away</option>
-        </select>
+        </select>}
       </div>
       {isError && <p role="alert">Matches unavailable. <button onClick={() => refetch()}>Retry</button></p>}
+      {standings ? (isLoading ? <p role="status">Loading standings…</p> :
+        !isError && <LeagueTable calendar={all} league={league} updated={updated}/>) : <>
       {isLoading ? <p role="status">Loading matches…</p> : !rows.length && !isError &&
         <p role="status">No matches for this selection.</p>}
       {!month && !!featured.length && <>
@@ -115,6 +142,9 @@ export default function MatchesPage() {
       </div>}
       <p className="mt-timezone">Bangkok time (UTC+7)</p>
       {list.map(m=><Match key={matchLink(m)} match={m} updated={updated}/>)}
+      <ResultsList key={params.toString()} matches={results.filter(inMonth)} updated={updated}
+        onViewAll={current==='results'?undefined:viewAllResults}/>
+      </>}
     </div>
   </section>;
 }
