@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "updated": "2026-12-28T15:27:25.203Z",
+  "updated": "2026-12-28T15:28:09.138Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -19,7 +19,7 @@
       "file": "project-status.md",
       "status": "done",
       "note": "ตรวจ Chrome 390/1440 ด้วยข้อมูลจำลอง ผ่าน All, Results, Fixtures เดือน ฤดูกาล และ Player stats",
-      "next": "Ryu อนุมัติ Git และ Deploy แล้ว รอตรวจบนเว็บจริง"
+      "next": "ปล่อย 554037b แล้ว ตรวจ Chrome 390/1440 ผ่าน"
     },
     {
       "team": 2,

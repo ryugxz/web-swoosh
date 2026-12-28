@@ -1,6 +1,6 @@
-# ผลการแข่งขัน 5 นัด · อนุมัติปล่อยเว็บ
+# ผลการแข่งขัน 5 นัด · Production 554037b
 
-Codex จำกัดเฉพาะผล 5 นัดล่าสุดหลังกรองใน All และ Results ตรวจ Chrome 390/1440 ด้วยผลจำลอง 9 นัด ตรวจเดือน ฤดูกาล Fixtures และ Player stats ผ่าน ตรวจ build และ lint ผ่าน ทดสอบผ่าน 52 ข้อ Ryu อนุมัติทั้งสองสาขาและ Deploy แล้ว
+Codex จำกัดเฉพาะผล 5 นัดล่าสุดหลังกรองใน All และ Results ตรวจ Chrome 390/1440 ด้วยผลจำลอง 9 นัด ตรวจเดือน ฤดูกาล Fixtures และ Player stats ผ่าน ตรวจ build และ lint ผ่าน ทดสอบผ่าน 52 ข้อ Ryu อนุมัติทั้งสองสาขาและ Deploy แล้ว Vercel dpl_9v2xQK9ZqwcQADYquXy43rCMqkQq พร้อมใช้งาน Codex ตรวจ Chrome 390/1440 บนเว็บจริง All และ Results แสดงผล 5 นัดลำดับตรงกัน เลือกเดือนและเปิด Player stats ได้
 
 # Match Centre และ Fixtures & Results · Production fd0e1f7
 
