@@ -5,7 +5,7 @@
   --line: 1px solid #ffffff29;
   font-family: Arial, Tahoma, sans-serif;
 }
-.fc-header, .fc-header nav, .fc-brand, .fc-account, .fc-title, .fc-fixture,
+.fc-header, .fc-header nav, .fc-brand, .fc-account, .fc-title,
 .fc-textlink, .fc-action, .fc-filters, .fc-pager, .fc-leagues a, .fc-connect a, .fc-caption strong {
   display: flex; align-items: center;
 }
@@ -40,10 +40,6 @@
 .fc-action { width:fit-content; gap:34px; background:var(--champagne); color:#10100e; min-height:49px; padding:0 24px; letter-spacing:1.4px }
 .fc-action span { font-size:21px; font-weight:400 }
 .fc-action:hover { background:#f6dcaa }
-.fc-fixture { background:#f2efe7; color:#141414; justify-content:space-between; min-height:104px; padding:20px var(--gutter); gap:16px }
-.fc-fixture .fc-kicker,.fc-fixture .fc-textlink:hover { color:#78551a }
-.fc-fixture strong { font-size:20px }
-.fc-fixture i { margin:0 12px; font:italic 18px var(--display); color:#78551a }
 .fc-section { padding:clamp(44px,5vw,100px) var(--gutter) }
 .fc-title { justify-content:space-between; gap:12px; margin-bottom:30px }
 .fc-section h1, .fc-section h2 { font:normal clamp(40px,4.6vw,90px)/1.05 var(--display); letter-spacing:-.05em }
@@ -110,9 +106,6 @@
   .fc-hero h1 { font-size:16vw; margin:14px 0 }
   .fc-hero p { font-size:9px; letter-spacing:.23em; margin-bottom:20px }
   .fc-kicker,.fc-textlink { font-size:9px; letter-spacing:1px }
-  .fc-fixture { flex-wrap:wrap; font-size:13px }
-  .fc-fixture strong { font-size:16px }
-  .fc-fixture .fc-textlink { width:100% }
   .fc-section h1,.fc-section h2 { font-size:clamp(33px,8vw,48px) }
   .fc-filters { gap:0 18px; flex-wrap:wrap; margin-bottom:20px }
   .fc-filters button { padding:10px 0 }
@@ -133,25 +126,4 @@
 }
 @media (max-width:720px) {
   .fc-crest-hero { background-position: center -55px, center; background-size: auto 66%, cover }
-}
-
-.fc-game { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 28px; text-align:center }
-.fc-game:hover strong { text-decoration:underline }
-.fc-fixture :is(.fc-kicker,.fc-textlink) { white-space:nowrap }
-@media(max-width:720px) {
-  .fc-game { width:100%; flex-direction:column }
-  .fc-fixture { justify-content:center; text-align:center }
-  .fc-fixture .fc-textlink { justify-content:center }
-}
-
-.fc-game strong, .fc-game strong > span { display:flex; align-items:center; gap:10px }
-.fc-game strong > span { overflow-wrap:anywhere; min-width:0 }
-.fc-game strong > span:last-child { flex-direction:row-reverse }
-.fc-game .mt-badge, .fc-game .fc-brand { width:40px; height:40px; flex:none; object-fit:contain; justify-content:center }
-.fc-game .fc-brand span { width:28px; height:40px }
-.fc-game i { white-space:nowrap; margin:0 }
-@media(max-width:720px) {
-  .fc-game strong { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); width:100%; align-items:start }
-  .fc-game strong > span, .fc-game strong > span:last-child { flex-direction:column; gap:4px }
-  .fc-game i { line-height:40px }
 }

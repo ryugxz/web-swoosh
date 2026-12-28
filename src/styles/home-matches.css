@@ -1,0 +1,63 @@
+.rail { color:white; padding:24px var(--gutter) 6px; border-block:1px solid #393323; background:linear-gradient(110deg,#12110f,#1b1813 50%,#12110f) }
+.rail-top { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; margin-bottom:21px }
+.rail-top a { justify-self:end; grid-column:3; color:var(--champagne); padding:12px 0 }
+.timer { grid-column:2; display:flex; flex-direction:column; align-items:center; gap:9px; text-transform:uppercase; font:bold 10px Arial; letter-spacing:2px }
+.timer .mc-clock { margin:0; gap:9px; text-align:center; color:var(--champagne); font-size:24px }
+.timer .mc-clock span { background:none; min-width:40px;letter-spacing:0;text-indent:0;line-height:1.1; position:relative }
+.timer .mc-clock span+span:before { content:':'; position:absolute; left:-8px; color:#857353;font-size:18px;top:2px }
+.timer .mc-clock small { font-size:9px;color:#ddd6c8;letter-spacing:1px }
+.track { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1vw,18px) }
+.ticket { min-width:0;overflow-wrap:anywhere;position:relative; isolation:isolate; background:#f4f0e7;color:#17130e; padding:18px clamp(14px,1.45vw,28px) 15px; clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);display:flex; flex-direction:column; justify-content:space-between }
+.ticket:before { content:''; position:absolute; inset:0; z-index:-1; background:url('../assets/images/logo-swoosh.png') right -115px bottom -124px / 365px auto no-repeat; opacity:.063; filter:grayscale(1) }
+.featured { background:linear-gradient(120deg,#f1d699,#d4ad64) }
+.featured:before { opacity:.105 }
+.stamp,.ticket-end { display:flex;gap:10px;align-items:center; font-size:12px }
+.stamp { font:bold 10px Arial;letter-spacing:1px;text-transform:uppercase }
+.stamp b { background:#1c1913;color:#f6e5bd;padding:5px 7px }
+.stamp>span { margin-left:auto;color:#54452e }
+.pair { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:17px 0; align-items:center }
+.pair>div { grid-column:1; display:flex; gap:12px; align-items:center }
+.pair[data-played=true]>div { grid-column:1/-1 }
+.pair strong { font:bold clamp(16px,1.3vw,25px) Arial; letter-spacing:-.03em;overflow-wrap:anywhere }
+.pair b { margin-left:auto; font: bold 23px Georgia }
+.pair .kick { grid-area:1/2/3/3; display:block; font:bold clamp(19px,1.6vw,30px) Arial; text-align:center;letter-spacing:-1px }
+.kick small { display:block; font:bold 9px Arial; letter-spacing:2px;margin-top:4px }
+.pair svg,.pair .fc-brand { flex:none; width:29px;height:32px;justify-content:center }
+.pair .fc-brand span { width:22px;height:32px }
+.ticket-end { border-top:1px solid #221c1233; padding-top:13px; justify-content:space-between;font-size:11px }
+.ticket-end b { text-transform:uppercase;letter-spacing:.8px;font-size:10px; white-space:nowrap }
+.ticket:is(:hover,:focus-visible) .ticket-end b { text-decoration:underline; text-underline-offset:4px }
+.ticket:focus-visible { outline:3px solid #84611d; outline-offset:-5px }
+.paging { display:flex;align-items:center;justify-content:center;gap:0 }
+.paging { margin-top:8px }
+.paging button { cursor:pointer; height:44px;width:46px;color:var(--champagne);font-size:23px }
+.paging button[aria-pressed] { width:21px }
+.paging button[aria-pressed]:after { content:''; display:block;width:15px; height:3px;margin:auto;background:#655e52 }
+.paging button[aria-pressed=true]:after { background:var(--champagne) }
+@media(max-width:1030px) {
+ .rail { padding-inline:3% }
+ .ticket-end { font-size:10px }
+ .stamp { letter-spacing:.4px;gap:6px }
+}
+@media(max-width:860px) {
+ .rail { padding:19px var(--gutter) 2px }
+ .rail-top { grid-template-columns:1fr;gap:0;margin-bottom:16px }
+ .rail-top a { grid-column:1;font-size:10px;letter-spacing:1.2px }
+ .timer { grid-column:1;grid-row:2;justify-content:center;gap:10px;font-size:9px;letter-spacing:1px }
+ .timer .mc-clock { font-size:21px;gap:6px }
+ .timer .mc-clock span { min-width:35px }
+ .track { display:block }
+ .ticket:not([data-current=true]) {display:none}
+ .ticket {padding:15px 18px}
+ .pair strong {font-size:18px}
+ .ticket-end b {font-size:9px}
+}
+
+.rail .pair .mt-badge { width:29px;height:32px;object-fit:contain;flex:none }
+.rail .pair div>b[aria-hidden] { display:grid;place-items:center;margin:0;flex:0 0 29px;height:32px;background:#27231e;color:#f3dfaa;font:bold 10px Arial;clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%) }
+.rail .track:has(>.ticket:only-child) .ticket { grid-column:2 }
+.rail .track:has(>.ticket:nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.rail .track:last-child { margin-bottom:18px }
+.rail .stamp { flex-wrap:wrap }
+.rail .ticket-end b { flex:none }
+.rail-top .fc-textlink:hover { color:white }

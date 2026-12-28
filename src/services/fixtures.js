@@ -55,3 +55,13 @@ export function featuredMatch(calendar, now) {
   const latest = games.findLast(m => Date.parse(m.kickOff) <= now);
   return { match: latest, label: !latest ? 'Next match' : hasScore(latest) ? 'Latest result' : 'Awaiting result' };
 }
+
+// Keep the same featured match as the calendar, with up to three neighbours per side.
+export function homeMatches(calendar, now) {
+  const {match, label} = featuredMatch(calendar, now);
+  if (!match) return {games:[], focus:-1};
+  const clubGames = calendar.filter(m=>m.team.some(t=>t?._id===clubId));
+  const at = clubGames.indexOf(match);
+  const first = Math.max(0, Math.min(at-3, clubGames.length-7));
+  return {games:clubGames.slice(first,first+7), focus:at-first, label};
+}

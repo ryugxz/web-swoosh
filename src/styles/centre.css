@@ -30,9 +30,6 @@
   .mc .mc-club h2 { font-size:min(5vw,28px) }
   .mc-club .mt-team { height:70px }
 }
-.mc-clock { display:flex; gap:clamp(4px,2vw,14px); margin-bottom:10px; font:bold 26px Arial; color:white; font-variant-numeric:tabular-nums }
-.mc-clock span { min-width:50px; background:linear-gradient(90deg,#fff2 48%,transparent 48% 52%,#fff2 52%) top/100% 35px no-repeat; letter-spacing:10px; text-indent:4px; line-height:35px }
-.mc-clock small { display:block; font:11px Arial; letter-spacing:0; text-indent:0; margin-top:5px }
 .mc-content { width:min(88%,1380px); margin:auto; padding:44px 0 80px }
 .mp-columns { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr); gap:30px; align-items:start }
 .mp-columns>div { display:grid; gap:26px; min-width:0 }

@@ -8,7 +8,8 @@ import { useQuery } from '@tanstack/react-query';
 import { clubId, matchLink, format, fixturesQuery, hasScore } from '../../services/fixtures';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Team, Stats } from '../../components/MatchParts';
-import MatchCentre, { Countdown, CountdownPreview } from './MatchCentre';
+import Countdown from '../../components/Countdown';
+import MatchCentre, { CountdownPreview } from './MatchCentre';
 import '../../styles/matches.css';
 import '../../styles/schedule.css';
 
