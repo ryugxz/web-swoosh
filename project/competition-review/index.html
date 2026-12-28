@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SWOOSH · Competition review</title>
+<link rel="stylesheet" href="./review.css">
+<header><div class="wrap line"><a href="/project/"><img src="../../src/assets/images/logo-swoosh.png" alt="">SWOOSH</a><small>DESIGN REVIEW　/　ข้อมูลจำลอง</small></div></header>
+<main class="wrap">
+<nav><a href="#competitions">02.16　Competitions</a><a href="#history">02.17　Match archive</a></nav>
+<section id="competitions">
+<div class="line title"><h1>Season <i>&amp; competitions</i></h1><label>Season<select id="year"><option>2025/26</option><option>2026/27</option></select></label></div>
+<div id="groups"></div>
+<aside><small>PLAYER PROFILE　/　ตัวอย่างตัวเลือก</small>
+<label>Competition<select id="competition"></select></label>
+<p id="picked" aria-live="polite"></p></aside>
+</section>
+<section id="history" hidden>
+<div class="line title"><h1>Match <i>archive</i></h1><button id="reset">เริ่มใหม่ ↻</button></div>
+<article><small>2025/26　/　FT FUSION LEAGUE SEASON 5</small>
+<h2>FT Premier Leagues (D1)</h2>
+<div id="progress"></div>
+<div class="line controls"><label>ผลการตรวจ<select id="filter"><option>ทุกนัด</option><option>รอตรวจ</option><option>มีสถิติ</option><option>รายชื่อเท่านั้น</option><option>ไม่พบรายชื่อ</option><option>รอตรวจสกอร์</option><option>ลองใหม่</option></select></label>
+<button id="run">จำลองตรวจ 4 นัด →</button></div>
+<p id="message" role="status"></p>
+<div id="matches"></div>
+</article>
+<p>ตัวอย่างเฉพาะเกมของ Swoosh · เครื่องหมาย — หมายถึงไม่มีข้อมูลยืนยัน · การทดลองนี้ไม่เขียนลงฐานข้อมูล</p>
+</section>
+</main>
+<script type="module" src="./review.js"></script>
+</html>

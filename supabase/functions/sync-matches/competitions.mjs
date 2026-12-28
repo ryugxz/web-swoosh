@@ -6,6 +6,15 @@ export function seasonOf(game){
   return Number(end)>0?(1999+Number(end))+'/'+end:null;
 }
 
+export function competitionInfo(cup){
+  const name=cup.fullName.trim();
+  const group=cup.comp?.fullName?.trim()||name;
+  const suffix=group.match(/Season\s+\d+$/i)?.[0];
+  const label=group===name||name.includes(group)||suffix&&name.endsWith(suffix)
+    ? name : name+' · '+(suffix||group);
+  return {id:cup._id,title:label,group,groupId:cup.comp?._id||group,status:cup.comp?.status};
+}
+
 // Refresh active events and rotate through the rest, including finished tournaments.
 export async function discover(catalogue,read,stamp){
   if(!Array.isArray(catalogue)||!catalogue.length)throw Error('Missing catalogue');
@@ -18,6 +27,7 @@ export async function discover(catalogue,read,stamp){
   }
   const active=c=>['ONGOING','UPCOMING'].includes(c.comp?.status);
   const queue=[...round(valid.filter(active),8),...round(valid.filter(c=>!active(c)),3)];
+  const directory=valid.map(competitionInfo);
   const updates=[];
   let failed=0;
   async function worker(){
@@ -28,6 +38,7 @@ export async function discover(catalogue,read,stamp){
         const fixtures=rows.filter(m=>Array.isArray(m?.team)&&m.team.length===2&&Number.isSafeInteger(+m.matchId)&&+m.matchId>0)
           .map(m=>({_id:m._id,matchId:+m.matchId,kickOff:m.kickOff,matchDay:m.matchDay,
             team:m.team.map(clean),fullTime:m.fullTime}));
+        directory.find(d=>d.id===cup._id).empty=rows.length===0;
         if(!fixtures.some(member))continue;
         if(new Set(fixtures.map(m=>m.matchId)).size!==fixtures.length)throw Error('Duplicate fixture');
         for(const m of fixtures){
@@ -40,13 +51,13 @@ export async function discover(catalogue,read,stamp){
             standings=table.map(r=>({club:clean(r.club),played:r.played,gd:r.gd,points:r.points})).filter(r=>r.club?._id);
           }catch{failed++;}
         }
-        updates.push({id:cup._id,title:cup.fullName,game:cup.comp?.game,status:cup.comp?.status,
+        updates.push({...competitionInfo(cup),game:cup.comp?.game,
           season:seasonOf(cup.comp?.game),received:stamp,fixtures,standings});
       }catch{failed++;}
     }
   }
   await Promise.all([worker(),worker(),worker()]);
-  return {updates,failed};
+  return {updates,failed,directory};
 }
 
 export function clubFixtures(cups){
@@ -58,5 +69,5 @@ export function clubFixtures(cups){
 
 export function currentSeason(cups){
   const latest=list=>list.map(c=>c.season).filter(Boolean).sort().at(-1);
-  return latest(cups.filter(c=>c.status==='ONGOING'))||latest(cups.filter(c=>c.status==='FINISHED'));
+  return latest(cups.filter(c=>c.status==='ONGOING'))||latest(cups.filter(c=>['FINISHED','COMPLETED'].includes(c.status)));
 }

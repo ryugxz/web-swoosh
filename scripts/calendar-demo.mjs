@@ -14,7 +14,17 @@ export async function initCalendar(db){
   calendars.E=[next(22,2)];
   calendars.B.push(next(22,5));
   const table=[{club:team,played:4,gd:6,points:10},{club:rival,played:4,gd:3,points:8}];
-  const {updates}=await discover(catalogue,async path=>path.includes('standings')?
+  catalogue[0].comp.fullName='Demo Fusion League Season 5';
+  catalogue[1].comp.fullName='Demo Fusion League Season 6';
+  catalogue.at(-1).comp.fullName='Demo Fusion League Season 6';
+  catalogue.push({_id:'G',fullName:'Demo League',comp:{fullName:'Demo Fusion League Season 7',game:'EAFC28',status:'UPCOMING'}});
+  calendars.G=[];
+  const {updates,directory}=await discover(catalogue,async path=>path.includes('standings')?
     path.endsWith('=B')?table:[]:calendars[path.split('/').at(-1)],new Date().toISOString());
   await db.query('select public.save_ft_calendar($1)',[JSON.stringify(updates)]);
+  await db.query('select public.sync_ft_directory($1,now())',[JSON.stringify(directory)]);
+  await db.exec(`update football.fixtures set lineup_checked=now()
+    where tournament='ft:A' or (tournament='ft:B' and match_id=5);
+    update football.fixtures set lineup_failures=1,lineup_retry=now()+interval '1 hour'
+    where tournament='ft:B' and match_id=6;`);
 }

@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "updated": "2026-12-27T19:18:57.187Z",
+  "updated": "2026-12-28T09:56:41.121Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,33 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "Release 02.1 · FT archive",
+      "status": "active",
+      "file": "phase0217-validation.md",
+      "note": "สำรองฐานแล้ว ลง migration และตัวซิงก์รุ่น 7 แล้ว รอบแรกตรวจ 4 นัด สำเร็จ 3 รอลองใหม่ 1",
+      "next": "ตรวจ Vercel และรอบซิงก์อัตโนมัติ"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "Phase 02.16 · Competition groups & status",
+      "status": "done",
+      "file": "phase0217-validation.md",
+      "note": "แยกกลุ่ม FT กับรายการย่อย อัปเดตสถานะและแสดงรอโปรแกรมให้ Admin",
+      "next": "ตรวจ Release 02.1 บนเว็บจริง"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "Phase 02.17 · Historical match statistics",
+      "status": "done",
+      "file": "phase0217-validation.md",
+      "note": "คิวตรวจครั้งละไม่เกิน 4 นัด ผ่านชุดจำลอง 199 นัดและตรวจสิทธิ์บน Staging",
+      "next": "ตรวจ Release 02.1 บนเว็บจริง"
+    },
     {
       "team": 7,
       "by": "Codex",

@@ -1,5 +1,7 @@
 import HistoryReview from '../../../../project/seasons/admin/HistoryReview';
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
+import {manageSeasons} from '../../../repositories/seasonsRepository';
+import {MatchArchive} from './MatchArchive';
 import '../../../styles/seasons.css';
 
 const status={scheduled:'มีนัดถัดไป',all_reported:'มีผลครบ',awaiting:'รอผลหรือเวลาแข่ง',unknown:'ยังไม่มีนัด'};
@@ -30,6 +32,18 @@ function Competition({item,seasons,apply,current}) {
 export default function Seasons({data,submit,busy}) {
   const {seasons,competitions,defaults,summary}=data;
   const [draft,edit]=useState(null);
+  const [archive,setArchive]=useState(null);
+  useEffect(()=>{
+    let active=true;
+    const refresh=()=>manageSeasons({action:'progress'}).then(report=>{
+      if(active)setArchive(report);
+    }).catch(()=>{if(active)setArchive({error:true});});
+    refresh();
+    const timer=setInterval(refresh,60000);
+    return ()=>{active=false;clearInterval(timer);};
+  },[]);
+  const groups=Object.groupBy(competitions,c=>archive?.groups?.[c.id]?.id||c.id);
+  const games=Object.groupBy(archive?.games||[],g=>g.cup);
   const [year,setYear]=useState('');
   const [name,setName]=useState('');
   const [manual,setManual]=useState('');
@@ -80,7 +94,16 @@ export default function Seasons({data,submit,busy}) {
         </form>
       </section>
       <section><h2>รายการทั้งหมด · {competitions.length}</h2><p>FT จัดฤดูกาลตามภาคเกม เมื่อเลือกเอง ระบบจะเก็บค่านั้นไว้จนกว่าจะเลือกอัตโนมัติอีกครั้ง</p>
-        {competitions.map(item=><Competition key={JSON.stringify([item.id,item.hidden,item.override])} item={item} seasons={seasons} current={defaults?.tournament===item.id} apply={apply}/>)}
+        {archive?.error&&<p role="status">โหลดความคืบหน้าไม่ได้ จะตรวจอีกครั้งในหนึ่งนาที</p>}
+        {archive?.waiting?.map(name=><p className="sc-waiting" key={name}><b>{name}</b> · FT เปิดรายการแล้ว ยังไม่พบโปรแกรมของ Swoosh</p>)}
+        <p>ตรวจรายชื่ออัตโนมัติสูงสุด 4 นัดต่อรอบรวมทุกรายการ · ให้ผลใหม่ก่อน · รายการที่ซ่อนหรือรอจัดฤดูกาลจะพักไว้</p>
+        {Object.entries(groups).map(([key,items])=><div className="sc-group" key={key}>
+          {archive?.groups?.[items[0].id]&&<h3>{archive.groups[items[0].id].name}</h3>}
+          {items.map(item=><div key={item.id}>
+            <Competition key={JSON.stringify([item.id,item.hidden,item.override])} item={item} seasons={seasons} current={defaults?.tournament===item.id} apply={apply}/>
+            <MatchArchive games={games[item.id]||[]}/>
+          </div>)}
+        </div>)}
       </section>
     </fieldset>
     {(import.meta.env.DEV ? import.meta.env.VITE_DEV_ONLY_BACKEND==='staging' : import.meta.env.VITE_FOOTBALL_PROFILES==='true') &&

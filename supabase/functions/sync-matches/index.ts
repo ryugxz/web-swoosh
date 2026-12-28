@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { archiveInput, prepareReviews } from './sync.mjs';
 import { profileBatch } from './profile.mjs';
-import { refreshLineups } from './lineups.mjs';
+import { recoverLineups } from './recovery.mjs';
 
 import { discover, clubFixtures } from './competitions.mjs';
 const url=Deno.env.get('SUPABASE_URL')!;
@@ -81,36 +81,32 @@ Deno.serve(async req=>{
   let phase='FT fixtures';
   try {
     const catalogue=await get(ftBase+'tournaments');
-    const {updates,failed}=await discover(catalogue,(path:string)=>get(ftBase+path),started);
+    const {updates,failed,directory}=await discover(catalogue,(path:string)=>get(ftBase+path),started);
+    await db.rpc('sync_ft_directory',{items:directory,stamp:started}).throwOnError();
     if(!updates.length && failed) throw Error('Calendar unavailable');
     await db.rpc('save_ft_calendar',{items:updates}).throwOnError();
     const {data:cups}=await db.rpc('ft_calendar').throwOnError();
     const fixtures=clubFixtures(cups);
-    const sheets=new Map();
-    let lineupSummary={updated:0,failed:0};
-    try {
-      const {data:prior}=await db.from('club_lineups').select('ft_id,checked_at').throwOnError();
-      const {rows,failed}=await refreshLineups(fixtures.filter(m=>updates.some(u=>u.id===m.cupId)),prior, async(id:string)=>{
-        const sheet=await get(ftBase+'lineups/'+id);
-        sheets.set(id,sheet);
-        return sheet;
-      },started);
-      if(rows.length) await db.from('club_lineups').upsert(rows).throwOnError();
-      lineupSummary={updated:rows.length,failed};
-    } catch {
-      lineupSummary.failed=1;
-    }
     const profile={received:0,failed:false};
     for(const item of updates){
       if(!cups.some((c:{id:string})=>c.id===item.id)) continue;
       try {
         const cup=catalogue.find((c:{_id:string})=>c._id===item.id);
-        const batch=profileBatch(cup,item.fixtures,sheets,started,true);
+        const batch=profileBatch({...cup,fullName:item.title},item.fixtures,new Map(),started,true);
         const {data}=await db.rpc('receive_football_ft',{batch}).throwOnError();
         profile.received+=data;
         if(data!==batch.games.length) profile.failed=true;
       } catch { profile.failed=true; }
     }
+    let lineupSummary={updated:0,failed:0};
+    try{
+      const {data:progress}=await db.rpc('ft_archive_progress').throwOnError();
+      lineupSummary=await recoverLineups(cups,progress,started,
+        (id:string)=>get(ftBase+'lineups/'+id),async(item:unknown)=>{
+          const {data}=await db.rpc('record_ft_lineup',{item}).throwOnError();
+          return data;
+        });
+    }catch{lineupSummary.failed=1;}
     if(!fixtures.length) return await finishCalendar(started,updates.length,failed);
     phase='archive';
     const {data:old}=await db.from('club_review').select('*').throwOnError();

@@ -22,6 +22,11 @@ export async function manageSeasons(command={}) {
     if (!response.ok) throw Error(messages[data.code] || 'เปิดฐานทดลองไม่สำเร็จ โปรดใช้ 127.0.0.1');
     return data;
   }
+  if(command.action==='progress'){
+    const {data,error}=await supabase.rpc('ft_archive_progress');
+    if(error)throw error;
+    return data;
+  }
   const {data,error}=await supabase.rpc(command.action==='history'?'review_football_ft':'manage_football_seasons',{command});
   if (error) throw Error(messages[error.code] || 'ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง');
   return data;

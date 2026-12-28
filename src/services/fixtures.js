@@ -13,8 +13,8 @@ export async function getFixtures({ signal }) {
 
 export const matchLink=m=>'/matches/'+m.matchId+'?cup='+encodeURIComponent(m.cupId);
 export function combineCalendars(cups){
-  return cups.flatMap(({fixtures,id,title,season,status,standings})=>
-    tournamentCalendar(fixtures).map(m=>({...m,cupId:id,tnm:{fullName:title},season,status,standings})))
+  return cups.flatMap(({fixtures,id,title,season,status,standings,parent,parentId})=>
+    tournamentCalendar(fixtures).map(m=>({...m,cupId:id,parent,parentId,tnm:{fullName:title},season,status,standings})))
     .sort((a,b)=>(Date.parse(a.kickOff)||Infinity)-(Date.parse(b.kickOff)||Infinity));
 }
 

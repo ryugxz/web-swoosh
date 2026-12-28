@@ -1,3 +1,4 @@
+import CompetitionOptions from './CompetitionOptions';
 import { useQuery } from '@tanstack/react-query';
 import { clubId, fixturesQuery, currentSeason } from '../services/fixtures.js';
 import crest from '../assets/images/logo-swoosh.png';
@@ -109,7 +110,8 @@ function careerCells(rows){
 }
 
 export default function PlayerStatistics({player,data}){
-  const active=currentSeason(useQuery(fixturesQuery).data??[]);
+  const {data:calendar=[]}=useQuery(fixturesQuery);
+  const active=currentSeason(calendar);
   const games=playerGames(data.games);
   const {seasons,competitions}=data;
   const [choice,setChoice]=useState(null);
@@ -128,7 +130,7 @@ export default function PlayerStatistics({player,data}){
         </select></label>
         <label>Competition<select value={tournament} onChange={e=>setChoice({season,tournament:e.target.value})}>
           <option value="">All competitions</option>
-          {cups.map(c=><option key={c.id} value={c.id}>{c.title}{cups.some(x=>x.title===c.title&&x.id!==c.id)?' · '+c.id.slice(-6):''}</option>)}
+          <CompetitionOptions cups={cups} calendar={calendar}/>
         </select></label>
       </div>
     </div>

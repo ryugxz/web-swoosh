@@ -15,7 +15,7 @@ const club='6609798d55398026bf3eac3b';
 const text=(v,max=100)=>typeof v==='string'?v.trim().slice(0,max):null;
 
 // The private RPC needs stable FT IDs. Never forward the embedded account record.
-function projectSheet(squad,score){
+export function projectSheet(squad,score){
   if(!Array.isArray(squad?.xI)||!squad.xI.length)return null;
   const held=goalConflict(squad,score);
   const entries=[],seen=new Set();

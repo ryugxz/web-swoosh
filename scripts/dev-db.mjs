@@ -70,6 +70,7 @@ const steps = [
   ['20261227120000_club_scope'],
   ['20261227133921_football_ingest'],
   ['20261228015040_competition_calendar'],
+  ['20261228120000_ft_archive_queue'],
   // Local sync needs the roster lookup even when no shirts have been registered.
   ['20261227010000_local_registration', () => `
     create table public.club_registration (tournament text primary key, roster jsonb not null);

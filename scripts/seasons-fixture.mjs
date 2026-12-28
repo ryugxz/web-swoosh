@@ -16,6 +16,7 @@ export async function executeSeasons(db,command={},id=admin) {
     await tx.query("select set_config('request.jwt.claim.sub',$1,true)",[id]);
     if(command.action==='history') return historyCommand(tx,command);
     await tx.exec('set local role authenticated');
+    if(command.action==='progress')return (await tx.query('select public.ft_archive_progress() as result')).rows[0].result;
     return (await tx.query('select public.manage_football_seasons($1::jsonb) as result',[JSON.stringify(command)])).rows[0].result;
   });
 }

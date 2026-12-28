@@ -1,3 +1,4 @@
+import CompetitionOptions from '../../components/CompetitionOptions';
 import { readLineups } from '../../repositories/clubFeed';
 import { reportsQuery } from '../../services/matchStats';
 import { useState } from 'react';
@@ -79,7 +80,7 @@ export default function MatchesPage() {
         {['Fixtures','Results'].map(t => <button key={t} aria-pressed={current===t} onClick={() => changeFilter(t,cup)}>{t}</button>)}
         <select aria-label="Competition" value={cup||''} onChange={e=>changeFilter(current,e.target.value)}>
           <option value="">All competitions</option>
-          {choices.map(m=><option key={m.cupId} value={m.cupId}>{m.tnm.fullName} · {m.season}</option>)}
+          <CompetitionOptions calendar={choices} cups={choices.map(m=>({id:m.cupId,title:m.tnm.fullName+' · '+m.season}))}/>
         </select>
         <select aria-label="Venue" value={venue} onChange={e => setVenue(e.target.value)}>
           <option>All venues</option><option>Home</option><option>Away</option>
