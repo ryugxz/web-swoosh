@@ -34,6 +34,8 @@ const upcoming=(days,id,away)=>({...base,team:away?[{_id:'river',name:'Riverside
   matchDay:14+id-101,matchId:id,kickOff:new Date(Date.now()+days*86400000+15300000).toISOString(),fullTime:[]});
 client.setQueryData(['ft','calendar'],[
   {...base,matchId:99,season:'2025/26',cupId:'test',kickOff:'2025-11-15T15:30:00Z'},
+  ...Array.from({length:6},(_,i)=>({...base,matchId:90+i,matchDay:7+i,
+    kickOff:'2026-11-0'+(i+1)+'T15:30:00Z'})),
   {...base,matchId:100,kickOff:'2026-11-12T15:30:00Z',matchDay:13},base,
   {...base,matchId:105,team:[{name:'Hill FC',abb:'HIL'},{name:'City',abb:'CTY'}],fullTime:[1,1]},
   upcoming(3,102,false),upcoming(6,103,true)]);

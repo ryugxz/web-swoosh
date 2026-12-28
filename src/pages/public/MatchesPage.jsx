@@ -71,15 +71,19 @@ export default function MatchesPage() {
   }
   const visible=data.filter(m=>(!season || m.season===season) &&
     (venue==='All venues' || (m.team[0]?._id===clubId?'Home':'Away')===venue));
-  const games=visible.filter(m=>!hasScore(m));
-  const featured=current==='results'?[]:games.filter(m=>Date.parse(m.kickOff)>updated).slice(0,2);
+  const games=current==='results'?[]:visible.filter(m=>!hasScore(m));
+  const featured=games.filter(m=>Date.parse(m.kickOff)>updated).slice(0,2);
   const results=current==='fixtures'?[]:visible.filter(hasScore).reverse();
-  const rows=[...(current==='results'?[]:games),...results];
+  const rows=[...games,...results];
   const monthOf=m=>Number.isFinite(Date.parse(m.kickOff))
     ? format(m.kickOff,{month:'long',year:'numeric'}) : 'Date TBC';
   const months=[...new Set([...rows].sort((a,b)=>Date.parse(b.kickOff)-Date.parse(a.kickOff)).map(monthOf))];
   const month=months.includes(params.get('month'))?params.get('month'):'';
-  const list=rows.filter(m=>month?monthOf(m)===month:!featured.includes(m));
+  const inMonth=m=>!month || monthOf(m)===month;
+  const list=[
+    ...games.filter(m=>month ? inMonth(m) : !featured.includes(m)),
+    ...results.filter(inMonth).slice(0,5),
+  ];
   const options=choices.filter(m=>!season || m.season===season);
   return <section className="mt mt-schedule">
     <div className="mt-content">
