@@ -58,6 +58,16 @@
 .fc-portrait img { position:absolute; max-width:none; height:100%; width:100%; object-fit:cover; object-position:top; transform:translateZ(0) }
 .fc-portrait img[style] { object-fit:fill }
 .fc-portrait img { scale:1.008 }
+.fc-portrait img:not([style]) + .fc-shirt-print { display:none }
+.fc-shirt-print {
+  position:absolute; transform:translate(-50%,-50%); width:20%; height:13%;
+  display:grid; grid-template-columns:minmax(0,1fr); place-items:center; container-type:inline-size; pointer-events:none;
+  background:radial-gradient(ellipse,#151412 40%,#151412f5 64%,transparent 75%);
+}
+.fc-shirt-print > span {
+  color:#cda766; font:bold 70cqw/.95 Arial,sans-serif;
+  transform:scaleX(.58); letter-spacing:-.04em; white-space:nowrap;
+}
 .fc-card .fc-portrait { transition:transform .5s; transform:scale(1.005) }
 .fc-card:hover .fc-portrait { transform:scale(1.04) }
 .fc-caption { position:absolute; inset:auto 0 0; padding:26% 7% 7%; background:linear-gradient(transparent,#060503f5) }

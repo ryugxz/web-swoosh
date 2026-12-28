@@ -39,7 +39,7 @@ export default function MatchesPage() {
   const lineups=useQuery({queryKey:['ft-lineups'],queryFn:readLineups,
     staleTime:60000,refetchInterval:60000,retry:1});
   const cup=params.get('cup');
-  const choices=[...new Map(all.map(m=>[m.cupId,m])).values()];
+  const choices=[...new Map([...all].reverse().map(m=>[m.cupId,m])).values()].sort((a,b)=>(b.season??"").localeCompare(a.season??""));
   const data = all.filter(m => (!cup||m.cupId===cup)&&m.team.some(t => t?._id === clubId))
     .map(m=>({...m,report:m.ambiguous?undefined:reports[m.matchId],reportsError,ftLineup:m.ambiguous?undefined:lineups.data?.[m.matchId],
       lineupLoading:lineups.isLoading,lineupFailed:lineups.isError}));
@@ -61,7 +61,7 @@ export default function MatchesPage() {
     const match=found[0];
     if (match) return <MatchCentre key={matchLink(match)+hasScore(match)} match={match} all={all.filter(m=>m.cupId===match.cupId)} />;
     return <div className="mt fc-section"><Link to="/matches">← Matches</Link>
-      <p role="status">{isLoading ? 'Loading match…' : isError ? 'FT Leagues unavailable' : 'Match not found'}</p>
+      <p role="status">{isLoading ? 'Loading match…' : isError ? 'Matches unavailable' : 'Match not found'}</p>
       {isError && <button onClick={() => refetch()}>Retry</button>}
     </div>;
   }
@@ -71,7 +71,7 @@ export default function MatchesPage() {
     ? format(m.kickOff,{month:'long', year:'numeric'}) : 'Date to be confirmed');
   return <section className="mt">
     <header>
-      <span className="fc-kicker">First team &nbsp; / &nbsp; FT Leagues</span>
+      <span className="fc-kicker">First team</span>
       <h1>Fixtures <i>&amp; Results</i></h1>
       <p>{cup&&data[0]&&data[0].tnm.fullName+' · '}Bangkok time (UTC+7)</p>
     </header>
@@ -86,7 +86,7 @@ export default function MatchesPage() {
           <option>All venues</option><option>Home</option><option>Away</option>
         </select>
       </div>
-      {isError && <p role="alert">FT Leagues unavailable. <button onClick={() => refetch()}>Retry</button></p>}
+      {isError && <p role="alert">Matches unavailable. <button onClick={() => refetch()}>Retry</button></p>}
       {isLoading ? <p role="status">Loading matches…</p> : !visible.length && !isError &&
         <p role="status">No {current.toLowerCase()} {venue === 'All venues' ? 'announced yet' : 'for this venue'}.</p>}
       {Object.entries(groups).map(([month, rows]) => <section key={month}>

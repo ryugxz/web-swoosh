@@ -37,6 +37,7 @@ export default function ResultReview(){
   const manual=mode==='manual';
   const match={...fixture,fullTime:manual?[0,3]:[2,1],demoLineup:mode==='missing'?null:demoLineup};
   match.report=buildReview(match,[game],manual?'501':mode==='hold'?'hold':null).report;
+  if (mode==='partial') match.demoLineup=projectLineups(match,{home:null,away:lineup(away)},kickOff);
   if (['ft','mixed'].includes(mode)) {
     match.demoLineup=projectLineups(match,{home:ftSide(home),away:mode==='mixed'?lineup(away):ftSide(away)},kickOff);
     if (mode==='ft') match.report=null;
@@ -45,6 +46,7 @@ export default function ResultReview(){
     <div style={{padding:'14px 6%',background:'#211c13',color:'#dbb973'}}>
       <label>ข้อมูลจำลอง · Phase 01.2 <select style={{background:'#151513',padding:8}} value={mode} onChange={e=>setParams({case:e.target.value})}>
         <option value="ft">สถิติ FT ทั้งคู่ ไม่มี EA</option><option value="mixed">FT และ EA สำรองคนละทีม</option>
+        <option value="partial">มีสถิติ แต่ขาดรายชื่อฝั่งสโมสร</option>
         <option value="matched">FT มีรายชื่อ ใช้ EA สำรอง</option><option value="hold">พักสถิติ EA</option>
         <option value="manual">แอดมินเลือกสกอร์ต่าง</option><option value="missing">ไม่มีรายชื่อ FT</option>
       </select></label>

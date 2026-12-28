@@ -69,7 +69,6 @@ function Standings() {
   if(!league)return null;
   const data=league.standings;
   return <section>
-    <span className="fc-kicker">FT Leagues</span>
     <h2>League <i>table</i></h2>
     {leagues.length>1?<select aria-label="League" value={league.cupId} onChange={e=>select(e.target.value)}>
       {leagues.map(m=><option key={m.cupId} value={m.cupId}>{m.tnm.fullName} · {m.season}</option>)}
@@ -125,7 +124,7 @@ function LineupPlayer({p,team,squad}) {
   const name = p.playername.toLowerCase();
   const matches = team._id === clubId ? squad.filter(member=>member.name.toLowerCase()===name) : [];
   const member = matches.length === 1 ? matches[0] : null;
-  const portrait = member?.photo_url ? {...member,shirt_number:p.number ?? member.shirt_number} : {name:p.playername, photo_url:p.photo};
+  const portrait = member?.photo_url ? member : {name:p.playername, photo_url:p.photo};
   return <div className="mp-player">
     <PlayerPortrait player={portrait}/>
     <div><small>{p.pos}</small><strong>
@@ -153,7 +152,6 @@ function Sidebar({match,stats,round,lineups,loading,failed}) {
         <button key={i} aria-pressed={side===i} onClick={()=>setSide(i)} aria-label={t?.name || "TBC"}><Team team={t} badgeOnly/>{t?.abb || "TBC"}</button>)}</div>
       <h2>{match.team[side]?.name}</h2>
       {lineup ? <>
-        <p>FT Leagues · Lineup{lineup.primary ? ' & Rating' : players.length ? ' / EA Clubs · Rating' : ''}</p>
         <div className="mp-unit"><h3>Starting XI</h3>
           {lineup.formation && <span>Formation {lineup.formation}</span>}
         </div>
@@ -163,8 +161,6 @@ function Sidebar({match,stats,round,lineups,loading,failed}) {
           {lineup.subs.map(renderPlayer)}
         </>}
       </> : loading ? <p role="status">Loading lineups…</p> : players.length ? <>
-        <p>EA Clubs · {players.length} recorded players · Rating</p>
-        {players.some(p=>p.number!=null) && <p>Shirt numbers · FT tournament squad</p>}
         {players.map(renderPlayer)}
       </> : <p>{failed?'Lineup temporarily unavailable.':'Lineup unavailable for this match.'}</p>}
     </>}
@@ -183,9 +179,8 @@ export function Matchday({match,previous,round}) {
           <div className="mp-teams"><Team team={match.team[0]}/><i>vs</i><Team team={match.team[1]}/></div>
           {totals ? <>
             {stats.eaScore?.some((g,i)=>g!==match.fullTime[i]) &&
-              <p className="mp-warning">EA game {stats.eaScore.join(' – ')} · Official result {match.fullTime.join(' – ')} (FT Leagues)</p>}
+              <p className="mp-warning">Recorded score {stats.eaScore.join(' – ')} · Official result {match.fullTime.join(' – ')}</p>}
             <Pitch totals={totals}/>
-            <p>{stats.sources?.join(' / ') || 'EA Clubs'} · Recorded player totals</p>
             {Object.entries({
               Attack:{shots:'Total shots',assists:'Assists'},
               Passing:{passattempts:'Attempted',passesmade:'Completed'},
@@ -196,13 +191,13 @@ export function Matchday({match,previous,round}) {
           </> : <>
             <h2>Full <i>time</i></h2>
             <Metrics totals={match.fullTime.map(goals=>({goals}))} fields={{goals:'Goals'}}/>
-            <p>FT Leagues · {stats ? 'Team comparison unavailable' : 'Player stats unavailable'}</p>
+            <p>{stats ? 'Team comparison unavailable' : 'Player stats unavailable'}</p>
           </>}
         </section>
         {!stats && <Performance match={match} previous={previous}/>}
       </div>
       <Sidebar match={match} stats={stats} round={round} lineups={lineups} loading={match.lineupLoading} failed={match.lineupFailed}/>
     </div>
-    <Stats match={match} lineup={club && [...club.starters,...club.subs]}/>
+    <Stats match={match} lineup={club ? [...club.starters,...club.subs] : []}/>
   </>;
 }

@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "updated": "2026-12-28T10:00:30.655Z",
+  "updated": "2026-12-28T12:39:19.673Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,33 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "Release 02.2 · Match Centre & Squad",
+      "status": "active",
+      "file": "phase0218-review.md",
+      "note": "พร้อมปล่อยจาก development ผ่าน main ไม่มี migration",
+      "next": "ตรวจ Vercel และหน้าสาธารณะ"
+    },
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "เบอร์เสื้อและภาพสโมสร",
+      "status": "done",
+      "file": "project-status.md",
+      "note": "ปรับเบอร์ 3 คนตามทะเบียน FT และรหัสยืนยัน ปล่อยรูปที่ 61e0fd2 ตรวจ Squad และ Match Centre จอ 390/1366",
+      "next": "ตรวจรับงานอื่นใน 02.18 แยกต่างหาก"
+    },
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "02.18 · Match Centre & Position map",
+      "status": "done",
+      "file": "phase0218-review.md",
+      "note": "Ryu อนุมัติแบบและปล่อยรุ่น ปรับภาพ 3 คน ลบจำนวนนัดจากแผนผัง ผ่าน 52 รายการและ Chrome 390/1366",
+      "next": "ตรวจเว็บจริง Release 02.2"
+    },
     {
       "team": 7,
       "by": "Codex",

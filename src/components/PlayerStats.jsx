@@ -10,24 +10,24 @@ const sortOptions = { pos:'By position', rating:'Highest rating', goals:'Most go
 
 function identity(p, lineup, squad) {
   const name = p.playername.toLowerCase();
-  const registered = lineup.filter(row=>row.playername?.toLowerCase()===name);
+  const registered = (lineup ?? []).filter(row=>row.playername?.toLowerCase()===name);
   const ft = registered.length===1 ? registered[0] : null;
   const members = squad.filter(row=>row.name?.toLowerCase()===name);
   const member = members.length===1 ? members[0] : null;
   const number = ft?.number ?? p.number;
-  const portrait = member?.photo_url ? {...member, shirt_number:number} :
+  const portrait = member?.photo_url ? member :
     {name:p.playername, photo_url:ft?.photo || p.photo};
   return {number,portrait};
 }
 
-export default function PlayerStats({players,team,lineup=[],source='EA Clubs'}) {
+export default function PlayerStats({players,team,lineup=[]}) {
   const {data:squad=[]} = useSquad();
   const [sort,setSort] = useState('pos');
   const rows = ordered(players);
   if (sort!=='pos') rows.sort((a,b)=>(numeric(b[sort]) ?? -1)-(numeric(a[sort]) ?? -1));
   return <section className="mc-player-stats">
     <div className="ps-heading">
-      <div><small className="fc-kicker">{team} · {source}</small><h2>Player <i>stats</i></h2></div>
+      <div><small className="fc-kicker">{team}</small><h2>Player <i>stats</i></h2></div>
       <select aria-label="Sort player stats" value={sort} onChange={e=>setSort(e.target.value)}>
         {Object.entries(sortOptions).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select>

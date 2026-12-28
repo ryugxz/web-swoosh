@@ -1,3 +1,4 @@
+import { positionSummary } from '../services/positionSummary.mjs';
 import CompetitionOptions from './CompetitionOptions';
 import { useQuery } from '@tanstack/react-query';
 import { clubId, fixturesQuery, currentSeason } from '../services/fixtures.js';
@@ -81,7 +82,7 @@ function MatchStats({rows}){
           <td>{r.position||missing}{r.role==='sub_on'&&<em>Sub</em>}</td>
           <td>{r.goals??missing}</td><td>{r.assists??missing}</td><td>{r.shots??missing}</td>
           <td>{ratio(r.completed,r.passes)}</td><td>{ratio(r.won,r.tackles)}</td>
-          <td title={r.source || undefined}><b className={'grade '+(r.rating==null?'pending':r.rating>=9?'blue':r.rating>=7?'green':'amber')}>{r.rating?.toFixed(1)??missing}</b></td>
+          <td><b className={'grade '+(r.rating==null?'pending':r.rating>=9?'blue':r.rating>=7?'green':'amber')}>{r.rating?.toFixed(1)??missing}</b></td>
         </tr>)}</tbody>
       </table>
     </div>
@@ -137,7 +138,7 @@ export default function PlayerStatistics({player,data}){
     {rows.length?<>{clubRows.length?<Summary rows={clubRows}/>:<p>ยังไม่มีนัดของ Swoosh ในรายการนี้</p>}<MatchStats key={season+'/'+tournament} rows={rows}/></>:
       <p role="status">ยังไม่มีนัดที่ยืนยันการลงเล่นในรายการนี้</p>}
     <section className="career-grid">
-      <PositionMap player={player}/>
+      <PositionMap player={player} rows={rows}/>
       <article className="panel career">
         <div className="panel-head"><h3>Career</h3><span>All competitions</span></div>
         <div className="career-tabs"><button aria-pressed={byClub} onClick={()=>setByClub(true)}>Club</button>
@@ -158,19 +159,22 @@ export default function PlayerStatistics({player,data}){
   </section>;
 }
 
-const coords={LWB:[12,60],RWB:[88,60],CF:[50,21],GK:[50,91],CB:[50,76],LB:[16,73],RB:[84,73],CDM:[50,64],CM:[50,50],CAM:[50,32],LM:[15,50],RM:[85,50],LW:[16,20],RW:[84,20],ST:[50,11]};
-function PositionMap({player}) {
-  const positions=[player.position,player.secondary_position].filter((p,i,all)=>p&&all.indexOf(p)===i);
+const coords={LF:[25,29],RF:[75,29],LWB:[12,60],RWB:[88,60],CF:[50,21],GK:[50,91],CB:[50,76],LB:[16,73],RB:[84,73],CDM:[50,64],CM:[50,50],CAM:[50,32],LM:[15,50],RM:[85,50],LW:[16,20],RW:[84,20],ST:[50,11]};
+function PositionMap({player,rows}) {
+  const positions=positionSummary(player,rows);
   return <article className="panel map">
     <div><h3>Position map</h3>
-      {positions.map((pos,i)=><div key={pos}><em>{i?'Secondary':'Primary'}</em><b>{pos}</b></div>)}
+      {positions.map(({pos,kind},i)=><div key={pos} className={kind}>
+        {positions[i-1]?.kind!==kind&&<em>{{primary:'Primary',secondary:'Secondary',other:'Also played'}[kind]}</em>}
+        <b>{pos}</b>
+      </div>)}
     </div>
     <div className="pitch" aria-hidden="true">
       <svg viewBox="0 0 140 200" fill="none" stroke="currentColor">
         <path d="M0 100H140M29 0V30H111V0M49 0V12H91V0M29 200V170H111V200M49 200V188H91V200"/>
         <circle cx="70" cy="100" r="20"/><path d="M55 30Q70 46 85 30M55 170Q70 154 85 170"/>
       </svg>
-      {positions.map((pos,i)=>coords[pos]&&<b key={pos} className={i?'secondary':''} style={{left:coords[pos][0]+'%',top:coords[pos][1]+'%'}}>{pos}</b>)}
+      {positions.map(({pos,kind})=>coords[pos]&&<b key={pos} className={kind} style={{left:coords[pos][0]+'%',top:coords[pos][1]+'%'}}>{kind==='other' ? null : pos}</b>)}
     </div>
   </article>;
 }

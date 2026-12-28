@@ -3,7 +3,7 @@ import logo from '../src/assets/images/logo-swoosh.png';
 import plan from './plan.json';
 import './board.css';
 
-const files = import.meta.glob('../docs/{roadmap,development-rules,project-status,testing-checklist,design-system,deployment-guide,api-integration,phase01-data,phase02-audit,phase02-architecture,phase0214-design,phase0214-development,phase0215-validation,phase0216-design,phase0217-validation,phase02-admin,phase02-profile,phase025-history,ea-collector}.md', {query:'?raw', import:'default', eager:true});
+const files = import.meta.glob('../docs/{roadmap,development-rules,project-status,testing-checklist,design-system,deployment-guide,api-integration,phase01-data,phase02-audit,phase02-architecture,phase0214-design,phase0214-development,phase0215-validation,phase0216-design,phase0217-validation,phase0218-review,phase02-admin,phase02-profile,phase025-history,ea-collector}.md', {query:'?raw', import:'default', eager:true});
 const updated = new Date(plan.updated).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'});
 const {teams, tasks, phases, phase} = plan;
 const statuses = {active:'กำลังทำ', design:'รอตรวจดีไซน์', review:'รอตรวจระบบ', waiting:'รอขั้นก่อนหน้า', blocked:'ติดขัด', done:'เสร็จแล้ว'};

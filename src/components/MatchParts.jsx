@@ -23,12 +23,12 @@ export function Team({ team, badgeOnly }) {
 export function Stats({ match, compact, lineup }) {
   const {stats} = matchStats(match);
   if (!stats?.players?.length) return null;
-  if (!compact) return <PlayerStats key={match.matchId} players={stats.players} source={stats.source}
+  if (!compact) return <PlayerStats key={match.matchId} players={stats.players}
     team={match.team.find(t=>t?._id===clubId)?.name} lineup={lineup}/>;
   const players = ordered(stats.players);
   const table = <div className="mt-stats" tabIndex={0}>
     <table>
-      <caption>{stats.source || 'EA Clubs'} · Player stats</caption>
+      <caption>Player stats</caption>
       <thead><tr>{['Player','Position','Rating','Goals','Assists','Shots','Passes','Tackles','Saves'].map(h => <th key={h}>{h}</th>)}</tr></thead>
       <tbody>{players.map((p,i) => <tr key={i}>
         <th>{p.playername}</th><td>{p.pos}</td><td>{p.rating}</td>
