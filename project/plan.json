@@ -1,6 +1,6 @@
 {
   "phase": 2,
-  "updated": "2026-12-28T09:56:41.121Z",
+  "updated": "2026-12-28T10:00:30.655Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -16,10 +16,10 @@
       "team": 7,
       "by": "Codex",
       "title": "Release 02.1 · FT archive",
-      "status": "active",
+      "status": "done",
       "file": "phase0217-validation.md",
-      "note": "สำรองฐานแล้ว ลง migration และตัวซิงก์รุ่น 7 แล้ว รอบแรกตรวจ 4 นัด สำเร็จ 3 รอลองใหม่ 1",
-      "next": "ตรวจ Vercel และรอบซิงก์อัตโนมัติ"
+      "note": "เว็บจริง 5203eda และ sync-matches รุ่น 7 ผ่าน Chrome 390/1366 และรอบอัตโนมัติ 17.00 น. ครบ 4 นัด",
+      "next": "ตรวจ Match archive และยืนยันตัวผู้เล่นที่เหลือเมื่อมีหลักฐาน"
     },
     {
       "team": 4,
@@ -28,7 +28,7 @@
       "status": "done",
       "file": "phase0217-validation.md",
       "note": "แยกกลุ่ม FT กับรายการย่อย อัปเดตสถานะและแสดงรอโปรแกรมให้ Admin",
-      "next": "ตรวจ Release 02.1 บนเว็บจริง"
+      "next": "ปล่อยใน Release 02.1 แล้ว"
     },
     {
       "team": 4,
@@ -37,7 +37,7 @@
       "status": "done",
       "file": "phase0217-validation.md",
       "note": "คิวตรวจครั้งละไม่เกิน 4 นัด ผ่านชุดจำลอง 199 นัดและตรวจสิทธิ์บน Staging",
-      "next": "ตรวจ Release 02.1 บนเว็บจริง"
+      "next": "ปล่อยใน Release 02.1 แล้ว"
     },
     {
       "team": 7,
