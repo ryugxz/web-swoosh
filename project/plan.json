@@ -1,6 +1,6 @@
 {
   "phase": 3,
-  "updated": "2026-12-29T03:59:19.281Z",
+  "updated": "2026-12-29T04:00:39.123Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -17,9 +17,9 @@
       "by": "Codex",
       "title": "03.7 · Release 03",
       "file": "project-status.md",
-      "status": "review",
-      "note": "Ryu อนุมัติ Git ทั้งสองสาขาและ Deploy ตรวจซ้ำ lint, build, 65 tests และ Chrome ผ่าน",
-      "next": "ตรวจ Vercel และเว็บจริง"
+      "status": "done",
+      "note": "Production ebfffe5 ผ่าน Chrome 390/1440 ตรวจยอด 7 รายการตรงกัน",
+      "next": "ทบทวน Phase 04 กับ Ryu"
     },
     {
       "team": 6,
