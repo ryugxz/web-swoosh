@@ -5,7 +5,8 @@ import { ROUTES } from '../../constants';
 import logo from '../../assets/images/logo-swoosh.png';
 
 const links = [
-  ['Home', '/'], ['Squad', '/squad'], ['Matches', '/matches'], ['Competitions', '/#league-section'],
+  ['Home', '/'], ['Squad', '/squad'], ['Matches', '/matches'], ['Statistics', '/statistics'],
+  ['Competitions', '/#league-section'],
   ['Club Kit', '/#kit-section'], ['Connect', '/#connect-section'],
 ];
 

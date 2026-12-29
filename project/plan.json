@@ -1,6 +1,6 @@
 {
-  "phase": 2,
-  "updated": "2026-12-28T17:55:16.415Z",
+  "phase": 3,
+  "updated": "2026-12-29T03:59:19.281Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,60 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "03.7 · Release 03",
+      "file": "project-status.md",
+      "status": "review",
+      "note": "Ryu อนุมัติ Git ทั้งสองสาขาและ Deploy ตรวจซ้ำ lint, build, 65 tests และ Chrome ผ่าน",
+      "next": "ตรวจ Vercel และเว็บจริง"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "03.6 · ตรวจสถิติและการทำงานร่วมกัน",
+      "file": "phase03-statistics.md",
+      "status": "done",
+      "note": "ผลตรงกัน 246 นัด ทดสอบทีมจำลอง 20 คน Chrome 6 ขนาด ผ่าน 65 ข้อ",
+      "next": "Ryu อนุมัติ Release 03 แล้ว"
+    },
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "03.4 · อันดับผู้เล่นในสโมสร",
+      "file": "phase03-statistics.md",
+      "status": "done",
+      "note": "ใช้โปรไฟล์สาธารณะ ตรวจ 3 แท็บ อันดับร่วมและลองใหม่ใน Chrome ผ่านชุดทดสอบ 65 ข้อ",
+      "next": "Ryu ให้เริ่ม 03.6 แล้ว พัก 03.5 ตามกติกาเดิม"
+    },
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "03.3 · สถิติทีมรายฤดูกาล",
+      "file": "phase03-statistics.md",
+      "status": "done",
+      "note": "เชื่อมปฏิทินเดิม ตรวจ Chrome 320/390/1051/1440 และชุดทดสอบ 62 ข้อผ่าน",
+      "next": "Ryu ให้เริ่ม 03.4 แล้ว"
+    },
+    {
+      "team": 1,
+      "by": "Codex",
+      "title": "03.2 · ต้นแบบสถิติฤดูกาล",
+      "file": "phase03-statistics.md",
+      "status": "done",
+      "note": "ต้นแบบข้อมูลจำลองผ่าน Chrome 390/1024/1440 และ ESLint",
+      "next": "Ryu อนุมัติให้เริ่ม 03.3 แล้ว"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "03.1 · ตรวจข้อมูลสถิติฤดูกาล",
+      "file": "phase03-statistics.md",
+      "status": "done",
+      "note": "ผล 246 นัด มีโปรไฟล์ 116 นัด มีคะแนนรายคน 83 นัด อ่านเฉพาะยอดรวม",
+      "next": "ตรวจสิทธิ์และความครอบคลุมก่อนเชื่อมข้อมูลรายคน"
+    },
     {
       "team": 2,
       "by": "Codex",

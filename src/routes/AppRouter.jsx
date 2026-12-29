@@ -13,6 +13,7 @@ import HomePage from '../pages/public/HomePage';
 import PlayerProfilePage from '../pages/public/PlayerProfilePage';
 
 const MatchesPage = lazy(() => import('../pages/public/MatchesPage'));
+const SeasonStatistics = lazy(() => import('../pages/public/SeasonStatistics'));
 const ResultReview = import.meta.env.DEV ? lazy(() => import('../../project/football/ResultReview')) : null;
 const NotFoundPage = lazy(() => import('../pages/public/NotFoundPage'));
 const LoginPage = lazy(() => import('../pages/public/LoginPage'));
@@ -30,6 +31,7 @@ function AppRouter() {
           <Route element={<PublicRoute />}>
             <Route path={ROUTES.HOME} element={<HomePage />} />
             <Route path="/matches/:matchId?" element={<MatchesPage />} />
+            <Route path="/statistics" element={<SeasonStatistics />} />
             {import.meta.env.DEV && <Route path="/matches/demo-result" element={<ResultReview />} />}
             <Route path="/squad" element={<SquadSection full />} />
             <Route path={ROUTES.PLAYER_PROFILE} element={<PlayerProfilePage />} />
