@@ -3,7 +3,8 @@ import { performance } from 'node:perf_hooks';
 import { chromium } from '../node_modules/.cache/swoosh-audit/node_modules/playwright-core/index.mjs';
 import { clubId } from '../src/services/fixtures.js';
 
-const url='http://127.0.0.1:5196/statistics';
+import {env} from 'node:process';
+const url='http://127.0.0.1:'+Number(env.SEASON_TEST_PORT||5196)+'/statistics';
 const players=Array.from({length:20},(_,i)=>({
   id:String(i), nickname:i===0?'VeryLongExamplePlayerName12345':'Demo'+i, position:'CAM', shirt_number:i+1,
 }));
@@ -46,18 +47,21 @@ try {
   await season.selectOption('2025/26');
   await metric('Goals').click();
   await panel.getByText(/Goals recorded/).waitFor();
-  assert.equal(await panel.locator('li b').first().innerText(),'2');
+  // The 03.8 fixture includes an extra verified goal alongside the two FT goals.
+  assert.equal(await panel.locator('li b').first().innerText(),'3');
   await panel.locator('li a').first().click();
   await page.waitForURL('**/player/*');
   console.log('Dev profile link and season OK');
 
-  let requests=0,fail=false;
+  let requests=0,fail=false,inFlight=0,peak=0;
   await page.route('**/__dev_db/rest/v1/rpc/ft_calendar*',r=>r.fulfill({json:cups}));
   await page.route('**/__dev_db/rest/v1/players?*',r=>r.fulfill({json:players}));
   await page.route('**/__season_demo',async r=>{
     const i=Number(r.request().postDataJSON().player);
     requests++;
+    peak=Math.max(peak,++inFlight);
     await new Promise(resolve=>setTimeout(resolve,100));
+    inFlight--;
     if(fail && i===1) return r.fulfill({status:503,json:{}});
     return r.fulfill({json:profile(i)});
   });
@@ -66,6 +70,8 @@ try {
   await ready();
   console.log('Full squad ms',Math.round(performance.now()-start),'profile requests',requests);
   assert.equal(requests,20);
+  assert(peak>0 && peak<=3,'unexpected concurrency '+peak);
+  console.log('Peak concurrent profile requests',peak);
   assert.deepEqual(await total(),['22','11','0','11','11','11','0']);
   assert.equal(await page.locator('.season-form').textContent(),'LWLWL');
   assert.equal(await panel.locator('li').count(),20);

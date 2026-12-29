@@ -1,6 +1,6 @@
 {
   "phase": 3,
-  "updated": "2026-12-29T09:31:28.252Z",
+  "updated": "2026-12-29T14:21:30.357Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -15,29 +15,65 @@
     {
       "team": 6,
       "by": "Codex",
+      "title": "ปิด Phase 03 · Season Statistics",
+      "file": "phase0318-review.md",
+      "status": "done",
+      "note": "Ryu ยอมรับข้อมูล 2026/27 เท่าที่มี FT เป็นหลัก EA เสริม คง Windows พัก Cloud จำกัดโหลดพร้อมกัน 3 คน",
+      "next": "Phase 04 ตรวจ Match Centre ที่มีอยู่ก่อนวางแผนส่วนที่เหลือ"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "03.18 · ตรวจรับ Season Statistics",
+      "file": "phase0318-review.md",
+      "status": "done",
+      "note": "246 นัด 839 รายการลงเล่นไม่ซ้ำ ตรงทั้ง 4 ฤดูกาล ตรวจ Chrome และ 84 tests ผ่าน จำกัดคำขอพร้อมกันบน Dev",
+      "next": "Ryu รับขอบเขต Phase 03 แล้ว"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "03.17.2 · Cloudflare Workers",
+      "file": "phase0317-cloud.md",
+      "status": "blocked",
+      "note": "บัญชีชั่วคราวพร้อม HTTP 200 แต่ EA ตอบ 403 หยุดแล้ว ไม่ตั้งเวลา",
+      "next": "พัก Cloud ตามที่ Ryu อนุมัติ คง Windows"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "03.17.1 · ตรวจ EA จาก Cloud",
+      "file": "phase0317-cloud.md",
+      "status": "blocked",
+      "note": "Staging สองครั้ง unreachable ไม่มี HTTP ถอนทั้งสองครั้งแล้ว 4/4 และ lint ผ่าน คง Windows",
+      "next": "พัก Cloud ตามที่ Ryu อนุมัติ คง Windows"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
       "title": "03.15–03.16 · เปิดตัวเก็บ EA บน Windows",
       "file": "phase0316-release.md",
-      "status": "active",
+      "status": "done",
       "note": "Staging ผ่านสองเกมจำลอง ทดสอบ 80/80 รอบแรก Production HTTP 200 ค้าง 0 คิวเดิมไม่เปลี่ยน",
-      "next": "รอเกมใหม่ ตรวจการจับคู่ FT รายงานและโปรไฟล์ แล้วส่ง Ryu ตรวจรับ"
+      "next": "ตรวจการจับคู่เมื่อมีเกมใหม่จริง ไม่เป็นเงื่อนไขปิด Phase 03"
     },
     {
       "team": 6,
       "by": "Codex",
       "title": "03.14 · Windows Collector และ Staging",
       "file": "phase0314-staging.md",
-      "status": "review",
+      "status": "done",
       "note": "ส่งเกมจำลองผ่าน HTTPS กู้คิวข้ามโปรเซส ตรวจการส่งซ้ำและเตือนช่องว่าง ล้างใบรับครบ ตรวจ 77 tests ผ่าน",
-      "next": "รอ Ryu ตรวจรับ เสนอ 03.15 ตรวจตัวติดตั้งและสิทธิ์ก่อน 03.16 เปิดใช้งานและตรวจเกมจริง"
+      "next": "Ryu รับขอบเขต Phase 03 แล้ว"
     },
     {
       "team": 4,
       "by": "Codex",
       "title": "03.13 · ต้นแบบเก็บ EA อัตโนมัติบน Windows",
       "file": "phase0313-windows-dev.md",
-      "status": "review",
+      "status": "done",
       "note": "Ryu อนุมัติ Dev จำลอง ทดสอบเกมใหม่ 2 นัด เปลี่ยนชื่อ ส่งซ้ำ คิวและช่วงออฟไลน์ ผ่าน 75 tests ไม่เปิดงานจริง",
-      "next": "รอ Ryu ตรวจรับ ก่อนทดสอบส่งข้อมูลจำลองผ่าน Staging และคิวถาวรแยก"
+      "next": "Ryu รับขอบเขต Phase 03 แล้ว"
     },
     {
       "team": 7,
@@ -53,45 +89,45 @@
       "by": "Codex",
       "title": "03.12 · ตรวจความพร้อม Release 03.1",
       "file": "phase0312-release.md",
-      "status": "review",
+      "status": "done",
       "note": "ผ่าน lint, build และ 71 tests ซ้อมพักและเปิดกลับบน Dev ตรวจคิว Windows พบ 2 รอบเก่า ไม่มีงานเก็บอัตโนมัติ",
-      "next": "รอ Ryu ตรวจรับและเลือกขอบเขต Release 03.1 แนะนำปล่อยรายงานเดิมและนำเข้า JSON ก่อน แยกการเก็บ EA อัตโนมัติ"
+      "next": "Ryu รับขอบเขต Phase 03 แล้ว"
     },
     {
       "team": 4,
       "by": "Codex",
       "title": "03.11 · ตรวจตัวเก็บ EA และการเชื่อมข้ามนัด",
       "file": "phase0311-collector.md",
-      "status": "review",
+      "status": "done",
       "note": "ตรวจ EA 10 นัดแบบสรุป ตัวรับจำลอง Staging ผ่าน ยืนยันเปลี่ยนชื่อบน Dev ผ่าน 69 tests",
-      "next": "ตรวจแล้วใน 03.12 พบไฟล์ runtime เก่า แต่ไม่มีงาน Windows ที่ติดตั้งอยู่"
+      "next": "Ryu รับขอบเขต Phase 03 แล้ว"
     },
     {
       "team": 6,
       "by": "Codex",
       "title": "03.10 · ตรวจ Staging",
       "file": "phase0310-staging.md",
-      "status": "review",
+      "status": "done",
       "note": "ผ่านธุรกรรมจำลองและ Chrome Admin บน Staging ตรวจ Dev ซ้ำ 3/3 ตัวเก็บ Windows เดิมยังไม่มี identityKey",
-      "next": "รอ Ryu ตรวจรับ แล้วทดสอบตัวเก็บและการส่งรหัสข้ามนัดก่อนปล่อย"
+      "next": "Ryu รับขอบเขต Phase 03 แล้ว"
     },
     {
       "team": 3,
       "by": "Codex",
       "title": "03.9 · จับคู่ผู้เล่นอัตโนมัติ",
       "file": "phase039-auto.md",
-      "status": "review",
+      "status": "done",
       "note": "Dev ผ่าน 68 tests และ Chrome ตรวจอันดับกับโปรไฟล์ตรงกัน",
-      "next": "รอ Ryu ตรวจรับ ก่อนตรวจรหัสตัวเก็บข้อมูลและประสิทธิภาพใน Staging"
+      "next": "Ryu รับขอบเขต Phase 03 แล้ว"
     },
     {
       "team": 2,
       "by": "Codex",
       "title": "03.8 · เชื่อมสถิติ EA ที่ผ่านการยืนยัน",
       "file": "phase038-unified.md",
-      "status": "review",
+      "status": "done",
       "note": "Dev แผง Admin และโปรไฟล์รวม ตรวจ Chrome และ 67 tests ผ่าน ไม่ได้ลงระบบจริง",
-      "next": "รอ Ryu ตรวจรับ ก่อนตรวจ Staging และรูปแบบรหัสตัวเก็บข้อมูล"
+      "next": "Ryu รับขอบเขต Phase 03 แล้ว"
     },
     {
       "team": 7,

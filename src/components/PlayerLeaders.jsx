@@ -5,6 +5,20 @@ import { useSquad } from '../hooks/queries/usePlayerQueries';
 import { playerFootballProfile } from '../repositories/seasonsRepository';
 import { leaderMetrics, playerLeaders } from '../services/playerLeaders';
 
+// Limit concurrent profile RPCs on cold loads while retaining per-player cache and retry.
+const waiting = [];
+let available = 3;
+async function loadProfile(id) {
+  if (available > 0) available--;
+  else await new Promise(resolve=>waiting.push(resolve));
+  try {
+    return await playerFootballProfile(id);
+  } finally {
+    if (waiting.length) waiting.shift()();
+    else available++;
+  }
+}
+
 function Rankings({stats, profiles}) {
   const [selected,setSelected] = useState('appearances');
   const boards = playerLeaders(profiles,stats);
@@ -38,7 +52,7 @@ export default function PlayerLeaders({stats}) {
   const players = squad.data ?? [];
   const queries = useQueries({queries:players.map(player=>({
     queryKey:['football-profile',player.id],
-    queryFn:()=>playerFootballProfile(player.id),
+    queryFn:()=>loadProfile(player.id),
     staleTime:60000,
     retry:1,
   }))});
