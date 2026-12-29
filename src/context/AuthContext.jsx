@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { authService } from '../services/authService';
 import { userService } from '../services/userService';
+import { canAccessAdmin } from '../services/adminAccess';
 
 const AuthContext = createContext(null);
 
@@ -23,7 +24,7 @@ export function AuthProvider({ children }) {
       if (version === sessionVersion.current) setError(profileError);
     }
     if (version !== sessionVersion.current) return;
-    if (nextUser && (nextProfile?.id !== nextUser.id || nextProfile.role !== 'admin' || nextProfile.status !== 'active')) {
+    if (nextUser && !canAccessAdmin(nextProfile, nextUser.id)) {
       setUser(null);
       setProfile(null);
       setLoading(false);
@@ -113,7 +114,7 @@ export function AuthProvider({ children }) {
     loading,
     error,
     isAuthenticated: Boolean(user),
-    isAdmin: profile?.id === user?.id && profile?.role === 'admin' && profile.status === 'active',
+    isAdmin: canAccessAdmin(profile, user?.id),
     login,
     logout,
     forgotPassword,

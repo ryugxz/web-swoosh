@@ -1,8 +1,10 @@
+import ArrowUpRight from '../../../components/ArrowUpRight.jsx'
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { syncMatches } from '../../../repositories/clubFeed';
 import '../../../styles/match-sync.css';
 import EaPlayers from './EaPlayers';
+import { syncStatus } from '../../../services/adminOverview';
 
 const eaUrl = 'https://proclubs.ea.com/api/fc/clubs/matches?platform=common-gen5&clubIds=671277&matchType=friendlyMatch&maxResultCount=10';
 const clock = new Intl.DateTimeFormat('th-TH-u-ca-gregory', {
@@ -96,8 +98,7 @@ export function MatchSyncView({ data, run, busy, message, now }) {
   const currentTime = now ?? tick;
   const alert = ea?.failed ? 'ตรวจข้อมูลสำรองไม่สำเร็จ' : '';
   // An expired two-minute server lock must not keep the manual retry disabled.
-  const ftState = state.status === 'running' && currentTime - Date.parse(state.started_at) > 120000
-    ? 'expired' : state.status;
+  const ftState = syncStatus(state, currentTime);
   const disabled = busy || reading || ftState === 'running';
   const counts = {};
   for (const row of rows) {
@@ -159,7 +160,7 @@ export function MatchSyncView({ data, run, busy, message, now }) {
         <div className="ms-actions">
           <button type="button" disabled={disabled} onClick={() => fileInput.current.click()}>นำเข้า JSON</button>
           <input hidden ref={fileInput} type="file" accept=".json,application/json" disabled={disabled} onChange={upload}/>
-          <a href={eaUrl} target="_blank" rel="noreferrer">เปิดข้อมูล EA ↗</a>
+          <a href={eaUrl} target="_blank" rel="noreferrer">เปิดข้อมูล EA <ArrowUpRight/></a>
         </div>
       </section>
     </div>
@@ -201,7 +202,7 @@ export function MatchSyncView({ data, run, busy, message, now }) {
   </section>;
 }
 
-export default function MatchSync({ data, refetch }) {
+export default function MatchSync({ data, refetch, reviewFirst }) {
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -227,8 +228,10 @@ export default function MatchSync({ data, refetch }) {
       try { await refetch(); } finally { setBusy(false); }
     }
   }
+  const review = <div className="match-sync" key="review"><EaPlayers/></div>;
   return <>
+    {reviewFirst && review}
     <MatchSyncView data={data} run={run} busy={busy} message={message}/>
-    <div className="match-sync"><EaPlayers/></div>
+    {!reviewFirst && review}
   </>;
 }

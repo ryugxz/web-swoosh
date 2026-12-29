@@ -1,7 +1,10 @@
+import { OfficeMenu, OfficeOverview } from './components/Office';
+import { canAccessAdmin } from '../../services/adminAccess';
+import { summarizeOffice } from '../../services/adminOverview';
 import { reviewMatches } from '../../repositories/clubFeed';
 import MatchSync from './components/MatchSync';
 import Seasons from './components/Seasons';
-import { manageSeasons } from '../../repositories/seasonsRepository';
+import { manageSeasons, reviewEaPlayers } from '../../repositories/seasonsRepository';
 import HonoursManager from './components/HonoursManager';
 import { listHonours } from '../../repositories/honoursRepository';
 import { useSearchParams } from 'react-router-dom';
@@ -60,14 +63,18 @@ const NOTIFICATION_FORM_INITIAL_STATE = {
 const sections = {
   dashboard: 'Overview', players: 'Players', matches: 'Matches', honours: 'Honours',
   ...(import.meta.env.DEV || import.meta.env.VITE_FOOTBALL_PROFILES==='true' ? {seasons:'Seasons & competitions'} : {}),
-  products: 'Products', orders: 'Orders', users: 'Members', notifications: 'Notifications',
+  products: 'Products', orders: 'Orders', users: 'Members & access', notifications: 'Notifications',
 };
 
 async function fetchSection(section) {
   switch (section) {
     case 'dashboard': {
-      const [stats, recentActivity] = await Promise.all([adminService.getDashboardStats(), adminService.getRecentActivity()]);
-      return { stats, recentActivity };
+      const [stats, activity, sync, calendar, reviews] = await Promise.allSettled([
+        adminService.getDashboardStats(!sections.seasons), adminService.getRecentActivity(), adminService.getSyncStatus(),
+        sections.seasons ? manageSeasons() : null, reviewEaPlayers(),
+      ]);
+      return { stats:stats.value, recentActivity:activity.value, sync:sync.value, checkedAt:Date.now(),
+        ...summarizeOffice(calendar.value, reviews.value) };
     }
     case 'players': return { players: await adminService.getPlayers() };
     case 'matches': return reviewMatches();
@@ -97,14 +104,14 @@ function AdminDashboardPage() {
     refetchInterval: activeSection === 'matches' ? 30000 : false,
     queryFn: () => fetchSection(activeSection),
   });
-  const { stats, recentActivity = [], players = [], products = [], orders = [], users = [] } = data ?? {};
+  const { players = [], products = [], orders = [], users = [] } = data ?? {};
   const members = users.filter(u => [u.email, u.username, u.display_name].join(' ').toLowerCase().includes(memberSearch.trim().toLowerCase()));
   const visibleOrders = orders.filter(o => !orderFilter || o.status === orderFilter);
   const error = actionError || queryError?.message;
-  function setActiveSection(section) {
+  function setActiveSection(section, review = false) {
     setError('');
     setNotificationMessage('');
-    setParams({ tab: section });
+    setParams(review ? {tab:section,review:'ea'} : {tab:section});
     window.scrollTo(0, 0);
   }
   async function save(action) {
@@ -516,14 +523,7 @@ function AdminDashboardPage() {
 
   return (
     <div className="office">
-      <aside>
-        <div className="fc-kicker">Club management</div>
-        <nav aria-label="Administration">
-          {Object.entries(sections).map(([key, label], i) =>
-            <button key={key} disabled={busy} aria-current={activeSection === key ? 'page' : undefined}
-              onClick={() => setActiveSection(key)}><small>0{i + 1}</small>{label}</button>)}
-        </nav>
-      </aside>
+      <OfficeMenu sections={sections} active={activeSection} busy={busy} navigate={setActiveSection}/>
       <div className="office-content">
         <header>
           <div><p className="fc-kicker">Swoosh FC &nbsp; / &nbsp; Admin</p><h1>{sections[activeSection]}</h1></div>
@@ -541,42 +541,7 @@ function AdminDashboardPage() {
           <div role="status" className="office-feedback mb-8 border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300">{notificationMessage}</div>
         )}
 
-        {activeSection === 'dashboard' && (
-          <div className="space-y-10">
-            <div className="office-metrics">
-              {Object.entries({ users: stats.membersCount, players: stats.playersCount, matches: stats.matchesCount, products: stats.productsCount, orders: stats.ordersCount }).map(([key, count]) =>
-                <button key={key} onClick={() => setActiveSection(key)}>
-                  <span>{sections[key]} <i>↗︎</i></span><strong>{count ?? '—'}</strong>
-                </button>)}
-            </div>
-            <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-              <div className="bg-swoosh-card border border-white/10 p-6">
-                <h3 className="text-lg uppercase tracking-[0.3em] text-white/70 mb-4">Recent Activity</h3>
-                {recentActivity.length ? (
-                  <div className="space-y-3">
-                    {recentActivity.map((item, index) => (
-                      <div key={`${item.type}-${index}`} className="flex items-center justify-between border-b border-white/5 py-3">
-                        <span className="text-sm text-white/70">{item.label}</span>
-                        <span className="text-[10px] uppercase tracking-[0.3em] text-white/35">{item.created_at ? new Date(item.created_at).toLocaleDateString() : '—'}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : <EmptyState title="No activity yet" description="Recent system activity will appear here." />}
-              </div>
-
-              <div className="bg-swoosh-card border border-white/10 p-6">
-                <h3 className="text-lg uppercase tracking-[0.3em] text-white/70 mb-4">Quick Actions</h3>
-                <div className="grid gap-3">
-                  {Object.keys(sections).filter(section=>!['dashboard','notifications'].includes(section)).map((section) => (
-                    <button key={section} type="button" onClick={() => setActiveSection(section)} className="border border-white/10 px-4 py-3 text-left text-sm uppercase tracking-[0.2em] text-white/70 hover:border-swoosh-gold/30 hover:text-swoosh-gold transition-all">
-                      Manage {sections[section]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {activeSection === 'dashboard' && <OfficeOverview data={data} navigate={key=>setActiveSection(key,key==='matches')} sections={sections}/>}
 
         {activeSection === 'seasons' && <Seasons data={data} busy={busy || isFetching} submit={command=>save(async()=>{
           const changed=await manageSeasons(command);
@@ -725,7 +690,7 @@ function AdminDashboardPage() {
           </div>
         )}
 
-        {activeSection === 'matches' && <MatchSync data={data} refetch={refetch}/>}
+        {activeSection === 'matches' && <MatchSync data={data} refetch={refetch} reviewFirst={params.get('review')==='ea'}/>}
         {activeSection === 'honours' && <HonoursManager titles={data} refetch={refetch} busy={busy} save={save}/>}
 
         {activeSection === 'products' && (
@@ -801,12 +766,17 @@ function AdminDashboardPage() {
 
         {activeSection === 'users' && (
           <div className="bg-swoosh-card border border-white/10 p-6">
+            <p className="mb-4">เฉพาะ Admin ที่มีสถานะ Active เท่านั้นที่เข้าใช้งานหลังบ้านได้</p>
             <input aria-label="Find member" placeholder="Find by name or email" className="w-full mb-5 p-3" value={memberSearch} onChange={e => setMemberSearch(e.target.value)} />
             {members.length ? members.map((user) => (
               <div key={user.id} className="flex flex-col md:flex-row md:items-center justify-between gap-3 border border-white/10 p-4 mb-3">
                 <div>
                   <p className="font-semibold">{user.display_name || user.email}</p>
                   <p className="text-sm text-white/50">{user.email}</p>
+                  <small className="office-access" data-access={canAccessAdmin(user,user.id)}>
+                    {user.id === account.id && 'คุณ · '}
+                    {canAccessAdmin(user,user.id) ? 'เข้าใช้งานได้' : user.status === 'suspended' ? 'ระงับสิทธิ์' : 'เข้าใช้งานไม่ได้'}
+                  </small>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <select aria-label={'Member role ' + user.display_name} disabled={busy || user.id === account.id} value={user.role} onChange={event => {

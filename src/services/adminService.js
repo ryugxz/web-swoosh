@@ -9,26 +9,16 @@ import { supabase } from '../lib/supabase';
 import { handleSupabaseError } from '../utils/errors';
 
 class AdminService {
-  async getDashboardStats() {
-    try {
-      const [{ count: membersCount }, { count: playersCount }, { count: matchesCount }, { count: productsCount }, { count: ordersCount }] = await Promise.all([
-        supabase.from('profiles').select('*', { count: 'exact', head: true }),
-        supabase.from('players').select('*', { count: 'exact', head: true }),
-        supabase.from('matches').select('*', { count: 'exact', head: true }),
-        supabase.from('products').select('*', { count: 'exact', head: true }),
-        supabase.from('orders').select('*', { count: 'exact', head: true }),
-      ]);
+  async getSyncStatus() {
+    const { data } = await supabase.from('club_sync')
+      .select('status,started_at,ft_success_at').single().throwOnError();
+    return data;
+  }
 
-      return {
-        membersCount: membersCount ?? null,
-        playersCount: playersCount ?? null,
-        matchesCount: matchesCount ?? null,
-        productsCount: productsCount ?? null,
-        ordersCount: ordersCount ?? null,
-      };
-    } catch (error) {
-      handleSupabaseError(error, 'Failed to fetch dashboard statistics');
-    }
+  async getDashboardStats(includeProducts) {
+    const count = table => supabase.from(table).select('*', {count:'exact', head:true});
+    const [players, products] = await Promise.all([count('players'), includeProducts ? count('products') : null]);
+    return {playersCount:players.count ?? null, productsCount:products?.count ?? null};
   }
 
   async getRecentActivity() {

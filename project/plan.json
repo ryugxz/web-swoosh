@@ -1,6 +1,6 @@
 {
-  "phase": 4,
-  "updated": "2026-12-29T18:26:18.055Z",
+  "phase": 5,
+  "updated": "2026-12-29T19:01:47.669Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,60 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "05.6 · Release 05",
+      "file": "phase05-admin.md",
+      "status": "review",
+      "note": "Ryu อนุมัติ Git ทั้งสองสาขาและปล่อยเฉพาะหลังบ้านรวมไอคอนที่ใช้ ตรวจ Chrome 9 เมนูผ่าน",
+      "next": "ตรวจ Production หลัง Vercel ปล่อย main"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "05.5 · ตรวจรับบน Dev",
+      "file": "phase05-admin.md",
+      "status": "done",
+      "note": "ทดสอบ 89/89 lint และ build ผ่าน Chrome จำลอง 3 ขนาดครบ 9 เมนู ไม่ Deploy",
+      "next": "Ryu อนุมัติปล่อย Release 05"
+    },
+    {
+      "team": 3,
+      "by": "Codex",
+      "title": "05.4 · ตรวจสิทธิ์ผู้ดูแล",
+      "file": "phase05-admin.md",
+      "status": "done",
+      "note": "รวมเงื่อนไขรหัสบัญชี บทบาทและสถานะ ตรวจ SQL กับบัญชีจำลอง 6 กรณีใน PGlite",
+      "next": "Ryu อนุมัติปล่อย Release 05"
+    },
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "05.3 · ภาพรวมสโมสร",
+      "file": "phase05-admin.md",
+      "status": "done",
+      "note": "เชื่อมจำนวนผู้เล่น รายการที่แสดง คิวผู้เล่นและสถานะซิงก์ แยกข้อมูลไม่พร้อมจากศูนย์",
+      "next": "Ryu อนุมัติปล่อย Release 05"
+    },
+    {
+      "team": 5,
+      "by": "Codex",
+      "title": "05.2 · เมนูหลังบ้าน",
+      "file": "phase05-admin.md",
+      "status": "done",
+      "note": "จัด 3 หมวด เมนูมือถือปิดด้วย Escape คงเส้นทาง tab",
+      "next": "Ryu อนุมัติปล่อย Release 05"
+    },
+    {
+      "team": 5,
+      "by": "Codex",
+      "title": "05.1 · ตรวจเมนูและออกแบบหลังบ้าน",
+      "file": "phase05-admin.md",
+      "status": "done",
+      "note": "ตรวจเมนู 9 ส่วนและเงื่อนไข Admin สร้างต้นแบบข้อมูลจำลอง ตรวจ Chrome 320, 390 และ 1440 พิกเซล",
+      "next": "Ryu อนุมัติปล่อย Release 05"
+    },
     {
       "team": 6,
       "by": "Codex",

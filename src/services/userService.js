@@ -1,7 +1,7 @@
 import { userRepository } from '../repositories/userRepository';
 import { authService } from './authService';
 import { handleSupabaseError } from '../utils/errors';
-import { USER_ROLES } from '../constants/types';
+import { canAccessAdmin } from './adminAccess';
 
 class UserService {
 
@@ -35,8 +35,9 @@ class UserService {
 
   async isAdmin() {
     try {
-      const profile = await this.getCurrentProfile();
-      return profile?.role === USER_ROLES.ADMIN;
+      const session = await authService.getCurrentSession();
+      const id = session?.user?.id;
+      return id ? canAccessAdmin(await this.getProfile(id), id) : false;
     } catch (error) {
       handleSupabaseError(error, 'Failed to check admin status');
     }

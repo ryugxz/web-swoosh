@@ -10,12 +10,14 @@
   font-size:14px; line-height:1.5; overflow-wrap:anywhere;
 }
 .office aside { position:sticky; top:30px; align-self:start }
-.office aside .fc-kicker { padding:10px 14px 22px }
+.office-toggle { display:none }
+.office aside { border-right:var(--line); padding-right:16px }
+.office nav div { display:grid }
 .office nav { display:grid; gap:4px }
 .office button { cursor:pointer; transition:background-color .15s,color .15s }
 .office button:disabled { cursor:default; opacity:.55 }
 .office nav button { text-align:left; padding:14px; color:#ccc8bd; border-left:2px solid transparent }
-.office nav small { font:italic 15px Georgia; color:#a99469; margin-right:16px }
+.office nav small { font:bold 10px Arial; text-transform:uppercase; letter-spacing:2px; color:var(--champagne); margin:24px 14px 10px }
 .office nav [aria-current],.office nav button:hover { color:#f1d398; background:#252119; border-color:var(--champagne) }
 .office-content, .office :is(input,select,textarea,form,.grid)>*, .office .flex>* { min-width:0 }
 .office-content>header { display:flex; align-items:center; justify-content:space-between; margin:6px 0 30px }
@@ -29,23 +31,42 @@
 .office .bg-swoosh-card button:hover,.office .office-add:hover,.office-content>header button:hover { background:#fff1cf; color:#13120e }
 .office :is(input,select,textarea) { min-width:0; max-width:100%; background:#0e0e0c; border:1px solid #ffffff30; accent-color:#e6c789 }
 .office :is(input,select,textarea,button):focus-visible { outline:2px solid #dcb86f; outline-offset:2px }
-.office-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:12px }
+.office-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:32px }
 .office-metrics button { padding:18px 16px; text-align:left; color:#d5cfc2 }
 .office-metrics button:hover { border-color:var(--champagne); background:#242017 }
-.office-metrics span { display:flex; justify-content:space-between }
+.office-overview h2 { font:bold 19px/1.6 Tahoma,Arial }
+.office-overview small,.office-access { color:#c4bfb6; font-size:13px; display:block; margin-top:5px }
+.office-review { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap }
+.office-review [data-state=done],.office-access[data-access=true] { color:#85d7ae }
+.office-review [data-state=failed],.office-review [data-state=expired] { color:#ffac9f }
+.office-links { background:#151513; border:var(--line); margin:12px 0 28px }
+.office-links button { display:grid; width:100%; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:22px; padding:18px 22px; text-align:left }
+.office-links button+button,.office-overview details { border-top:var(--line) }
+.office-links button:hover { background:#252119 }
+.office-links b,.office-overview summary { color:var(--champagne) }
+.office-overview summary { cursor:pointer; padding:14px 0 }
+.office-overview details p { padding:8px 0 }
 .office-metrics strong { display:block; margin-top:16px; font:40px Georgia; color:var(--champagne) }
 .office-feedback { position:sticky; top:8px; z-index:5; background:#26251f }
 .office .flex { flex-wrap:wrap }
 .office form label { color:#c9c4ba; letter-spacing:.05em }
 @media(max-width:1050px){
   .office { display:block; padding:20px 4vw 60px }
-  .office aside { position:static; margin-bottom:24px }
-  .office aside .fc-kicker,.office nav small { display:none }
-  .office nav { display:flex; flex-wrap:wrap; gap:5px }
+  .office aside { position:static; margin-bottom:24px; border:0; padding:0 }
+  .office-toggle { display:block; padding:12px 16px; color:#16120e; font-weight:bold; background:#ddbd79 }
+  .office nav[data-open=false] { display:none }
+  .office nav { margin-top:12px }
   .office nav button { padding:10px; font-size:13px; background:#171715 }
   .office .bg-swoosh-card { padding:16px }
 }
 @media(max-width:600px){
+  .office-metrics { gap:5px }
+  .office-metrics button { padding:12px 6px; font-size:12px }
+  .office-metrics strong { font-size:30px; margin-top:10px }
+  .office-metrics small { font-size:11px }
+  .office-links button { gap:8px; padding:15px 10px }
+  .office-links b { font-size:12px }
+  .office h1 { font-size:30px }
   .office-content>header button { padding:8px; font-size:12px }
   .office form .flex { gap:8px }
   .office .fixed>div.relative { width:90vw }

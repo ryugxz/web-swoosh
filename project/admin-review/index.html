@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swoosh FC · ตัวอย่างหลังบ้าน</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#faf7f0;font:15px/1.55 Arial,Tahoma,sans-serif;--gold:#ddbd79;--line:1px solid #ffffff26}
+a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outline:2px solid var(--gold)}
+header,header a,section>div:has(>h2),article,footer,.item{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:16px 4%;border-bottom:var(--line)}header a{font:bold 22px Georgia}header span{width:34px;height:50px;overflow:hidden;position:relative}img{position:absolute;width:256%;left:-78%;top:-38.5%}
+small,footer{color:#bcb7af;font-size:13px}small{display:block}em,aside small,article b,.item strong,section a:hover{color:var(--gold)}
+header small,aside small,.label{font:700 10px Arial;letter-spacing:2px;color:var(--gold);margin-top:4px}
+main{display:grid;grid-template-columns:235px minmax(0,1fr);gap:5%;width:min(92%,1320px);margin:40px auto}
+aside{border-right:var(--line);padding-right:18px}aside small{margin:28px 12px 10px}nav a{padding:12px;display:block;font-size:14px}
+nav a:hover,.item:hover{background:#ffffff08}nav [aria-current]{color:var(--gold);background:#dbb97318;box-shadow:inset 3px 0 var(--gold)}
+h1,h2{font:normal 48px/1.15 Georgia;margin:8px 0 24px}h2{font:600 19px Tahoma,Arial;margin:0}button,.action{background:var(--gold);color:#16120e;padding:12px 16px;border:0;font:bold 14px Tahoma;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 34px}
+article,.panel{background:#151513;border:var(--line)}article{display:block;padding:20px}article b{display:block;font:40px Georgia;margin:10px 0}
+.panel{margin:14px 0 24px}.item{padding:19px 22px;display:grid;grid-template-columns:1fr auto auto;gap:28px}.item+.item{border-top:var(--line)}
+.item strong{font-size:14px}.item small{margin-top:4px}svg{width:18px;stroke:currentColor;fill:none;stroke-width:1.5}
+.good{color:#85d7ae}.good:before{content:'';display:inline-block;background:currentColor;width:7px;height:7px;border-radius:50%;margin-right:7px}
+footer{flex-wrap:wrap;border-top:var(--line);padding-top:18px}#menu{display:none}
+@media(max-width:850px){main{display:block;margin:22px auto}#menu{display:block}aside{padding:0;border:0;margin-bottom:20px}nav{display:none;margin-top:12px}nav.open{display:block}header a{font-size:17px}header small{font-size:8px}h1{font-size:34px}.cards{gap:5px}article{padding:12px 7px;font-size:12px}article b{font-size:30px}article small{font-size:11px}.item{gap:10px;padding:15px 10px;font-size:14px}.item strong{font-size:12px}header{font-size:12px}section>div{flex-wrap:wrap}h2{font-size:17px}}
+</style>
+<header><a href="#dashboard"><span><img src="../../src/assets/images/logo-swoosh.png" alt=""></span><div>SWOOSH<small>CLUB ADMIN</small></div></a>ต้นแบบ · ข้อมูลจำลอง</header>
+<main>
+<aside><button id="menu" aria-expanded="false" aria-controls="nav">เมนูผู้ดูแล</button><nav id="nav" aria-label="เมนูผู้ดูแล"></nav></aside>
+<section id="view" aria-live="polite"></section>
+</main>
+<script>
+const groups=[
+ ['',['dashboard','Overview']],
+ ['FOOTBALL',['players','Players'],['matches','Matches'],['seasons','Seasons & competitions'],['honours','Honours']],
+ ['CLUB KIT',['products','Products'],['orders','Orders']],
+ ['ADMINISTRATION',['users','Members & access'],['notifications','Notifications']]
+]
+const labels=Object.fromEntries(groups.flatMap(g=>g.slice(1)))
+const nav=document.querySelector('nav'),menu=document.querySelector('#menu'),view=document.querySelector('#view')
+nav.innerHTML=groups.map(([group,...links])=>(group?'<small>'+group+'</small>':'')+links.map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('')).join('')
+function toggle(open){menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+nav.onclick=()=>toggle(false)
+const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10H18M11 3L18 10L11 17"/></svg>'
+function row(to,name,desc,value){
+ const tag=to?'a':'div'
+ return '<'+tag+' class="item" '+(to?'href="#'+to+'"':'')+'><div><b>'+name+'</b><small>'+desc+'</small></div><strong>'+value+'</strong>'+(to?arrow:'')+'</'+tag+'>'
+}
+const previews={
+ players:[['กองหลัง','ตัวจริง 6 คน · สำรอง 2 คน','8 คน'],['กองกลาง','ตัวจริง 7 คน · สำรอง 1 คน','8 คน']],
+ matches:[['Swoosh vs Northport','ตรวจชื่อผู้เล่นในรายงานการแข่งขัน','2 คน'],['River City vs Swoosh','ตรวจชื่อผู้เล่นในรายงานการแข่งขัน','1 คน']],
+ seasons:[['Premier League','2026/27 · แสดงบนเว็บไซต์','กำลังแข่งขัน'],['Cup','2025/26 · แสดงบนเว็บไซต์','จบแล้ว']],
+ honours:[['League Champions','2025/26','เผยแพร่แล้ว']],
+ products:[['Home shirt','ชุดเหย้า · ติดต่อผ่าน Fanpage','แสดง'],['Away shirt','ชุดเยือน · ติดต่อผ่าน Fanpage','ซ่อน']],
+ orders:[['รายการย้อนหลัง','ตรวจสอบประวัติคำสั่งซื้อเดิม','ไม่มีรายการ']],
+ users:[['ผู้ดูแล A · คุณ','Admin · Active','เข้าได้'],['ผู้ดูแล B','Admin · Suspended','ระงับสิทธิ์'],['สมาชิก C','Member · Active','เข้าไม่ได้']],
+ notifications:[['ประกาศตารางฝึกซ้อม','ผู้ดูแลเท่านั้น','ส่งแล้ว']]
+}
+function render(){
+ const key=Object.hasOwn(labels,location.hash.slice(1))?location.hash.slice(1):'dashboard'
+ for(const link of nav.querySelectorAll('a'))if(link.hash==='#'+key)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')
+ view.innerHTML='<div class="label">SWOOSH FC &nbsp; / &nbsp; ADMIN</div><h1>'+labels[key]+'</h1>'+(key==='dashboard'?
+ '<div class="cards">'+[['players','ผู้เล่น','24','ชุดหลักและสำรอง'],['seasons','รายการแข่งขัน','4','ฤดูกาล 2026/27'],['matches','รอยืนยัน','3','รายชื่อผู้เล่น']].map(([id,title,n,info])=>'<a href="#'+id+'"><article>'+title+'<b>'+n+'</b><small>'+info+'</small></article></a>').join('')+'</div>'+
+ '<div><h2>งานที่รอตรวจ</h2><small class="good">ซิงก์สำเร็จ · 22.15 น.</small></div><div class="panel">'+row('matches','ยืนยันผู้เล่นจากรายงานการแข่งขัน','2 นัดที่ยังจับคู่รายชื่อไม่ครบ','3 คน')+'</div>'+
+ '<h2>จัดการสโมสร</h2><div class="panel">'+row('players','รายชื่อผู้เล่น','เบอร์เสื้อ ตำแหน่ง และสถานะในทีม','Players')+row('seasons','ฤดูกาลและรายการแข่งขัน','ตรวจฤดูกาลและการแสดงผลบนเว็บไซต์','Seasons')+row('users','บัญชีและสิทธิ์เข้าถึง','ตรวจบทบาทและสถานะบัญชี','Members')+'</div>':
+ '<p>'+(key==='users'?'เฉพาะ Admin ที่มีสถานะ Active เท่านั้นที่เข้าใช้งานหลังบ้านได้':'ตัวอย่างรายการ')+'</p><div class="panel">'+previews[key].map(args=>row(null,...args)).join('')+'</div><p><a href="#dashboard">กลับหน้าภาพรวม</a></p>')+
+ '<footer>ตัวอย่างสำหรับตรวจแบบเท่านั้น ไม่มีการบันทึกข้อมูล</footer>'
+ window.scrollTo(0,0)
+}
+window.onhashchange=render
+render()
+</script>
+</html>
