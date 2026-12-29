@@ -1,6 +1,20 @@
 export const clubId='6609798d55398026bf3eac3b';
 const member=m=>m.team.some(t=>t?._id===clubId);
 const clean=t=>t?{_id:t._id,name:t.name,abb:t.abb,logo:t.logo}:null;
+
+// A group or knockout can also return standings, but has no single league ranking.
+export function leagueSnapshot(table,status){
+  if(!Array.isArray(table)||table.length<2)return null;
+  const ids=new Set();
+  for(const row of table){
+    const id=row?.club?._id;
+    if(!id||ids.has(id)||![row.played,row.gd,row.points].every(Number.isSafeInteger)||row.played<0)return null;
+    ids.add(id);
+  }
+  if(!ids.has(clubId))return null;
+  return table.map(r=>({club:clean(r.club),played:r.played,gd:r.gd,points:r.points,
+    league:true,final:['COMPLETED','FINISHED'].includes(status)}));
+}
 export function seasonOf(game){
   const end=/^(?:EAFC|FIFA)(\d{2})$/.exec(game)?.[1];
   return Number(end)>0?(1999+Number(end))+'/'+end:null;
@@ -44,11 +58,13 @@ export async function discover(catalogue,read,stamp){
         for(const m of fixtures){
           if(!Number.isFinite(Date.parse(m.kickOff)))m.kickOff=null;
         }
-        let standings=null;
-        if(cup.comp?.status==='ONGOING'){
+        // null preserves the last good snapshot on failure. [] clears obsolete non-league tables.
+        let standings=['GROUP','KNOCKOUT'].includes(cup.type)?[]:null;
+        if(cup.type==='LEAGUE' && ['ONGOING','COMPLETED','FINISHED'].includes(cup.comp?.status)){
           try{
             const table=await read('tournaments/standings?tnm='+cup._id);
-            standings=table.map(r=>({club:clean(r.club),played:r.played,gd:r.gd,points:r.points})).filter(r=>r.club?._id);
+            standings=leagueSnapshot(table,cup.comp.status);
+            if(!standings)failed++;
           }catch{failed++;}
         }
         updates.push({...competitionInfo(cup),game:cup.comp?.game,

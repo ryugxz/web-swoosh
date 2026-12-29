@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { matchTable } from '../../services/standings';
 import PlayerPortrait from '../../components/ui/PlayerPortrait';
 import { useSquad } from '../../hooks/queries/usePlayerQueries';
 import { Team } from '../../components/MatchParts';
-import { clubId, format, fixturesQuery, hasScore } from '../../services/fixtures';
+import { clubId, format, hasScore } from '../../services/fixtures';
 import { matchStats, ordered } from '../../services/matchStats';
 import { recordedTotals } from '../../services/lineups.mjs';
 
@@ -60,25 +61,20 @@ function Scores({round}) {
   </div>;
 }
 
-function Standings() {
-  const {data:calendar=[]}=useQuery(fixturesQuery);
-  const [choice,select]=useState('');
-  const leagues=[...new Map(calendar.filter(m=>m.status==='ONGOING'&&m.standings?.length)
-    .map(m=>[m.cupId,m])).values()].sort((a,b)=>b.season.localeCompare(a.season));
-  const league=leagues.find(m=>m.cupId===choice)??leagues[0];
-  if(!league)return null;
-  const data=league.standings;
-  return <section>
-    <h2>League <i>table</i></h2>
-    {leagues.length>1?<select aria-label="League" value={league.cupId} onChange={e=>select(e.target.value)}>
-      {leagues.map(m=><option key={m.cupId} value={m.cupId}>{m.tnm.fullName} · {m.season}</option>)}
-    </select>:<p>{league.tnm.fullName} · Latest standings</p>}
-    <table className="mp-standings">
-      <thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>PTS</th></tr></thead>
-      <tbody>{data.map((row,i)=><tr key={row.club._id} className={row.club._id===clubId?'mp-highlight':''}>
-        <td>{i+1}</td><th>{row.club.name}</th><td>{row.played}</td><td>{row.gd>0?'+':''}{row.gd}</td><td>{row.points}</td>
+function Standings({match,table}) {
+  if (!table) return null;
+  const params=new URLSearchParams({tab:'standings',cup:match.cupId,season:match.season});
+  return <section className="mp-league">
+    <h2>{match.tnm.fullName} <i>{match.season}</i></h2>
+    <p>{table.final?'Final':'Latest'} standings · {table.start+1}–{table.start+table.rows.length}</p>
+    <table className="mp-standings" aria-label="League standings">
+      <thead><tr><th>Pos</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th></tr></thead>
+      <tbody>{table.rows.map((row,i)=><tr key={row.club._id} className={row.club._id===clubId?'mp-highlight':''}>
+        <td>{table.start+i+1}</td><th scope="row">{row.club.name || row.club.abb || 'TBC'}</th>
+        <td>{row.played}</td><td>{row.gd>0?'+':''}{row.gd}</td><td>{row.points}</td>
       </tr>)}</tbody>
     </table>
+    <Link className="fc-textlink" to={'/matches?'+params}>Full standings ↗</Link>
   </section>;
 }
 
@@ -98,7 +94,7 @@ export function Fixture({match,previous,round}) {
       <Performance match={match} previous={previous}/>
       <section className="mp-round"><h2>Matchday <i>{match.matchDay}</i></h2><p>Other fixtures · Bangkok time</p><div tabIndex={0} aria-label="Other fixtures" className="mp-scroll"><Scores round={round}/></div></section>
     </div>
-    <Standings/>
+    <Standings match={match} table={matchTable(match)}/>
   </div>;
 }
 
@@ -170,7 +166,9 @@ function Formation({match,lineups,squad,active,choose}) {
 
 function Sidebar({match,stats,round,lineups,loading,failed}) {
   const {data:squad=[]} = useSquad();
-  const [scores,setScores] = useState(false);
+  const table=matchTable(match);
+  const [tab,setTab]=useState('Lineups');
+  const visibleTab=tab==='Table' && !table ? 'Lineups' : tab;
   const [side,setSide] = useState(match.team.findIndex(t=>t?._id===clubId));
   const players = ordered(stats?.squads?.[side] ?? []);
   const lineup=lineups[side];
@@ -184,10 +182,10 @@ function Sidebar({match,stats,round,lineups,loading,failed}) {
   const renderPlayer=(p,i)=><LineupPlayer key={i} p={p} selected={active===p} onSelect={()=>choose(side,p)} team={match.team[side]} squad={squad}/>;
   return <section className="mp-panel">
     <div className="mp-switch">
-      <button aria-pressed={!scores} onClick={()=>setScores(false)}>Lineups</button>
-      <button aria-pressed={scores} onClick={()=>setScores(true)}>Scores</button>
+      {['Lineups','Scores',...(table?['Table']:[])].map(label=>
+        <button key={label} aria-pressed={visibleTab===label} onClick={()=>setTab(label)}>{label}</button>)}
     </div>
-    {scores ? <><h2>Matchday <i>{match.matchDay}</i></h2><p>Other fixtures · Bangkok time</p><Scores round={round}/></> : <>
+    {visibleTab==='Table' ? <Standings match={match} table={table}/> : visibleTab==='Scores' ? <><h2>Matchday <i>{match.matchDay}</i></h2><p>Other fixtures · Bangkok time</p><Scores round={round}/></> : <>
       <div className="mp-switch mp-clubs">{match.team.map((t,i)=>
         <button key={i} aria-pressed={side===i} onClick={()=>choose(i)} aria-label={t?.name || "TBC"}><Team team={t} badgeOnly/><span>{t?.name || "TBC"}<small>{lineups[i]?.formation}</small></span></button>)}</div>
       <Formation match={match} lineups={lineups} squad={squad} active={active} choose={choose}/>

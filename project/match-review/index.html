@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match Centre · Design preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#faf8f4;font:14px Arial,sans-serif;--gold:#dbb973;--line:1px solid #ffffff29}
+main{max-width:1160px;margin:auto;padding:36px 5%}header,nav,footer,.score,.team{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer,.sub{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:bold}
+h1,h2{font:normal 42px Georgia;letter-spacing:-1.5px;margin:30px 0 18px}i{color:var(--gold)}
+.score{padding:25px 6%;background:linear-gradient(110deg,#201b12,#121212 60%,#201b12);border-block:var(--line);font:bold 23px Georgia}
+.score strong{font:36px Georgia;color:var(--gold);white-space:nowrap}.score span:last-child{text-align:right}
+nav{border-bottom:var(--line);margin-top:18px;justify-content:flex-start;gap:28px}nav span{padding:15px 0}nav b{border-bottom:3px solid var(--gold);padding:15px 0 12px;color:var(--gold)}
+h2{font-size:28px;margin:25px 0 8px}.sub{color:#b7b2a7;font-size:10px}
+table{width:100%;border-collapse:collapse;text-align:center;margin:18px 0}
+td,th{padding:14px 6px;border-bottom:var(--line);font-variant-numeric:tabular-nums}
+th{font-size:11px;color:#ccc6b8}td:nth-child(2),th:nth-child(2){text-align:left;width:46%}
+td:last-child{font-weight:bold;color:var(--gold)}tr.own{background:#2d2518;box-shadow:inset 3px 0 var(--gold);color:#f6d897;font-weight:bold}
+footer{margin-top:25px}footer span:first-child{color:#aaa;letter-spacing:.5px}
+@media(max-width:650px){.score{font-size:16px;padding:18px 4%}.score strong{font-size:24px}header,footer{font-size:9px;letter-spacing:.6px}h1{font-size:32px}h2{font-size:23px}td,th{padding:12px 4px}nav{gap:18px}footer span:last-child{white-space:nowrap}}
+</style>
+<main>
+<header><span>← Back to results</span><span>Demo · 2025/26</span></header>
+<h1>Match <i>Centre</i></h1>
+<div class="score"><span>Northport FC</span><strong>1 – 2</strong><span>Swoosh U18</span></div>
+<nav><span>Lineups</span><span>Scores</span><b>Table</b></nav>
+<h2>Premier League <i>2025/26</i></h2>
+<div class="sub">Final standings · Top 5</div>
+<table>
+<thead><tr><th>Pos</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Westport</td><td>30</td><td>+51</td><td>73</td></tr>
+<tr class="own"><td>2</td><td>Swoosh U18</td><td>30</td><td>+46</td><td>69</td></tr>
+<tr><td>3</td><td>East Athletic</td><td>30</td><td>+27</td><td>61</td></tr>
+<tr><td>4</td><td>Northport FC</td><td>30</td><td>+18</td><td>54</td></tr>
+<tr><td>5</td><td>River City</td><td>30</td><td>+10</td><td>49</td></tr>
+</tbody></table>
+<footer><span>Illustrative data</span><span>Full standings ↗</span></footer>
+</main>
+</html>

@@ -1,4 +1,14 @@
-import { hasScore } from './fixtures.js';
+import { hasScore, clubId } from './fixtures.js';
+
+export function matchTable(match) {
+  const rows=match.standings;
+  if (!match.cupId || !match.season || !rows?.length || !rows.every(r=>r?.league && r.club?._id)) return null;
+  const index=rows.findIndex(r=>r.club._id===clubId);
+  if (index<0) return null;
+  const start=Math.max(0,Math.min(index-2,rows.length-5));
+  return {start,rows:rows.slice(start,start+5),final:rows[0].final &&
+    ['COMPLETED','FINISHED'].includes(match.status)};
+}
 
 export function selectLeague(choices, season, cup) {
   const options = choices.filter(m => !season || m.season === season);

@@ -1,6 +1,6 @@
 {
-  "phase": 3,
-  "updated": "2026-12-29T14:21:30.357Z",
+  "phase": 4,
+  "updated": "2026-12-29T18:26:18.055Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,51 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "04.5 · Release 04",
+      "file": "phase04-match-centre.md",
+      "status": "review",
+      "note": "Ryu อนุมัติปล่อย Codex สำรองและเติม 7 ลีก 154 แถว ตรวจปฏิทิน 7/7 และ sync-matches v10 ผ่าน",
+      "next": "ตรวจเว็บจริงหลังปล่อย main แล้วเสนอ Phase 05"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "04.4 · ตรวจรับ Match Centre",
+      "file": "phase04-match-centre.md",
+      "status": "done",
+      "note": "Chrome 4 ขนาดจอ ทดสอบ 87/87 lint และ build ผ่าน เปิดฐานจำลอง 5226 ไม่มีการแก้ Production",
+      "next": "Ryu ตรวจรับแล้วใน 04.5"
+    },
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "04.3 · กลับหน้าผลการแข่งขัน",
+      "file": "phase04-match-centre.md",
+      "status": "done",
+      "note": "คืนตัวกรอง จำนวนที่ขยาย โฟกัสและตำแหน่งนัดเดิมเมื่อกลับจาก Match Centre",
+      "next": "Ryu ตรวจรับแล้วใน 04.5"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "04.2 · ตารางคะแนนย้อนหลังและแท็บ Table",
+      "file": "phase04-match-centre.md",
+      "status": "done",
+      "note": "รับตารางเฉพาะลีกที่เปิดหรือจบแล้ว ตรวจได้ 7 ลีก 154 แถวทีม แสดง 5 อันดับรอบ Swoosh และเปิดตารางเต็ม",
+      "next": "Ryu ตรวจรับแล้วใน 04.5"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "04.1 · ตรวจ Match Centre และ Standings",
+      "file": "phase04-match-centre.md",
+      "status": "done",
+      "note": "ตรวจเว็บจริง 19 รายการ พบตารางเดียว FT มี 7 ลีก 4 รอบกลุ่ม 8 น็อกเอาต์ กดกลับแล้วผลที่ขยายหาย ทำต้นแบบ Table บนข้อมูลจำลอง",
+      "next": "Ryu อนุมัติแบบและให้เริ่ม 04.2–04.4"
+    },
     {
       "team": 6,
       "by": "Codex",

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Countdown from '../../components/Countdown';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Matchday, Fixture } from './MatchPanels';
 import { matchStats } from '../../services/matchStats';
 import { Team } from '../../components/MatchParts';
@@ -17,7 +17,11 @@ export function CountdownPreview({all}) {
 }
 
 export default function MatchCentre({match, all, demo}) {
+  const {state}=useLocation();
   const played = hasScore(match);
+  const backSearch=state?.schedule ?? new URLSearchParams({
+    ...(played?{tab:'results'}:{}),...(match.cupId?{cup:match.cupId}:{})
+  }).toString();
   const start = Date.parse(match.kickOff);
   const scheduled = Number.isFinite(start);
   const previous = all.filter(g => hasScore(g) && Date.parse(g.kickOff) < start).reverse();
@@ -26,9 +30,7 @@ export default function MatchCentre({match, all, demo}) {
   return <div className="mt mc">
 
       <div className="mc-top">
-        <Link className="fc-textlink" to={{pathname:'/matches',search:new URLSearchParams({
-          ...(played?{tab:'results'}:{}),...(match.cupId?{cup:match.cupId}:{})
-        }).toString()}}>← {played ? 'Results' : 'Fixtures'}</Link>
+        <Link className="fc-textlink" to={{pathname:'/matches',search:backSearch}}>← {played ? 'Results' : 'Fixtures'}</Link>
         <h1 className="fc-kicker">{demo ? 'Countdown demo · Simulated kick-off' : 'Match Centre'}</h1>
       </div>
     <div className="mc-banner">

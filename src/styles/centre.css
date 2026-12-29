@@ -57,6 +57,10 @@
 .mp-form span:last-child { outline:1px solid #ddd; outline-offset:1px; margin-left:4px }
 .mp-form [data-result=W] { background:#26704c }
 .mp-form [data-result=L] { background:#a33933 }
+.mp-league { overflow-wrap:anywhere; min-width:0 }
+.mp-league .fc-textlink { display:block; text-align:right; padding:18px 0 }
+.mp-standings th:nth-child(2) { width:48% }
+.mp-standings td:last-child { font-weight:bold; color:var(--champagne) }
 .mp-standings { width:100%; font-size:13px; text-align:right }
 .mp-standings td,.mp-standings th { padding:12px 6px; border-top:var(--line); font-variant-numeric:tabular-nums }
 .mp-standings th:nth-child(2) { text-align:left }
