@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "ea:dev": "node scripts/ea-windows-dev.mjs",
     "db:check": "node scripts/dev-db.mjs",
     "build": "vite build",
     "lint": "eslint .",

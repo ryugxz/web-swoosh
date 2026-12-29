@@ -41,7 +41,8 @@ export function openArchive(dir) {
   return db;
 }
 
-export function record(db, raw, at = new Date().toISOString()) {
+export function record(db, raw, at = new Date().toISOString(), newSince = null) {
+  if(newSince!==null && (!Number.isSafeInteger(newSince)||newSince<=0))throw Error('Invalid collection boundary');
   const entries = Array.isArray(raw) && raw.length<=10 ? raw.map(sanitize) : null;
   const games = entries?.filter(Boolean) ?? [];
   const success = !!entries && (games.length>0 || entries.length===0);
@@ -49,13 +50,22 @@ export function record(db, raw, at = new Date().toISOString()) {
   const rejected = entries ? entries.length-games.length : 0;
   db.exec('begin immediate');
   try {
-    const prev = db.prepare("select ids from polls where ids is not null and ids!='[]' order by seq desc limit 1").get();
-    const gap = ids?.length===10 && !!prev && !JSON.parse(prev.ids).some(id=>ids.includes(id));
+    // Delta delivery keeps the full window separately for local gap detection.
+    const prev = newSince===null
+      ? db.prepare("select ids from polls where ids is not null and ids!='[]' order by seq desc limit 1").get()
+      : db.prepare('select ids from dev_window where start=?').get(newSince);
+    if(newSince!==null && !prev)throw Error('Isolated archive required');
+    const gap = ids?.length===10 && !!prev?.ids && !JSON.parse(prev.ids).some(id=>ids.includes(id));
     const insert = db.prepare('insert into games values(?,?,?) on conflict(id) do nothing');
-    let added = 0;
-    for (const g of games) added += insert.run(g.matchId, g.timestamp, JSON.stringify(g)).changes;
+    const fresh=[];
+    for (const g of games) {
+      if(newSince!==null && g.timestamp<newSince)continue;
+      if(insert.run(g.matchId, g.timestamp, JSON.stringify(g)).changes)fresh.push(g.matchId);
+    }
+    const added=fresh.length;
+    if(newSince!==null && ids?.length)db.prepare('update dev_window set ids=? where start=?').run(JSON.stringify(ids),newSince);
     // Coalesce unchanged unsent observations while offline. Keep the full local run history.
-    const key = ids && JSON.stringify(ids);
+    const key = ids && JSON.stringify(newSince===null ? ids : fresh.sort());
     db.prepare(`update polls set pending=0 where seq=(select max(seq) from polls)
       and ids is ? and pending=1 and attempts=0 and added=0 and rejected=0 and gap=0`).run(key);
     db.prepare('insert into polls(at,ids,added,rejected,gap) values(?,?,?,?,?)')
@@ -68,7 +78,7 @@ export function record(db, raw, at = new Date().toISOString()) {
   }
 }
 
-export async function collect(db, request=fetch) {
+export async function collect(db, request=fetch, at, newSince) {
   let data;
   try {
     const res = await request(eaUrl,{redirect:'error',signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});
@@ -77,7 +87,7 @@ export async function collect(db, request=fetch) {
       if (Buffer.byteLength(body)<=3000000) data = JSON.parse(body);
     }
   } catch { /* Record the failure without saving response bodies or credentials. */ }
-  return record(db,data);
+  return record(db,data,at,newSince);
 }
 
 export function status(db) {
@@ -102,17 +112,21 @@ export async function flush(db, {SWOOSH_EA_ENDPOINT: endpoint, SWOOSH_EA_TOKEN: 
   if (!ref || ['nsdzplvxseckcempxzzi','sfzosreaccefwgedrpoe'].includes(ref) || !token?.trim()) {
     throw Error('Collector configuration incomplete or invalid');
   }
+  return deliverQueue(db,(body,signal)=>request(endpoint,{
+    method:'POST',redirect:'error',signal,
+    headers:{'Content-Type':'application/json','x-collector-token':token},body:JSON.stringify(body)
+  }));
+}
+
+export async function deliverQueue(db,send){
   const game = db.prepare('select payload from games where id=?');
   const deadline = Date.now()+90000;
-  for (const row of db.prepare('select seq,at,ids,rejected from polls where pending=1 order by seq limit 30').all()) {
+  for (const row of db.prepare('select seq,at,ids,rejected,gap from polls where pending=1 order by seq limit 30').all()) {
     if (Date.now()>=deadline) break;
     const payload = row.ids ? {games:JSON.parse(row.ids).map(id=>JSON.parse(game.get(id).payload))} : {failure:true};
     db.prepare('update polls set attempts=attempts+1 where seq=?').run(row.seq);
-    const response = await request(endpoint,{
-      method:'POST',redirect:'error',signal:AbortSignal.timeout(25000),
-      headers:{'Content-Type':'application/json','x-collector-token':token},
-      body:JSON.stringify({...payload,collectedAt:row.at,localRejected:row.rejected}),
-    });
+    const response=await send({...payload,collectedAt:row.at,localRejected:row.rejected},
+      AbortSignal.timeout(25000),Boolean(row.gap));
     if (!response.ok) throw Error('Upload refused');
     const ack = await response.json();
     if (ack?.ea !== 'archived' || ack.error ||
