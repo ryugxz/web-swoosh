@@ -1,6 +1,6 @@
 {
   "phase": 3,
-  "updated": "2026-12-29T04:00:39.123Z",
+  "updated": "2026-12-29T08:31:55.221Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,60 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "Release 03.1 · เชื่อมรายงาน EA",
+      "file": "phase0312-release.md",
+      "status": "active",
+      "note": "Ryu อนุมัติปล่อยและส่งสองสาขา ตรวจสำเนา 18 ตารางรวมฟังก์ชันก่อนปล่อยแล้ว",
+      "next": "ตรวจฐาน sync-matches และเว็บ แล้วทำ 03.13 แยกจากรุ่นนี้"
+    },
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "03.12 · ตรวจความพร้อม Release 03.1",
+      "file": "phase0312-release.md",
+      "status": "review",
+      "note": "ผ่าน lint, build และ 71 tests ซ้อมพักและเปิดกลับบน Dev ตรวจคิว Windows พบ 2 รอบเก่า ไม่มีงานเก็บอัตโนมัติ",
+      "next": "รอ Ryu ตรวจรับและเลือกขอบเขต Release 03.1 แนะนำปล่อยรายงานเดิมและนำเข้า JSON ก่อน แยกการเก็บ EA อัตโนมัติ"
+    },
+    {
+      "team": 4,
+      "by": "Codex",
+      "title": "03.11 · ตรวจตัวเก็บ EA และการเชื่อมข้ามนัด",
+      "file": "phase0311-collector.md",
+      "status": "review",
+      "note": "ตรวจ EA 10 นัดแบบสรุป ตัวรับจำลอง Staging ผ่าน ยืนยันเปลี่ยนชื่อบน Dev ผ่าน 69 tests",
+      "next": "ตรวจแล้วใน 03.12 พบไฟล์ runtime เก่า แต่ไม่มีงาน Windows ที่ติดตั้งอยู่"
+    },
+    {
+      "team": 6,
+      "by": "Codex",
+      "title": "03.10 · ตรวจ Staging",
+      "file": "phase0310-staging.md",
+      "status": "review",
+      "note": "ผ่านธุรกรรมจำลองและ Chrome Admin บน Staging ตรวจ Dev ซ้ำ 3/3 ตัวเก็บ Windows เดิมยังไม่มี identityKey",
+      "next": "รอ Ryu ตรวจรับ แล้วทดสอบตัวเก็บและการส่งรหัสข้ามนัดก่อนปล่อย"
+    },
+    {
+      "team": 3,
+      "by": "Codex",
+      "title": "03.9 · จับคู่ผู้เล่นอัตโนมัติ",
+      "file": "phase039-auto.md",
+      "status": "review",
+      "note": "Dev ผ่าน 68 tests และ Chrome ตรวจอันดับกับโปรไฟล์ตรงกัน",
+      "next": "รอ Ryu ตรวจรับ ก่อนตรวจรหัสตัวเก็บข้อมูลและประสิทธิภาพใน Staging"
+    },
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "03.8 · เชื่อมสถิติ EA ที่ผ่านการยืนยัน",
+      "file": "phase038-unified.md",
+      "status": "review",
+      "note": "Dev แผง Admin และโปรไฟล์รวม ตรวจ Chrome และ 67 tests ผ่าน ไม่ได้ลงระบบจริง",
+      "next": "รอ Ryu ตรวจรับ ก่อนตรวจ Staging และรูปแบบรหัสตัวเก็บข้อมูล"
+    },
     {
       "team": 7,
       "by": "Codex",

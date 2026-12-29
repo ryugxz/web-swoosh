@@ -91,7 +91,9 @@ export function status(db) {
 }
 
 export function latest(db) {
-  return db.prepare('select payload from games order by kickoff desc,id limit 10').all().map(r=>JSON.parse(r.payload));
+  // Manual exports do not need the private cross-match identifier.
+  return db.prepare('select payload from games order by kickoff desc,id limit 10').all()
+    .map(r=>JSON.parse(r.payload,(key,value)=>key==='identityKey'?undefined:value));
 }
 
 export async function flush(db, {SWOOSH_EA_ENDPOINT: endpoint, SWOOSH_EA_TOKEN: token}, request=fetch) {

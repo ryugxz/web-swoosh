@@ -10,7 +10,17 @@ export function archiveInput(input, automatic, now = new Date()) {
   const raw = failure ? [] : input.games;
   const dropped=automatic ? input.localRejected ?? 0 : 0;
   if (!Number.isInteger(dropped) || dropped<0 || !Array.isArray(raw) || raw.length+dropped>10 || (!automatic && !raw.length)) throw Error('Invalid batch');
-  const games = raw.map(cleanGame).filter(Boolean);
+  const games = raw.map(inputGame=>{
+    const game=cleanGame(inputGame);
+    const rows=inputGame?.players?.['671277'];
+    if (game && automatic && Array.isArray(rows) && rows.length===game.game.clubs['671277'].players.length) {
+      rows.forEach((row,i)=>{
+        if (typeof row.identityKey==='string' && /^[a-f0-9]{64}$/.test(row.identityKey))
+          game.game.clubs['671277'].players[i].identityKey=row.identityKey;
+      });
+    }
+    return game;
+  }).filter(Boolean);
   const invalid = raw.length>0 && games.length===0;
   return { games, rejected_count:dropped+raw.length-games.length, origin:automatic?'windows':'json',
     collected_at:at.toISOString(), failure:failure || (automatic && invalid) };

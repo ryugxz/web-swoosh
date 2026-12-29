@@ -65,3 +65,12 @@
   .match-sync button.ms-row {grid-template-columns:minmax(0,1fr) auto; padding:10px; gap:4px}
   .match-sync .ms-row span:first-child {grid-column:1/-1}
 }
+.ea-review { padding:28px 0; color:#eee }
+.ea-review h3 { font:28px Georgia,Tahoma,sans-serif; color:#dbb973 }
+.ea-review p { font-size:13px; color:#c9c4bb; margin:6px 0 14px }
+.ea-entry { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:16px; align-items:center; padding:18px 0; border-top:1px solid #ffffff30 }
+.ea-entry h4 { font:bold 18px Arial; margin:6px 0 }
+.ea-entry select { padding:10px; border:1px solid #dbb97366; color:white; width:100%; background:#151410 }
+.ea-entry p { margin-bottom:0 }
+.match-sync .ea-entry small { letter-spacing:0; font:13px Tahoma }
+@container (max-width:650px) { .ea-entry { grid-template-columns:minmax(0,1fr); gap:8px } }

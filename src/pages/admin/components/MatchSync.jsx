@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { syncMatches } from '../../../repositories/clubFeed';
 import '../../../styles/match-sync.css';
+import EaPlayers from './EaPlayers';
 
 const eaUrl = 'https://proclubs.ea.com/api/fc/clubs/matches?platform=common-gen5&clubIds=671277&matchType=friendlyMatch&maxResultCount=10';
 const clock = new Intl.DateTimeFormat('th-TH-u-ca-gregory', {
@@ -215,7 +216,7 @@ export default function MatchSync({ data, refetch }) {
         return;
       }
       setMessage(counts + (result.ftFailed ? 'ซิงก์ FT ไม่สำเร็จ ลองซิงก์อีกครั้ง' : `จับคู่ EA สำรองแล้ว ${result.verified} นัด`));
-      await Promise.all(['club-reports','ft-lineup'].map(key=>client.invalidateQueries({queryKey:[key]})));
+      await Promise.all(['club-reports','ft-lineup','football-profile','admin-ea-players'].map(key=>client.invalidateQueries({queryKey:[key]})));
     } catch (error) {
       const errors = {
         409: 'กำลังซิงก์อยู่ โปรดลองอีกครั้ง',
@@ -226,5 +227,8 @@ export default function MatchSync({ data, refetch }) {
       try { await refetch(); } finally { setBusy(false); }
     }
   }
-  return <MatchSyncView data={data} run={run} busy={busy} message={message}/>;
+  return <>
+    <MatchSyncView data={data} run={run} busy={busy} message={message}/>
+    <div className="match-sync"><EaPlayers/></div>
+  </>;
 }

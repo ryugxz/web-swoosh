@@ -19,7 +19,13 @@ export function installSeasons(server) {
     const handle=await open(lock,'wx');
     try {
       const db=await openDevDb(root+'db');
-      try { await initSeasons(db); await initPlayerDemo(db); await initCalendar(db); } catch (error) { await db.close(); throw error; }
+      try {
+        await initSeasons(db);
+        await initPlayerDemo(db);
+        await initCalendar(db);
+        const {seedAutoDemo}=await import('./ea-link-demo.mjs');
+        await db.transaction(seedAutoDemo);
+      } catch (error) { await db.close(); throw error; }
       return db;
     } catch (error) {
       await unlink(lock);

@@ -71,6 +71,8 @@ const steps = [
   ['20261227133921_football_ingest'],
   ['20261228015040_competition_calendar'],
   ['20261228120000_ft_archive_queue'],
+  ['20261229050000_unified_stats'],
+  ['20261229060000_auto_players'],
   // Local sync needs the roster lookup even when no shirts have been registered.
   ['20261227010000_local_registration', () => `
     create table public.club_registration (tournament text primary key, roster jsonb not null);
@@ -110,6 +112,18 @@ async function bootstrap(db,selected=steps) {
       await tx.query('insert into dev_local.applied(name) values ($1)', [name]);
     }
   });
+}
+
+// Rehearse Release 03.1 with reports already present before both migrations.
+export async function openRelease03Fixture() {
+  const db=new PGlite('memory://',{extensions:{citext,pgcrypto}});
+  const end=steps.findIndex(([name])=>name==='20261228120000_ft_archive_queue');
+  if(end<0)throw Error('Review baseline');
+  try{
+    await bootstrap(db,[...steps.slice(0,end+1),...steps.filter(([name])=>
+      name==='20261227010000_local_registration'||name==='local-players')]);
+    return db;
+  }catch(error){await db.close();throw error;}
 }
 
 // Isolated Release 01 model for upgrade tests. Never accept a database URL.

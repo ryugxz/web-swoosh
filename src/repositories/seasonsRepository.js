@@ -1,5 +1,11 @@
 import { previewDatabase, supabase } from '../lib/supabase';
 
+export async function reviewEaPlayers(input={}) {
+  if (previewDatabase) return manageSeasons({action:'eaPlayers',input});
+  const {data}=await supabase.rpc('review_ea_players',{command:input}).throwOnError();
+  return data;
+}
+
 export async function playerFootballProfile(player) {
   if (previewDatabase) return manageSeasons({action:'profile',player});
   const {data,error}=await supabase.rpc('player_football_profile',{player_id:player});

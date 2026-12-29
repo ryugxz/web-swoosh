@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {openDevDb} from './dev-db.mjs';
+import {initSeasons,executeSeasons} from './seasons-fixture.mjs';
+import {initPlayerDemo,readPlayerDemo} from './player-demo.mjs';
+import {initCalendar} from './calendar-demo.mjs';
+import {seedAutoDemo} from './ea-link-demo.mjs';
+
+test('automatic mapping requires FT evidence and respects corrections across syncs',async t=>{
+  const db=await openDevDb('memory://');
+  t.after(()=>db.close());
+  await initSeasons(db);
+  await initPlayerDemo(db);
+  await initCalendar(db);
+  await seedAutoDemo(db);
+  const review=input=>executeSeasons(db,{action:'eaPlayers',input});
+  const mid=(await db.query("select id from public.players where nickname='DemoMid'")).rows[0].id;
+  const game=async()=> (await readPlayerDemo(db,mid)).games.find(g=>g.tournament==='ft:A'&&g.match_id===2);
+  const sync=()=>db.exec("update public.club_sync set status='done' where id=1");
+  const entry={person:'demo-8',name:'  DEMO Eight ',role:'start'};
+  const sheet=(entries,id=2)=>db.query("update football.fixtures set ft_sheet=$1 where tournament='ft:A' and match_id=$2",[{rated:false,held:false,entries},id]);
+  const current=async()=> (await review({})).find(r=>r.match===2&&r.reusable);
+  await sync();
+  const row=await current();
+  assert.equal(row.player,mid);
+  assert(row.automatic);
+  assert.equal((await game()).goals,1);
+  assert.equal((await review({})).find(r=>r.match===3).player,null);
+  await sheet([entry,{...entry,person:'unlinked'}]);
+  assert.equal((await current()).player,null);
+  assert.equal((await game()).goals,null);
+  await sheet([{...entry,name:'Demo Eight!'}]);
+  assert.equal((await current()).player,null);
+  await sheet([entry]);
+  await sheet([{...entry,name:'Renamed'}],3);
+  await db.exec("update football.appearances set role='start' where tournament='ft:A' and match_id=3");
+  assert((await review({})).find(r=>r.match===3).automatic);
+  await review({...row,action:'remove'});
+  await sync();
+  assert((await current()).held);
+  assert.equal((await game()).goals,null);
+  await review({...row,action:'confirm'});
+  assert.equal((await current()).automatic,false);
+  await review({...row,action:'remove'});
+  await sheet([{...entry,name:'Demo Nine'}]);
+  await sync();
+  assert((await review({})).find(r=>!r.reusable).automatic);
+  assert.equal((await game()).assists,1);
+  await db.exec('set role anon');
+  for(const sql of ['select football.refresh_ea_auto()','select * from football.ea_auto','select * from football.ea_holds','select * from football.ea_evidence']){
+    await assert.rejects(db.query(sql),{code:'42501'});
+  }
+});

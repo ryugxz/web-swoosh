@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 const club = '671277';
 const stats = ['shots','passesmade','passattempts','tacklesmade','tackleattempts','saves','assists','redcards','goals'];
 const pick = (row, fields) => Object.fromEntries(fields.filter(k=>['string','number'].includes(typeof row?.[k])).map(k=>[k,row[k]]));
@@ -11,10 +12,19 @@ export function cleanGame(g) {
       ids.some(id=>!/^\d+$/.test(id) || !/^\d+$/.test(g.clubs[id]?.score) || String(g.clubs[id].matchType)!=='5')) return null;
   const clubs = {};
   for (const id of ids) {
+    const roster = g.players[id] ?? {};
+    const players = Object.entries(roster).map(([key,p])=>{
+      const row = pick(p,[...stats,'playername','pos','rating']);
+      // Array indices from old collectors are not account identifiers.
+      if (id===club && !Array.isArray(roster) && /^[1-9]\d{0,24}$/.test(key)) {
+        row.identityKey=createHash('sha256').update('swoosh:ea:common-gen5:'+key).digest('hex');
+      }
+      return row;
+    }).filter(p=>typeof p.playername==='string' && p.playername.trim());
     clubs[id] = {
       score:Number(g.clubs[id].score),
       totals:pick(g.aggregate?.[id] ?? {},stats),
-      players:Object.values(g.players[id] ?? {}).map(p=>pick(p,[...stats,'playername','pos','rating'])).filter(p=>typeof p.playername==='string' && p.playername.trim())
+      players
     };
   }
   if (!clubs[club].players.length) return null;
@@ -38,7 +48,7 @@ export function buildReview(ft,games,choice,registration={}) {
   const {clubs}=games.find(g=>g.id===selected).game;
   const squads=ids.map((id,i)=>clubs[id].players.map(p=>{
     const details=registration[ft.team[i]._id]?.[p.playername.toLowerCase()];
-    return {...p,number:details?.number,photo:details?.photo};
+    return {...pick(p,[...stats,'playername','pos','rating']),number:details?.number,photo:details?.photo};
   }));
   return {...row,selected,report:{id:ft.matchId,kickoff,score,teams:ft.team.map(t=>t._id),
     squads,eaScore:ids.map(id=>clubs[id].score),totals:ids.map(id=>clubs[id].totals)}};
