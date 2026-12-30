@@ -1,3 +1,8 @@
+export async function replayKey(id){
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
+  return 'swoosh:replay:'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+}
+
 export function youtubeId(value){
   try{
     const u=new URL(value.trim());

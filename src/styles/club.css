@@ -17,7 +17,11 @@
 .fc-brand small { display:block; color:var(--champagne); text-transform:uppercase; font: bold 8px/1.7 Arial; letter-spacing:3px }
 .fc-brand span { position:relative; width:37px; height:54px; overflow:hidden }
 .fc-brand img { position:absolute; width:256%; max-width:none; left:-78%; top:-38.5% }
-.fc-header nav { margin:auto; gap:clamp(16px,2.6vw,55px); height:100% }
+.fc-header nav { margin:auto; gap:clamp(14px,1.9vw,48px); height:100% }
+@media(min-width:1051px) and (max-width:1250px){
+  .fc-header {gap:14px;padding-inline:4vw;font-size:12px}
+  .fc-header nav {gap:1.15vw;white-space:nowrap}
+}
 .fc-header nav a, .fc-header nav button { display:grid; align-items:center; height:100%; border-bottom:2px solid transparent }
 .fc-header [aria-current], .fc-header a:hover, .fc-header button:hover, .fc-textlink:hover,
 .fc-connect a:hover, .fc-leagues a:hover strong { color: var(--champagne) }

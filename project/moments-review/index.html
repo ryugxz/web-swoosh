@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moments · SWOOSH TV</title>
+<link rel="stylesheet" href="./moments.css">
+</head>
+<body>
+<header>
+  <a href="/tv" class="brand"><img src="/src/assets/images/logo-swoosh.png" alt="">SWOOSH <b>TV</b></a>
+  <nav aria-label="มุมมองตัวอย่าง">
+    <button data-view="editor" aria-pressed="true">Admin</button>
+    <button data-view="tv" aria-pressed="false">SWOOSH TV</button>
+    <button data-view="news" aria-pressed="false">News</button>
+  </nav>
+</header>
+<main>
+  <div class="top"><h1><em>Moments</em></h1><small>DEV &nbsp; / &nbsp; ตัวอย่างในเครื่อง · ไม่บันทึกเมื่อปิดหน้า</small></div>
+  <section class="source admin">
+    <label for="url">ลิงก์ YouTube สาธารณะ</label>
+    <div class="line"><input type="url" id="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false">
+      <button id="load" class="primary" disabled>เปิดวิดีโอ</button><button id="reset">ใช้คลิปตัวอย่าง</button></div>
+    <label class="warning"><input type="checkbox" id="public">ยืนยันว่าเปิดเผยได้ทั้งคลิป รวมเสียงและภาพบนจอ ผู้ชมเปิดดูเกมเต็มได้ ห้ามใช้ลิงก์ภายในทีม</label>
+    <p id="notice" role="alert"></p>
+  </section>
+  <div class="layout">
+    <section>
+      <div id="frame"></div>
+      <div id="error" role="alert"></div>
+      <div class="transport"><strong id="now"></strong><button class="primary" id="all">เล่นทุกจังหวะ</button></div>
+      <div class="admin editor">
+        <div class="section-title"><span class="kicker" id="mode">New moment</span><button id="clear">เริ่มจังหวะใหม่</button></div>
+        <form>
+          <label>ชื่อจังหวะ<input id="name" required maxlength="70" placeholder="ชื่อผู้เล่นหรือเหตุการณ์"></label>
+          <div class="times">
+            <label>เริ่ม <input id="start" required placeholder="00:00"><button type="button" id="mark-in">ใช้เวลานี้เป็นจุดเริ่ม</button></label>
+            <label>จบ <input id="end" required placeholder="00:15"><button type="button" id="mark-out">ใช้เวลานี้เป็นจุดจบ</button></label>
+          </div>
+          <small>ใช้เวลาบนวิดีโอ เช่น 19:50 ถึง 20:05 หรือ 1:02:05 สำหรับไลฟ์ยาว</small>
+          <p id="problem" role="alert"></p>
+          <div class="line"><button type="button" id="try">ลองเล่นช่วงนี้</button><button id="save" class="primary">เพิ่มจังหวะ</button></div>
+        </form>
+      </div>
+    </section>
+    <aside>
+      <div class="score"><span class="kicker" id="context"></span><h2 id="title"></h2><small id="caption"></small></div>
+      <div class="section-title"><h2><em>Moments</em></h2><span id="count"></span></div>
+      <div id="list"></div>
+      <p id="hint" class="admin">เลือกจังหวะเพื่อเล่น กดแก้ไขเพื่อเปลี่ยนชื่อหรือเวลา แล้วลองสลับไปดูหน้า SWOOSH TV และ News</p>
+    </aside>
+  </div>
+  <article hidden><span class="kicker">Match report</span><h2></h2><p></p></article>
+</main>
+<script type="module" src="./moments.js"></script>
+</body></html>

@@ -1,18 +1,29 @@
+import {initStudio,attachCuts} from './replay-studio.mjs';
 const demoAdmin='00000000-0000-4000-8000-000000000023';
 
-export function newsCommand(db,command,id=demoAdmin){
+export function newsCommand(db,command,id=demoAdmin,tv=false){
   return db.transaction(async tx=>{
     const editor=!['list','match'].includes(command.action);
     if(editor)await tx.query("select set_config('request.jwt.claim.sub',$1,true)",[id]);
     await tx.exec(editor?'set local role authenticated':'set local role anon');
+    if(tv){
+      const reading=['list','editor'].includes(command.action);
+      return (await tx.query(reading?'select public.club_tv($1) result':'select public.save_club_tv($1) result',
+        [reading?editor:command])).rows[0].result;
+    }
     if(command.action==='match')return (await tx.query('select public.match_news($1,$2) result',[command.cup,command.game])).rows[0].result;
     const read=['list','editor'].includes(command.action);
     const sql=read?'select public.club_news($1) result':'select public.save_club_news($1) result';
-    return (await tx.query(sql,[read?editor:command])).rows[0].result;
+    const result=(await tx.query(sql,[read?editor:command])).rows[0].result;
+    if(!read&&command.action!=='withdraw'&&(command.moments!==undefined||command.id)){
+      await attachCuts(tx,result,command);
+    }
+    return result;
   });
 }
 
 export async function initNews(db){
+  await initStudio(db);
   if((await db.query('select 1 from football.news limit 1')).rows.length)return;
   const examples=[
     {cover:'keeper',title:'เบื้องหลังการเตรียมทีมก่อนลงสนาม',body:'ทีมกลับมาฝึกซ้อมหลังวันพัก โดยแบ่งกลุ่มทบทวนการส่งบอลในพื้นที่แคบ ก่อนลงเล่นเกมจำลองในช่วงท้าย'},

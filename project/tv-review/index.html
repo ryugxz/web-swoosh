@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SWOOSH TV · ต้นแบบ</title>
+<link rel="stylesheet" href="./tv.css">
+</head>
+<body>
+<header>
+  <a href="/" class="brand"><img src="/src/assets/images/logo-swoosh.png" alt="">SWOOSH <b>TV</b></a>
+  <nav aria-label="รายการ"><a href="#featured">Featured</a><a href="#videos">Highlights</a><a href="#live">Matchday Live</a></nav>
+  <a href="/news" class="club">Club news <span aria-hidden="true">→</span></a>
+</header>
+<main>
+  <section id="featured" aria-label="วิดีโอเด่น">
+    <img class="poster" alt="">
+    <div class="headline">
+      <div class="tag">Match highlights &nbsp; / &nbsp; MD 14</div>
+      <h1></h1>
+      <p class="summary"></p>
+      <div class="actions"><button class="play primary">Play highlights</button><button class="details">Match details</button></div>
+    </div>
+    <div class="switch"><button aria-label="นัดก่อนหน้า">←</button><span>01 / 02</span><button aria-label="นัดถัดไป">→</button></div>
+  </section>
+  <section id="live">
+    <div class="tag"><i></i> Matchday Live</div>
+    <strong></strong><span class="schedule"></span>
+    <button class="watch" hidden>Watch live</button>
+  </section>
+  <section id="videos">
+    <div class="section-title"><h2><em>Moments</em></h2><div class="filters" aria-label="กรองตามคู่แข่ง"></div></div>
+    <div class="grid"></div>
+  </section>
+</main>
+<footer><strong>Dev · จำลองสถานะถ่ายทอดสด</strong>
+  <select aria-label="จำลองสถานะถ่ายทอดสด">
+    <option value="off">ไม่มีไลฟ์</option><option value="soon">ใกล้แข่ง</option><option value="now">กำลังถ่ายทอด</option>
+  </select>
+  <small>ใช้คลิปสาธารณะแทนสัญญาณสด · ไม่เชื่อม YouTube</small>
+</footer>
+<dialog aria-labelledby="heading">
+  <div class="dialog-head"><div class="tag" id="kind"></div><button aria-label="ปิด">×</button></div>
+  <h2 id="heading"></h2>
+  <div id="screen"></div>
+  <p id="description"></p>
+  <div class="chapters"></div>
+</dialog>
+<script type="module" src="./tv.js"></script>
+</body>
+</html>

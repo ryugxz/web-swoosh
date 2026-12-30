@@ -1,5 +1,6 @@
 import { initCalendar } from './calendar-demo.mjs';
 import { initNews, newsCommand } from './news-demo.mjs';
+import {studioCommands} from './replay-studio.mjs';
 import { openDevDb } from './dev-db.mjs';
 import { initSeasons, executeSeasons } from './seasons-fixture.mjs';
 import { initPlayerDemo, readPlayerDemo } from './player-demo.mjs';
@@ -44,6 +45,7 @@ export function installSeasons(server) {
 }
 
 export function registerSeasonRoutes(server,connect){
+  const studio=studioCommands();
   server.middlewares.use('/__dev_db/rest/v1/rpc/ft_calendar',async(req,res)=>{
     res.setHeader('Content-Type','application/json');
     try{
@@ -86,9 +88,14 @@ export function registerSeasonRoutes(server,connect){
         const {localEditor}=await import('./news-local-ai.mjs');
         return res.end(JSON.stringify(await localEditor(cmd.input)));
       }
-      if(body.length>2048 && cmd.action!=='news')throw Error('Large command');
+      if(body.length>2048 && !['news','tv'].includes(cmd.action))throw Error('Large command');
       const db=await connect();
+      if(cmd.action==='studio'){
+        if(cmd.input.op!=='media'||cmd.input.editor===true)await newsCommand(db,{action:'editor'});
+        return res.end(JSON.stringify(await studio(db,cmd.input)));
+      }
       if(cmd.action==='news')return res.end(JSON.stringify(await newsCommand(db,cmd.input)));
+      if(cmd.action==='tv')return res.end(JSON.stringify(await newsCommand(db,cmd.input,undefined,true)));
       res.end(JSON.stringify(cmd.action==='profile'
         ? await readPlayerDemo(db,cmd.player)
         : await executeSeasons(db,cmd)));

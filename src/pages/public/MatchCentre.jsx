@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { readReport } from '../../repositories/news';
+import {matches,fixtureFor} from '../../services/tv';
+import {tvQuery} from '../../repositories/tv';
 import Countdown from '../../components/Countdown';
 import { Link, useLocation } from 'react-router-dom';
 import { Matchday, Fixture } from './MatchPanels';
@@ -9,11 +11,21 @@ import { Team } from '../../components/MatchParts';
 import { clubId, format, hasScore } from '../../services/fixtures';
 import '../../styles/centre.css';
 
-function ReportLink({match}) {
+function ReportLink({match,all}) {
   const {cupId,matchId}=match;
   const {data:report}=useQuery({queryKey:['club-news',cupId,matchId],
     queryFn:()=>readReport(cupId,matchId),enabled:Boolean(cupId&&matchId),retry:false,gcTime:0});
-  return report?<Link className="fc-textlink" to={'/news/'+report.id}>Match report · {report.title} →</Link>:null;
+  const {data:videos=[]}=useQuery(tvQuery);
+  const legacy=matches.find(m=>{
+    const fixture=fixtureFor(m,all);
+    return fixture&&fixture.cupId===cupId&&fixture.matchId===matchId;
+  });
+  return <>
+    {legacy&&<Link className="fc-textlink" to={'/tv?clip='+legacy.slug}>SWOOSH TV · Highlights →</Link>}
+    {report&&<Link className="fc-textlink" to={'/news/'+report.id}>Match report · {report.title} →</Link>}
+    {videos.filter(v=>v.cup===cupId&&v.game===matchId).map(v=>
+      <Link className="fc-textlink" key={v.id} to={'/tv?video='+v.id}>SWOOSH TV · {v.title} →</Link>)}
+  </>;
 }
 
 export function CountdownPreview({all}) {
@@ -65,7 +77,7 @@ export default function MatchCentre({match, all, demo}) {
       </> : <Countdown key={start} start={start}/>}</div>
     </div>
     <div className="mc-content">
-      {played && !demo && <ReportLink match={match}/>}
+      {played && !demo && <ReportLink match={match} all={all}/>}
       {played ? <Matchday match={match} previous={previous} round={round}/> :
         <Fixture match={match} previous={previous} round={round}/>}
     </div>

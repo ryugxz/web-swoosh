@@ -21,6 +21,7 @@ export const newsQuery={
   refetchOnMount:'always',refetchInterval:60000,gcTime:0,
 };
 export const readDesk=()=>request({action:'editor'});
+export const studio=input=>previewDatabase?manageSeasons({action:'studio',input}):Promise.reject(Error('Dev only'));
 export const suggestStory=input=>previewDatabase?manageSeasons({action:'news-local',input}):Promise.reject(Error('Dev only'));
 export const readReport=(cup,game)=>request({action:'match',cup,game});
 export async function saveStory(command){

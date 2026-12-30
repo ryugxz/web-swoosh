@@ -1,16 +1,7 @@
 import {useRef,useState} from 'react';
 import '../../styles/highlights.css';
 
-// Public cuts only. Each offset is relative to the edited video for that match.
-const matches=[
-  {slug:'mumbai',team:'Mumbai United',score:'1 – 0',goals:[
-    {name:'Mumbai United',minute:83,offset:0,poster:'mumbai',text:'มุมไบ ยูไนเต็ด ได้ประตูชัยจากลูกเตะมุมในช่วงท้ายเกม'}
-  ]},
-  {slug:'prakan',team:'Prakan Gang',score:'0 – 2',goals:[
-    {name:'ZeaMork',minute:30,offset:0,poster:'zea',text:'ZeaMork ยิงจากลูกเตะมุมฝั่งซ้ายให้สวูชขึ้นนำ 1–0'},
-    {name:'TtentT',minute:53,offset:7.5,poster:'ttent',text:'ZeaMork เปิดจากฝั่งขวาให้ TtentT ทำประตูที่สอง'}
-  ]}
-];
+import {matches} from '../../services/tv';
 
 function Reel({match}){
   const player=useRef(null);
@@ -45,11 +36,11 @@ function Reel({match}){
     <div>
       <div className="reel-stage">
         <video ref={player} hidden={!open} aria-label={title+' · Highlights'} preload="none"
-          src={'/highlights/'+match.slug+'.mp4'} controls playsInline muted
+          src={'/project/moments-review/media/'+match.slug+'.mp4'} controls playsInline muted
           onTimeUpdate={update} onSeeked={update} onEnded={close} onError={()=>fail(true)}/>
         {!open && <button type="button" className="reel-cover" onClick={()=>play(0)}
           aria-label={'Play highlights · '+title}>
-          <img alt="" data-shot={moment.poster} src={'/highlights/'+moment.poster+'.jpg'}/>
+          <img alt="" data-shot={moment.poster} src={'/project/moments-review/media/'+moment.poster+'.jpg'}/>
           <span className="reel-logo">SWOOSH <b>TV</b></span>
           <span className="reel-caption">
             <span className="news-meta">Goal / {moment.minute}′&emsp;·&emsp;Matchday 14</span>
@@ -69,10 +60,10 @@ function Reel({match}){
         <div><span>{match.team}</span><strong>{match.score}</strong><span>SWOOSH U18</span></div>
         Pre season EAFC27 Road to FTL 7
       </div>
-      <h3 className="news-meta">Key moments</h3>
+      <h3 className="news-meta">Moments</h3>
       {match.goals.map((m,i)=><button type="button" key={m.poster}
         className="reel-moment" aria-current={i===index} onClick={()=>play(i)}>
-        <span><img alt="" data-shot={m.poster} src={'/highlights/'+m.poster+'.jpg'}/></span>
+        <span><img alt="" data-shot={m.poster} src={'/project/moments-review/media/'+m.poster+'.jpg'}/></span>
         <span>{m.name}<small className="news-meta">{m.minute}′&emsp;/&emsp;Goal</small></span>
       </button>)}
       <p className="reel-detail" lang="th">{moment.text}</p>

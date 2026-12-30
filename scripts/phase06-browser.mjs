@@ -4,7 +4,7 @@ import {chromium} from '../node_modules/.cache/swoosh-audit/node_modules/playwri
 import {openDevDb} from './dev-db.mjs';
 import {initSeasons,registerSeasonRoutes} from './seasons-dev.mjs';
 import {initCalendar} from './calendar-demo.mjs';
-import {initNews} from './news-demo.mjs';
+import {initNews,newsCommand} from './news-demo.mjs';
 
 const db=await openDevDb('memory://');
 await initSeasons(db);
@@ -87,12 +87,12 @@ try{
   await p.getByText('ไม่พบข่าวนี้หรือข่าวถูกถอนแล้ว').waitFor();
   await go('/demo/news-desk');
   await click('Generate with AI');
+  await click('เลือกร่างจากผล FT เอง');
   const sent=[];
   p.on('request',r=>{if(r.method()==='POST')sent.push(r.postData());});
   await p.getByLabel('นัดที่จบแล้ว').selectOption({label:'20 Dec 2025 · Swoosh 2–0 North United · Demo League · Season 5'});
   await p.getByLabel('ลิงก์เต็มเกม').fill('https://www.youtube.com/live/demoGame123');
-  await p.getByLabel('ลิงก์ไฮไลต์').fill('https://youtu.be/demoGame123');
-  await p.getByText('ห้ามใช้วิดีโอเต็มเกม',{exact:false}).waitFor();
+  assert.equal(await p.getByLabel('ลิงก์ไฮไลต์').count(),0);
   await p.locator('input[type=file]').setInputFiles('src/assets/images/roster/captains.webp');
   await p.locator('.news-still').waitFor();
   await click('สร้างร่างด้วย AI ในเครื่อง');
@@ -100,14 +100,13 @@ try{
   const status=await p.locator('.news-desk [role=status]').innerText();
   console.log(status);
   assert.match(await p.locator('textarea').inputValue(),/2–0/);
-  await p.getByLabel('ลิงก์ไฮไลต์').fill('https://youtu.be/demoClip123');
-  assert(await p.getByText('ดูตัวอย่าง',{exact:true}).isDisabled());
-  await p.getByRole('checkbox').check();
   await p.getByLabel('พาดหัว').fill('Swoosh TV · Demo');
   await click('ดูตัวอย่าง');
   await click('เผยแพร่');
   await p.getByText('เผยแพร่แล้ว',{exact:true}).waitFor();
   assert(!sent.some(s=>s.includes('demoGame123')));
+  const {cup,game}=(await newsCommand(db,{action:'list'})).find(row=>row.title==='Swoosh TV · Demo');
+  await newsCommand(db,{action:'publish',category:'Highlights',title:'Goal',video:'demoClip123',cup,game,approved:true},undefined,true);
   await go('/news');
   await p.getByText('Swoosh TV · Demo',{exact:true}).click();
   await fit();
@@ -117,8 +116,8 @@ try{
   assert.equal(browser.contexts()[0].pages().length,1);
   await go('/demo/news-desk');
   await click('+ เขียนข่าว');
-  await p.getByLabel('ลิงก์ไฮไลต์').fill('https://youtu.be/demoGame123');
-  await p.getByText('ห้ามใช้วิดีโอเต็มเกม',{exact:false}).waitFor();
+  assert.equal(await p.getByLabel('ลิงก์ไฮไลต์').count(),0);
+  await p.getByText('จัดการ Highlights ใน SWOOSH TV',{exact:false}).waitFor();
   assert.deepEqual(errors,[]);
   console.log('draft, preview, publish, edit and withdrawal OK');
 }finally{await browser.close();await server.close();await db.close();}
