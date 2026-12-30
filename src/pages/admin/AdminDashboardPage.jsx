@@ -1,4 +1,5 @@
 import { OfficeMenu, OfficeOverview } from './components/Office';
+import NewsDesk from './components/NewsDesk';
 import { canAccessAdmin } from '../../services/adminAccess';
 import { summarizeOffice } from '../../services/adminOverview';
 import { reviewMatches } from '../../repositories/clubFeed';
@@ -63,11 +64,12 @@ const NOTIFICATION_FORM_INITIAL_STATE = {
 const sections = {
   dashboard: 'Overview', players: 'Players', matches: 'Matches', honours: 'Honours',
   ...(import.meta.env.DEV || import.meta.env.VITE_FOOTBALL_PROFILES==='true' ? {seasons:'Seasons & competitions'} : {}),
-  products: 'Products', orders: 'Orders', users: 'Members & access', notifications: 'Notifications',
+  products: 'Products', orders: 'Orders', users: 'Members & access', notifications: 'Notifications', news:'News',
 };
 
 async function fetchSection(section) {
   switch (section) {
+    case 'news': return {};
     case 'dashboard': {
       const [stats, activity, sync, calendar, reviews] = await Promise.allSettled([
         adminService.getDashboardStats(!sections.seasons), adminService.getRecentActivity(), adminService.getSyncStatus(),
@@ -527,7 +529,7 @@ function AdminDashboardPage() {
       <div className="office-content">
         <header>
           <div><p className="fc-kicker">Swoosh FC &nbsp; / &nbsp; Admin</p><h1>{sections[activeSection]}</h1></div>
-          <button disabled={isFetching || busy} onClick={() => { setError(''); setNotificationMessage(''); refetch(); }}>
+          <button disabled={isFetching || busy} onClick={() => { setError(''); setNotificationMessage(''); if(activeSection==='news')client.invalidateQueries({queryKey:['news-desk']});else refetch(); }}>
             {isFetching ? 'Updating…' : '↻ Refresh'}
           </button>
         </header>
@@ -542,6 +544,7 @@ function AdminDashboardPage() {
         )}
 
         {activeSection === 'dashboard' && <OfficeOverview data={data} navigate={key=>setActiveSection(key,key==='matches')} sections={sections}/>}
+        {activeSection === 'news' && <NewsDesk/>}
 
         {activeSection === 'seasons' && <Seasons data={data} busy={busy || isFetching} submit={command=>save(async()=>{
           const changed=await manageSeasons(command);

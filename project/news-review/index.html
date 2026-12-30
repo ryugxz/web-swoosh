@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Club news · Swoosh FC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0a0a;color:#faf7f0;font:16px/1.7 Arial,Tahoma,sans-serif;--gold:#dbb973;--line:1px solid #ffffff29}
+header,nav,.row,.tabs,.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding:15px 5%;border-bottom:var(--line)}
+header strong{font:bold 22px Georgia;display:flex;gap:12px;align-items:center}
+header span{display:block;position:relative;width:33px;height:48px;overflow:hidden}
+img{position:absolute;width:256%;left:-78%;top:-38.5%}
+small{color:#bbb6ac;font-size:13px}
+button,a{font:bold 14px Arial,Tahoma;color:inherit;border:0;background:transparent;padding:0;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:hover,a:hover,em,.link{color:var(--gold)}
+button[aria-pressed=true],.primary{background:var(--gold);color:#100d08}
+.tabs button,.actions button,nav button,.primary{padding:13px 17px;border:var(--line);min-height:44px}
+main{width:min(90%,1240px);margin:42px auto 70px}
+h1{font:clamp(42px,5vw,72px)/1 Georgia;letter-spacing:-.05em;margin:0}
+.tabs{gap:6px}
+.hero{margin:30px 0 36px;display:flex;align-items:end;padding:4%;min-height:clamp(360px,33vw,490px);background:linear-gradient(90deg,#080706fa,#080706a6 40%,transparent 80%),linear-gradient(0deg,#080706b0,transparent 65%),url('../../src/assets/images/roster/captains.webp') center 15%/cover}
+.hero>div{max-width:54%}
+.tag{font:bold 11px Arial;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+h2{font:bold clamp(26px,2.8vw,42px)/1.4 Tahoma,sans-serif;margin:16px 0;overflow-wrap:anywhere}
+.hero p{color:#e0ddd6;max-width:42ch;margin:0 0 22px}
+.link{padding:10px 0}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.story{display:grid;grid-template-columns:30% 1fr;gap:22px;border-top:var(--line);padding:20px 0;text-align:left;line-height:1.6}
+.story b{font-size:19px;display:block;margin:8px 0}
+.photo{background:url('../../src/assets/images/roster/team-0.webp') 0 0/200% auto;min-height:130px}
+.story:nth-child(even) .photo{background-image:url('../../src/assets/images/roster/team-1.webp');background-position:100% 0}
+article,form{max-width:750px;margin:24px auto}
+article p{font-size:18px;line-height:1.95;white-space:pre-line;overflow-wrap:anywhere}
+.score{padding:18px;background:#191713;border-left:3px solid var(--gold);margin:24px 0}
+.score strong{font:22px Georgia}
+label{display:block;margin:18px 0;color:var(--gold)}
+input,textarea,select{width:100%;display:block;margin-top:8px;border:var(--line);padding:12px;background:#141414;color:white;font:16px/1.65 Tahoma,sans-serif;border-radius:0}
+textarea{min-height:175px;resize:vertical}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ .list{grid-template-columns:1fr;gap:0}header{gap:8px}main{margin-top:24px}nav{gap:8px}nav button,.tabs button{padding:10px;font-size:13px}
+ .hero{margin:20px 0;min-height:0;padding:55vw 5% 6%;background:linear-gradient(transparent 30vw,#141310 56vw),url('../../src/assets/images/roster/captains.webp') 93% top/auto 58vw no-repeat,#141310}
+ .hero>div{max-width:100%}.story{gap:15px}.story b{font-size:16px}.photo{min-height:100px}.tag{font-size:10px;letter-spacing:1px}
+}
+</style>
+<header><strong><span><img src="../../src/assets/images/logo-swoosh.png" alt=""></span>SWOOSH</strong>
+<nav><small>ต้นแบบ · ข้อมูลสมมติ</small><button id="edit">Admin · เขียนข่าว</button></nav></header>
+<main>
+<section id="feed">
+<div class="row"><h1>Club <em>news</em></h1><div class="tabs"><button>All</button><button>Club news</button><button>Match reports</button></div></div>
+<div id="feature" class="hero"><div><div class="tag"></div><h2></h2><p></p><button class="link">อ่านต่อ &nbsp; →</button></div></div>
+<div class="list"></div>
+</section>
+<article hidden>
+<button class="link" id="back">← กลับหน้าข่าว</button>
+<div class="tag"></div><h2></h2>
+<div class="score row"><strong>Swoosh &nbsp; 1 – 0 &nbsp; North United</strong><a class="link" href="/matches/2?cup=A" target="_blank" rel="noopener">Match Centre &nbsp; →</a></div>
+<p></p><button class="primary" id="revise">แก้ไขร่าง</button>
+</article>
+<form hidden>
+<div class="row"><h1>News <em>desk</em></h1><button type="button" class="link" id="home">กลับหน้าข่าว</button></div>
+<label>ประเภท<select name="kind"><option value="1">Match report</option><option value="0">Club news</option></select></label>
+<div class="score">เชื่อมกับนัดที่จบแล้ว · Demo League Season 5<br><strong>Swoosh &nbsp; 1 – 0 &nbsp; North United</strong></div>
+<label>พาดหัว<input name="headline" required maxlength="120" pattern=".*\S.*"></label>
+<label>เนื้อหา<textarea name="body" required maxlength="5000"></textarea></label>
+<div class="actions"><button type="submit" class="primary">ดูตัวอย่าง</button><button type="button" id="reset">คืนค่าตัวอย่าง</button><small>ร่างอยู่ในหน้านี้เท่านั้น รีเฟรชแล้วจะหาย</small></div>
+</form>
+</main>
+<script>
+const stories=[
+ {match:true,title:'สวูชเก็บสามแต้มในบ้าน เฉือนนอร์ท ยูไนเต็ด 1–0',text:'ประตูเดียวในครึ่งหลังตัดสินเกม ขณะที่แนวรับสวูชรักษาคลีนชีตจนจบการแข่งขัน\n\nทั้งสองทีมจบครึ่งแรกโดยยังทำประตูไม่ได้ หลังพักครึ่ง สวูชขยับเกมขึ้นทางริมเส้นและได้ประตูขึ้นนำจากจังหวะเปิดเข้ากลาง\n\nนอร์ท ยูไนเต็ด เร่งเกมในช่วงท้าย แต่แนวรับเจ้าบ้านสกัดบอลได้ก่อนถึงเขตโทษ จบเกมสวูชคว้าสามแต้มในบ้าน'},
+ {match:false,title:'เบื้องหลังการเตรียมทีมก่อนลงสนาม',text:'ทีมกลับมาฝึกซ้อมหลังวันพัก โดยแบ่งกลุ่มทบทวนการส่งบอลในพื้นที่แคบ ก่อนลงเล่นเกมจำลองในช่วงท้าย'},
+ {match:false,title:'จากสนามซ้อมสู่โอกาสในทีมชุดใหญ่',text:'ผู้เล่นสำรองได้ร่วมซ้อมกับทีมชุดใหญ่ในสัปดาห์นี้ ทีมงานเน้นการยืนตำแหน่งและการสื่อสารเมื่อเสียบอล'}
+]
+const $=selector=>document.querySelector(selector)
+const feed=$('#feed'),reader=$('article'),form=$('form'),fields=form.elements
+const tag=s=>s.match?'Match report':'Club news'
+function show(panel){
+ for(const item of [feed,reader,form])item.hidden=item!==panel
+ $('#edit').hidden=panel===form
+ window.scrollTo(0,0)
+}
+function read(s,draft=false){
+ $('article .tag').textContent=(draft?'Draft · ':'')+tag(s)
+ $('article h2').textContent=s.title
+ $('article p').textContent=s.text
+ $('article .score').hidden=!s.match
+ $('#revise').hidden=!draft
+ show(reader)
+}
+function filter(index){
+ const [lead,...others]=stories.filter(s=>index===0||s.match===(index===2))
+ document.querySelectorAll('.tabs button').forEach((button,i)=>button.setAttribute('aria-pressed',index===i))
+ $('.hero .tag').textContent=tag(lead)
+ $('.hero h2').textContent=lead.title
+ $('.hero p').textContent=lead.text.split('\n')[0]
+ $('.hero button').onclick=()=>read(lead)
+ $('.list').replaceChildren()
+ for(const story of others){
+  const button=document.createElement('button')
+  button.className='story'
+  button.innerHTML='<span class="photo"></span><span><span class="tag"></span><b></b>อ่านต่อ &nbsp; →</span>'
+  button.querySelector('.tag').textContent=tag(story)
+  button.querySelector('b').textContent=story.title
+  button.onclick=()=>read(story)
+  $('.list').append(button)
+ }
+}
+document.querySelectorAll('.tabs button').forEach((button,i)=>button.onclick=()=>filter(i))
+$('#back').onclick=$('#home').onclick=()=>show(feed)
+$('#edit').onclick=$('#revise').onclick=()=>show(form)
+fields.kind.onchange=()=>$('form .score').hidden=fields.kind.value==='0'
+fields.body.oninput=()=>fields.body.setCustomValidity(fields.body.value.trim()?'':'กรุณาใส่เนื้อหา')
+$('#reset').onclick=()=>{
+ fields.kind.value='1'
+ fields.kind.onchange()
+ fields.headline.value=stories[0].title
+ fields.body.value=stories[0].text
+ fields.body.oninput()
+}
+form.onsubmit=e=>{
+ e.preventDefault()
+ read({match:fields.kind.value==='1',title:fields.headline.value.trim(),text:fields.body.value.trim()},true)
+}
+$('#reset').click()
+filter(0)
+</script>
+</html>

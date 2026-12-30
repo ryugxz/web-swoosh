@@ -73,6 +73,8 @@ const steps = [
   ['20261228120000_ft_archive_queue'],
   ['20261229050000_unified_stats'],
   ['20261229060000_auto_players'],
+  ['20261230030000_club_news'],
+  ['20261230040000_news_media'],
   // Local sync needs the roster lookup even when no shirts have been registered.
   ['20261227010000_local_registration', () => `
     create table public.club_registration (tournament text primary key, roster jsonb not null);

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { readReport } from '../../repositories/news';
 import Countdown from '../../components/Countdown';
 import { Link, useLocation } from 'react-router-dom';
 import { Matchday, Fixture } from './MatchPanels';
@@ -6,6 +8,13 @@ import { matchStats } from '../../services/matchStats';
 import { Team } from '../../components/MatchParts';
 import { clubId, format, hasScore } from '../../services/fixtures';
 import '../../styles/centre.css';
+
+function ReportLink({match}) {
+  const {cupId,matchId}=match;
+  const {data:report}=useQuery({queryKey:['club-news',cupId,matchId],
+    queryFn:()=>readReport(cupId,matchId),enabled:Boolean(cupId&&matchId),retry:false,gcTime:0});
+  return report?<Link className="fc-textlink" to={'/news/'+report.id}>Match report · {report.title} →</Link>:null;
+}
 
 export function CountdownPreview({all}) {
   const [kickOff] = useState(() => new Date(Date.now() + 186300000).toISOString());
@@ -56,6 +65,7 @@ export default function MatchCentre({match, all, demo}) {
       </> : <Countdown key={start} start={start}/>}</div>
     </div>
     <div className="mc-content">
+      {played && !demo && <ReportLink match={match}/>}
       {played ? <Matchday match={match} previous={previous} round={round}/> :
         <Fixture match={match} previous={previous} round={round}/>}
     </div>

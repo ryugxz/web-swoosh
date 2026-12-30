@@ -1,4 +1,5 @@
 import { initCalendar } from './calendar-demo.mjs';
+import { initNews, newsCommand } from './news-demo.mjs';
 import { openDevDb } from './dev-db.mjs';
 import { initSeasons, executeSeasons } from './seasons-fixture.mjs';
 import { initPlayerDemo, readPlayerDemo } from './player-demo.mjs';
@@ -23,6 +24,7 @@ export function installSeasons(server) {
         await initSeasons(db);
         await initPlayerDemo(db);
         await initCalendar(db);
+        await initNews(db);
         const {seedAutoDemo}=await import('./ea-link-demo.mjs');
         await db.transaction(seedAutoDemo);
       } catch (error) { await db.close(); throw error; }
@@ -77,10 +79,16 @@ export function registerSeasonRoutes(server,connect){
       req.setEncoding('utf8');
       for await(const chunk of req){
         body+=chunk;
-        if(body.length>2048) throw Error('Large command');
+        if(body.length>180000) throw Error('Large command');
       }
       const cmd=JSON.parse(body);
+      if(cmd.action==='news-local'){
+        const {localEditor}=await import('./news-local-ai.mjs');
+        return res.end(JSON.stringify(await localEditor(cmd.input)));
+      }
+      if(body.length>2048 && cmd.action!=='news')throw Error('Large command');
       const db=await connect();
+      if(cmd.action==='news')return res.end(JSON.stringify(await newsCommand(db,cmd.input)));
       res.end(JSON.stringify(cmd.action==='profile'
         ? await readPlayerDemo(db,cmd.player)
         : await executeSeasons(db,cmd)));

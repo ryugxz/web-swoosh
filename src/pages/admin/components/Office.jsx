@@ -6,7 +6,7 @@ const groups = [
   ['', ['dashboard']],
   ['Football', ['players', 'matches', 'seasons', 'honours']],
   ['Club Kit', ['products', 'orders']],
-  ['Administration', ['users', 'notifications']],
+  ['Administration', ['users', 'notifications','news']],
 ];
 
 export function OfficeMenu({sections, active, busy, navigate}) {

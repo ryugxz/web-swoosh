@@ -7,12 +7,15 @@ import MainLayout from '../layouts/MainLayout';
 import AdminLayout from '../layouts/AdminLayout';
 import PublicRoute from './PublicRoute';
 import AdminRoute from './AdminRoute';
+import { previewDatabase } from '../lib/supabase';
 
 import SquadSection from '../sections/SquadSection';
 import HomePage from '../pages/public/HomePage';
 import PlayerProfilePage from '../pages/public/PlayerProfilePage';
 
 const MatchesPage = lazy(() => import('../pages/public/MatchesPage'));
+const NewsPage = lazy(() => import('../pages/public/NewsPage'));
+const NewsDesk = lazy(() => import('../pages/admin/components/NewsDesk'));
 const SeasonStatistics = lazy(() => import('../pages/public/SeasonStatistics'));
 const ResultReview = import.meta.env.DEV ? lazy(() => import('../../project/football/ResultReview')) : null;
 const NotFoundPage = lazy(() => import('../pages/public/NotFoundPage'));
@@ -31,6 +34,8 @@ function AppRouter() {
           <Route element={<PublicRoute />}>
             <Route path={ROUTES.HOME} element={<HomePage />} />
             <Route path="/matches/:matchId?" element={<MatchesPage />} />
+            <Route path="/news/:id?" element={<NewsPage />} />
+            {import.meta.env.DEV && previewDatabase && <Route path="/demo/news-desk" element={<NewsDesk demo/>}/>}
             <Route path="/statistics" element={<SeasonStatistics />} />
             {import.meta.env.DEV && <Route path="/matches/demo-result" element={<ResultReview />} />}
             <Route path="/squad" element={<SquadSection full />} />

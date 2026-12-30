@@ -25,7 +25,7 @@ export async function manageSeasons(command={}) {
   if (previewDatabase) {
     const response=await fetch('/__season_demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command)});
     const data=await response.json();
-    if (!response.ok) throw Error(messages[data.code] || 'เปิดฐานทดลองไม่สำเร็จ โปรดใช้ 127.0.0.1');
+    if (!response.ok) throw Object.assign(Error(messages[data.code] || 'เปิดฐานทดลองไม่สำเร็จ โปรดใช้ 127.0.0.1'),{code:data.code});
     return data;
   }
   if(command.action==='progress'){

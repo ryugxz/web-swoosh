@@ -5,7 +5,7 @@ import { ROUTES } from '../../constants';
 import logo from '../../assets/images/logo-swoosh.png';
 
 const links = [
-  ['Home', '/'], ['Squad', '/squad'], ['Matches', '/matches'], ['Statistics', '/statistics'],
+  ['Home', '/'], ['News', '/news'], ['Squad', '/squad'], ['Matches', '/matches'], ['Statistics', '/statistics'],
   ['Competitions', '/#league-section'],
   ['Club Kit', '/#kit-section'], ['Connect', '/#connect-section'],
 ];
@@ -22,7 +22,7 @@ export default function Navbar() {
         <strong>SWOOSH<small>Football Club</small></strong>
       </Link>
       <nav id="club-nav" className={open ? 'is-open' : ''} onClick={() => setOpen(false)}>
-        {links.map(([name, url]) => <Link key={url} to={url} aria-current={pathname + hash === url ? 'page' : undefined}>{name}</Link>)}
+        {links.map(([name, url]) => <Link key={url} to={url} aria-current={pathname + hash === url || (url==='/news' && pathname.startsWith('/news/')) ? 'page' : undefined}>{name}</Link>)}
         {isAdmin && <button onClick={() => logout()}>Logout</button>}
       </nav>
       {loading ? <span className="fc-account" /> : <Link className="fc-account" onClick={() => setOpen(false)} to={isAdmin ? ROUTES.ADMIN : ROUTES.LOGIN}>
