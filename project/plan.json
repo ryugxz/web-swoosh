@@ -1,6 +1,6 @@
 {
   "phase": 6,
-  "updated": "2026-12-30T07:50:12.756Z",
+  "updated": "2026-12-30T08:01:04.760Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,15 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "06.15 · SWOOSH TV Highlights",
+      "file": "highlights.md",
+      "status": "review",
+      "note": "Ryu อนุมัติ Git สองสาขาและเผยแพร่คลิป 4 fps สามจังหวะพร้อมปก Codex ตรวจ 94 เฟรม ไม่มีเสียง และ Chrome สี่ขนาดผ่าน",
+      "next": "ตรวจหน้า News บน Production และเล่นทั้งสามจังหวะ"
+    },
     {
       "team": 7,
       "by": "Codex",

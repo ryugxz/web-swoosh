@@ -1,3 +1,7 @@
+# 06.15 · SWOOSH TV Highlights
+
+Codex เพิ่ม [Highlights](highlights.md) จากสามจังหวะที่ Ryu อนุมัติ เปิดเล่นจาก News ได้ในหน้าเดิม ตรวจ Chrome 4 ขนาดแล้ว รอตรวจ Production
+
 # 06.14 · Matchday Live
 
 Ryu อนุมัติแบบและส่ง Git ทั้งสองสาขาเฉพาะระบบดูสด Codex เชื่อม Home และ Fixtures & Results กับช่องทางการ ตรวจ Chrome จำลอง 4 ขนาดและยืนยันรหัสช่องผ่าน YouTube Data API [วิธีใช้งานและข้อจำกัด](matchday-live.md) ขณะตรวจยังไม่มีไลฟ์สาธารณะ จึงรอตรวจการเล่นถ่ายทอดจริงในวันแข่ง
