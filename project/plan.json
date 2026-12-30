@@ -1,6 +1,6 @@
 {
   "phase": 6,
-  "updated": "2026-12-30T04:21:24.278Z",
+  "updated": "2026-12-30T07:50:12.756Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,15 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 7,
+      "by": "Codex",
+      "title": "06.14 · Matchday Live",
+      "file": "matchday-live.md",
+      "status": "review",
+      "note": "Ryu อนุมัติ Git สองสาขาและ Deploy เฉพาะดูสด ยืนยันช่องทางการและตั้งคีย์แบบ Sensitive บน Vercel Production แล้ว ตรวจ Chrome 4 ขนาดด้วยข้อมูลจำลอง ไม่มีสตรีมสาธารณะขณะตรวจ",
+      "next": "ตรวจหลังปล่อยและตรวจภาพเสียงวันแข่งจริง"
+    },
     {
       "team": 7,
       "by": "Codex",

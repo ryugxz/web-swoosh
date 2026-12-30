@@ -1,0 +1,30 @@
+.air-badge,.rail .stamp b.air-badge {
+  display:inline-flex; align-items:center; gap:7px; padding:6px 10px;
+  background:#b61926; color:#fff; font:700 11px Arial; letter-spacing:1.4px; text-transform:uppercase;
+}
+.air-badge::before {content:'';width:7px;height:7px;border-radius:50%;background:white}
+.rail button.ticket,.mt-schedule button.mt-open {
+  width:100%;text-align:left;cursor:pointer;border:none;font:inherit;
+}
+.rail button.ticket {padding:18px clamp(14px,1.45vw,28px) 15px;color:#17130e}
+.rail .track:has(.watch) .ticket-end>* {min-height:38px;display:flex;align-items:center}
+.rail .ticket-end .watch {padding:10px 12px;color:var(--champagne);background:#15120d}
+.mt-row.on-air {box-shadow:inset 3px 0 var(--champagne)}
+.mt-schedule button.mt-open {padding:26px;color:white}
+.mt-schedule .mt-label.watch {background:var(--champagne);color:#100e09;justify-content:center;gap:0;min-height:46px}
+.watch::before {content:'';border-left:8px solid currentColor;border-block:5px solid transparent;margin-right:8px}
+.mt-label.watch::after {display:none}
+.live-player {width:min(94vw,960px);margin:auto;background:#161512;color:white;padding:14px;border:1px solid #534630}
+.live-player::backdrop {background:#000d}
+.live-player>div {display:flex;align-items:center;gap:12px;margin-bottom:14px;overflow-wrap:anywhere}
+.live-player button {cursor:pointer;border:1px solid var(--champagne);margin-left:auto;padding:10px 16px}
+.live-player iframe {width:100%;display:block;aspect-ratio:16/9;border:0;min-height:200px}
+@media(max-width:960px){
+ .mt-schedule button.mt-open {padding:18px 10px;text-align:center}
+ .mt-schedule button.mt-open .mt-pair strong {width:68px}
+ .air-badge {font-size:10px;padding:6px;gap:4px}
+}
+@media(max-width:860px){
+ .rail button.ticket {padding:15px 18px}
+ .rail .ticket-end .watch {padding:10px 7px}
+}

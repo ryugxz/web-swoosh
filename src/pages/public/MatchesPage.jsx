@@ -10,19 +10,23 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { Team, Stats } from '../../components/MatchParts';
 import Countdown from '../../components/Countdown';
 import MatchCentre, { CountdownPreview } from './MatchCentre';
+import LivePlayer from '../../components/LivePlayer';
+import {useBroadcast} from '../../services/useBroadcast';
 import '../../styles/matches.css';
 import '../../styles/schedule.css';
 
-function Match({ match: m, updated, featured, remember, limit }) {
+function Match({ match: m, updated, featured, remember, limit, broadcast }) {
+  const [watching,watch]=useState(false);
   const {search}=useLocation();
   const played = hasScore(m);
   const scheduled = m.kickOff && Number.isFinite(Date.parse(m.kickOff));
   const clock = scheduled ? format(m.kickOff, {hour:'2-digit', minute:'2-digit'}) : 'TBC';
   const pending = !played && scheduled && Date.parse(m.kickOff) <= updated;
   const venue = m.team[0]?._id===clubId?'Home':'Away';
-  return <article className="mt-row" data-featured={!!featured}>
-    <Link className="mt-open" to={matchLink(m)} state={{schedule:search}}
-      onClick={event=>remember(event,m,limit)}>
+  const Open=broadcast?'button':Link;
+  return <article className={broadcast?'mt-row on-air':'mt-row'} data-featured={!!featured}>
+    <Open className="mt-open" {...(broadcast?{type:'button',onClick:()=>watch(true)}:{
+      to:matchLink(m),state:{schedule:search},onClick:event=>remember(event,m,limit)})}>
       <span className="mt-date">
         <span className="mt-venue">{venue}</span>
         {scheduled ? format(m.kickOff,{ weekday:'short', day:'numeric', month:'short', year:'numeric',hour:'2-digit',minute:'2-digit' }) : 'Date TBC'}
@@ -30,12 +34,13 @@ function Match({ match: m, updated, featured, remember, limit }) {
       </span>
       <span className="mt-pair">
         <Team team={m.team[0]} />
-        <strong>{played ? <>{m.fullTime.map((n,i)=><b key={i}>{n}</b>)}<small>Full time</small></> : pending ? 'Pending' : clock}</strong>
+        <strong>{broadcast ? <span className="air-badge">Live</span> : played ? <>{m.fullTime.map((n,i)=><b key={i}>{n}</b>)}<small>Full time</small></> : pending ? 'Pending' : clock}</strong>
         <Team team={m.team[1]} />
       </span>
       {featured && <Countdown start={Date.parse(m.kickOff)}/>}
-      <span className="mt-label">Match Centre</span>
-    </Link>
+      {broadcast?<span className="mt-label watch">Watch Live</span>:<span className="mt-label">Match Centre</span>}
+    </Open>
+    {watching && broadcast && <LivePlayer broadcast={broadcast} onClose={()=>watch(false)}/>}
     {played && <Stats match={m} compact />}
   </article>;
 }
@@ -69,6 +74,7 @@ export default function MatchesPage() {
   const [params,setParams] = useSearchParams();
   const standings=!matchId && params.get('tab')==='standings';
   const {data: all = [], dataUpdatedAt: updated, isLoading, isError, refetch} = useQuery(fixturesQuery);
+  const broadcast=useBroadcast(matchId || standings || isError ? [] : all,updated);
   const {data:reports={},isError:reportsError} = useQuery({...reportsQuery,enabled:!standings});
   const lineups=useQuery({queryKey:['ft-lineups'],queryFn:readLineups,enabled:!standings,
     staleTime:60000,refetchInterval:60000,retry:1});
@@ -114,7 +120,8 @@ export default function MatchesPage() {
   const visible=data.filter(m=>(!season || m.season===season) &&
     (venue==='All venues' || (m.team[0]?._id===clubId?'Home':'Away')===venue));
   const games=current==='results'?[]:visible.filter(m=>!hasScore(m));
-  const featured=games.filter(m=>Date.parse(m.kickOff)>updated).slice(0,2);
+  const live=games.find(m=>broadcast && matchLink(m)===matchLink(broadcast.game));
+  const featured=games.filter(m=>m!==live && Date.parse(m.kickOff)>updated).slice(0,2);
   const results=current==='fixtures'?[]:visible.filter(hasScore).reverse();
   const rows=[...games,...results];
   const monthOf=m=>Number.isFinite(Date.parse(m.kickOff))
@@ -122,7 +129,7 @@ export default function MatchesPage() {
   const months=[...new Set([...rows].sort((a,b)=>Date.parse(b.kickOff)-Date.parse(a.kickOff)).map(monthOf))];
   const month=months.includes(params.get('month'))?params.get('month'):'';
   const inMonth=m=>!month || monthOf(m)===month;
-  const list=games.filter(m=>month ? inMonth(m) : !featured.includes(m));
+  const list=games.filter(m=>m!==live && (month ? inMonth(m) : !featured.includes(m)));
   function viewAllResults(){
     save(null);
     const next=new URLSearchParams(params);
@@ -155,6 +162,7 @@ export default function MatchesPage() {
         !isError && <LeagueTable calendar={all} league={league} updated={updated}/>) : <>
       {isLoading ? <p role="status">Loading matches…</p> : !rows.length && !isError &&
         <p role="status">No matches for this selection.</p>}
+      {live && inMonth(live) && <Match key={matchLink(live)+broadcast.id} match={live} updated={updated} broadcast={broadcast}/>}
       {!month && !!featured.length && <>
         <h2>Next match</h2>
         <div className="mt-next">{featured.map(m=><Match remember={remember} key={matchLink(m)} match={m} updated={updated} featured/>)}</div>

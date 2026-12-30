@@ -57,8 +57,8 @@ export function featuredMatch(calendar, now) {
 }
 
 // Keep the same featured match as the calendar, with up to three neighbours per side.
-export function homeMatches(calendar, now) {
-  const {match, label} = featuredMatch(calendar, now);
+export function homeMatches(calendar, now, liveGame) {
+  const {match, label} = liveGame ? {match:liveGame,label:'Live'} : featuredMatch(calendar, now);
   if (!match) return {games:[], focus:-1};
   const clubGames = calendar.filter(m=>m.team.some(t=>t?._id===clubId));
   const at = clubGames.indexOf(match);
