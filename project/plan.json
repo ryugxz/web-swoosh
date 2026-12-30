@@ -1,6 +1,6 @@
 {
   "phase": 7,
-  "updated": "2026-12-30T18:18:30.280Z",
+  "updated": "2026-12-30T18:50:28.922Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -254,6 +254,15 @@
       "status": "done",
       "note": "ตรวจเมนู 9 ส่วนและเงื่อนไข Admin สร้างต้นแบบข้อมูลจำลอง ตรวจ Chrome 320, 390 และ 1440 พิกเซล",
       "next": "Ryu อนุมัติปล่อย Release 05"
+    },
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "04.6 · จัดแนว Match Centre",
+      "file": "phase04-match-centre.md",
+      "status": "done",
+      "note": "ปรับขอบกล่องทั้งสามแท็บเสมอกับ Match statistics บน Dev ตรวจ Chrome 6 ขนาดผ่าน และเปลี่ยนลูกศรเฉียง 14 จุดเป็น SVG ตรวจ Chrome จำลองมือถือ 390 พิกเซล lint และ build ผ่าน",
+      "next": "Ryu อนุมัติ Deploy ตรวจแนวกล่องและไอคอนบนเว็บจริงหลังปล่อย"
     },
     {
       "team": 6,

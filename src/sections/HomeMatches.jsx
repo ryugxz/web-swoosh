@@ -1,3 +1,4 @@
+import ArrowUpRight from '../components/ArrowUpRight.jsx'
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -29,7 +30,7 @@ function Ticket({game, label, current, now, broadcast}) {
       </div>)}
       {!played && !broadcast && <div className="kick">{scheduled ? <>{format(time,{hour:'2-digit',minute:'2-digit'})}<small>ICT</small></> : 'TBC'}</div>}
     </div>
-    <div className="ticket-end"><span>{game.tnm.fullName} · MD {game.matchDay}</span>{broadcast?<b className="watch">Watch Live</b>:<b>Match Centre ↗</b>}</div>
+    <div className="ticket-end"><span>{game.tnm.fullName} · MD {game.matchDay}</span>{broadcast?<b className="watch">Watch Live</b>:<b>Match Centre <ArrowUpRight/></b>}</div>
   </Open>
   {watching && broadcast && <LivePlayer broadcast={broadcast} onClose={()=>watch(false)}/>}
   </>;
@@ -53,7 +54,7 @@ export default function HomeMatches() {
       {label==='Next match' && start>now && <div className="timer">
         <span>Next match</span><Countdown key={start} start={start}/>
       </div>}
-      <Link className="fc-textlink" to="/matches">All matches ↗</Link>
+      <Link className="fc-textlink" to="/matches">All matches <ArrowUpRight/></Link>
     </div>
     {!!games.length && <div className="track"
       onTouchStart={e=>{touch.current=e.touches[0]}}

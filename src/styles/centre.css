@@ -142,6 +142,16 @@
 
 .mp-columns .mp-panel { background:none;border:0;padding:0 }
 .mp-panel .mp-switch { margin:0 0 14px }
+@media (min-width:1051px) {
+  .mp-columns:not(.mp-fixture) { --panel-heading:50px; --panel-gap:14px }
+  .mp-columns:not(.mp-fixture)>div { row-gap:var(--panel-gap) }
+  .mc .mp-columns:not(.mp-fixture)>div>h2 {
+    margin:0; line-height:var(--panel-heading)
+  }
+  .mp-panel>.mp-switch:first-child {
+    min-height:var(--panel-heading); margin-bottom:var(--panel-gap)
+  }
+}
 .mp-panel>.mp-switch:first-child [aria-pressed=true] { background:var(--champagne);color:#15110b }
 .mp-panel .mp-clubs button { justify-content:flex-start;text-align:left;overflow-wrap:anywhere;min-width:0;padding:10px 5px }
 .mp-panel .mp-clubs button:last-child { flex-direction:row-reverse;text-align:right }

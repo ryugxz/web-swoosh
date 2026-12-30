@@ -1,3 +1,4 @@
+import ArrowUpRight from '../../components/ArrowUpRight.jsx'
 import PlayerRail from '../../components/ui/PlayerRail';
 import { useQuery } from '@tanstack/react-query';
 import { playerFootballProfile } from '../../repositories/seasonsRepository';
@@ -49,9 +50,9 @@ function Profile({ player, players }) {
           <p className="fc-kicker">Swoosh FC &nbsp; / &nbsp; {role}</p>
           <h1>{player.name}</h1>
           <div className="player-links">
-            <Link className="fc-action" to="/#kit-section">Club kit <span>↗︎</span></Link>
+            <Link className="fc-action" to="/#kit-section">Club kit <span><ArrowUpRight/></span></Link>
             {/^https:\/\/(www\.)?instagram\.com\//i.test(player.instagram) && (
-              <a href={player.instagram} target="_blank" rel="noopener noreferrer">Instagram ↗︎</a>
+              <a href={player.instagram} target="_blank" rel="noopener noreferrer">Instagram <ArrowUpRight/></a>
             )}
           </div>
         </div>

@@ -24,13 +24,14 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(7000);
   const url='http://127.0.0.1:5224/matches';
+  await page.route('**/__season_demo',r=>r.fulfill({json:[]}));
   await page.route('**/__dev_db/rest/v1/**',r=>r.fulfill({json:r.request().url().includes('/rpc/ft_calendar')?data:[]}));
   const button=name=>page.getByRole('button',{name,exact:true});
   const rows=page.locator('.mt-open');
   const target=rows.nth(6);
   const table=page.locator('.mp-standings');
   const start=url+'?tab=results&cup=league&season=2025%2F26&venue=Home&month=January+2026';
-  for(const width of [320,390,900,1440]){
+  for(const width of [320,390,900,1051,1440,1920]){
     await page.setViewportSize({width,height:860});
     await page.goto(start);
     await rows.first().waitFor();
@@ -39,10 +40,17 @@ try{
     await target.scrollIntoViewIfNeeded();
     const top=(await target.boundingBox()).y;
     await target.click();
-    await button('Scores').click();
-    await button('Lineups').click();
-    await button('Table').click();
+    for(const tab of ['Scores','Lineups','Table']){
+      await button(tab).click();
+      const left=await page.locator('.mp-columns > div > h2 + section').boundingBox();
+      const right=await page.locator('.mp-panel > .mp-switch:first-child + *').boundingBox();
+      if(width>1050) assert(Math.abs(left.y-right.y)<1, `${width} ${tab} offset: ${left.y-right.y}`);
+      else assert(right.y>=left.y+left.height);
+    }
     assert.equal(await table.locator('tbody tr').count(),5);
+    const arrow=page.locator('.mp-league a svg[aria-hidden="true"]');
+    assert.ok(await arrow.isVisible());
+    assert.ok(!(await page.locator('.mp-league a').innerText()).includes('\u2197'));
     assert.equal(await table.locator('.mp-highlight td').first().innerText(),'5');
     assert.match(await page.locator('.mp-league p').innerText(),/Final/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

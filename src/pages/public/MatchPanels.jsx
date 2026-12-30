@@ -1,3 +1,4 @@
+import ArrowUpRight from '../../components/ArrowUpRight.jsx'
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { matchTable } from '../../services/standings';
@@ -74,7 +75,7 @@ function Standings({match,table}) {
         <td>{row.played}</td><td>{row.gd>0?'+':''}{row.gd}</td><td>{row.points}</td>
       </tr>)}</tbody>
     </table>
-    <Link className="fc-textlink" to={'/matches?'+params}>Full standings ↗</Link>
+    <Link className="fc-textlink" to={'/matches?'+params}>Full standings <ArrowUpRight/></Link>
   </section>;
 }
 

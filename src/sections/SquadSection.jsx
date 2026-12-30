@@ -1,3 +1,4 @@
+import ArrowUpRight from '../components/ArrowUpRight.jsx'
 import ShirtBack from '../components/ui/ShirtBack';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -20,7 +21,7 @@ function PlayerCard({ player, full }) {
           {positions[getPositionGroup(position)] || position}
           {roster_group === 'spare' && ' · Reserve'}
         </span>
-        <strong>{name} <span aria-hidden="true">↗︎</span></strong>
+        <strong>{name} <span aria-hidden="true"><ArrowUpRight/></span></strong>
       </span>
     </Link>
   );
@@ -40,7 +41,7 @@ export default function SquadSection({ full = false }) {
       <div className="fc-title">
         <Heading>{full ? 'Full squad' : 'First team'}</Heading>
         {full ? <Link className="fc-textlink" to="/#squad-section">← First team</Link> :
-          <Link className="fc-textlink" to="/squad">Full squad ↗︎</Link>}
+          <Link className="fc-textlink" to="/squad">Full squad <ArrowUpRight/></Link>}
       </div>
       {full && <div className="fc-filters">
         {Object.entries(filters).map(([key, title]) =>

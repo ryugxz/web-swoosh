@@ -1,3 +1,4 @@
+import ArrowUpRight from './ArrowUpRight.jsx'
 import { positionSummary } from '../services/positionSummary.mjs';
 import CompetitionOptions from './CompetitionOptions';
 import { useQuery } from '@tanstack/react-query';
@@ -150,7 +151,7 @@ export default function PlayerStatistics({player,data}){
               <strong>{list[0].teamName}<em>{count} season{count===1?'':'s'}</em></strong></span></td>{careerCells(list)}</tr>;
           }):seasons.map(s=>{
             const list=games.filter(g=>g.season===s);
-            return list.length>0&&<tr key={s}><td><button aria-pressed={season===s&&!tournament} onClick={()=>{choose(s);document.getElementById('statistics').scrollIntoView()}}>{clubs(list).map(group=><Club key={group[0].team} game={group.find(g=>g.teamLogo)||group[0]}/>)} {s} ↗</button></td>{careerCells(list)}</tr>;
+            return list.length>0&&<tr key={s}><td><button aria-pressed={season===s&&!tournament} onClick={()=>{choose(s);document.getElementById('statistics').scrollIntoView()}}>{clubs(list).map(group=><Club key={group[0].team} game={group.find(g=>g.teamLogo)||group[0]}/>)} {s} <ArrowUpRight/></button></td>{careerCells(list)}</tr>;
           })}</tbody>
           {!byClub&&<tfoot><tr><th>Total</th>{careerCells(games)}</tr></tfoot>}
         </table>:<p>ยังไม่มีประวัติการลงเล่นที่ยืนยันแล้ว</p>}
