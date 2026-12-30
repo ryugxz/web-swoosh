@@ -1,6 +1,6 @@
 {
   "phase": 7,
-  "updated": "2026-12-30T18:05:16.759Z",
+  "updated": "2026-12-30T18:18:30.280Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -13,13 +13,22 @@
   ],
   "tasks": [
     {
+      "team": 5,
+      "by": "Codex",
+      "title": "07.7 · ชื่อวิดีโอ Highlights อัตโนมัติ",
+      "file": "phase07-tv.md",
+      "status": "done",
+      "note": "ตรวจ scripts/tv-browser.mjs และ ESLint ผ่าน เติมชื่อตามนัดและเก็บชื่อที่แก้เอง",
+      "next": "Ryu อนุมัติปล่อยทั้งสองสาขา ตรวจ Vercel หลังส่ง main"
+    },
+    {
       "team": 7,
       "by": "Codex",
       "title": "07.6 · ปล่อย SWOOSH TV",
       "file": "phase07-tv.md",
-      "status": "review",
-      "note": "Ryu อนุมัติปล่อยและล้างข่าวกับ Highlights เดิม แยกสื่อออกจากชุดเว็บ ตรวจหน้าว่างและสิทธิ์ฐานจริงแล้ว",
-      "next": "ตรวจเว็บ Production และยอดคงเหลือหลังล้างข่าว"
+      "status": "done",
+      "note": "ส่งสองสาขาที่ 6aa9402 Vercel Ready ลบข่าว 1 บทความ ข่าวและวิดีโอคงเหลือ 0 ตรวจหน้าเว็บจริง 390 และ 1440 ผ่าน URL สื่อเดิม 5 รายการคืน HTML",
+      "next": "รอ Ryu เลือกงานถัดไป ยังไม่ทดสอบเขียนข่าวใหม่ใน Production"
     },
     {
       "team": 2,

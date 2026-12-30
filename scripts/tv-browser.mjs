@@ -84,8 +84,23 @@ try{
       pauseVideo(){} destroy(){}
     }};window.onYouTubeIframeAPIReady()`}));
   await go('/demo/tv-desk');await click('+ เพิ่มวิดีโอ');
-  await p.getByLabel('ชื่อวิดีโอ').fill('North highlights');
-  await p.getByLabel('ผูกกับนัด').selectOption(JSON.stringify(['A',2]));
+  const titleInput=p.getByLabel('ชื่อวิดีโอ');
+  const fixture=p.getByLabel('ผูกกับนัด');
+  await fixture.selectOption(JSON.stringify(['A',2]));
+  assert.equal(await titleInput.inputValue(),'Highlights: Swoosh - North United');
+  await p.getByLabel('หมวดหมู่').selectOption('Interviews');
+  assert.equal(await titleInput.inputValue(),'');
+  await p.getByLabel('หมวดหมู่').selectOption('Highlights');
+  assert.equal(await titleInput.inputValue(),'Highlights: Swoosh - North United');
+  await fixture.selectOption('');
+  assert.equal(await titleInput.inputValue(),'');
+  await titleInput.fill('Highlights:');
+  await fixture.selectOption(JSON.stringify(['A',2]));
+  assert.equal(await titleInput.inputValue(),'Highlights: Swoosh - North United');
+  await titleInput.fill('North highlights');
+  await fixture.selectOption('');
+  await fixture.selectOption(JSON.stringify(['A',2]));
+  assert.equal(await titleInput.inputValue(),'North highlights');
   await p.locator('input[type=file]').setInputFiles('src/assets/images/roster/captains.webp');
   await p.locator('.timed-cover').waitFor();
   await p.getByLabel('ลิงก์ YouTube').fill('https://youtu.be/demoGoal123');

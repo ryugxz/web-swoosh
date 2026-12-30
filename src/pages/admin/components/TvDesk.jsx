@@ -11,6 +11,11 @@ import '../../../styles/news.css';
 
 const blank={picture:null,segments:[],title:'',category:'Highlights',url:'',fixture:'',approved:false};
 const identity=(cup,game)=>JSON.stringify([cup,game]);
+function highlightTitle(category,game){
+  if(category!=='Highlights'||!game)return '';
+  const [home,away]=game.team.map(team=>team?.name?.trim());
+  return home&&away?`Highlights: ${home} - ${away}`:'';
+}
 export default function TvDesk({demo=false}){
   const {user}=useAuth();
   const client=useQueryClient();
@@ -22,10 +27,11 @@ export default function TvDesk({demo=false}){
   const desk=useQuery({queryKey:['tv-desk',demo?'demo':user?.id],queryFn:()=>tvCommand({action:'editor'}),gcTime:0,retry:false});
   const calendar=useQuery({...fixturesQuery,enabled:!!form});
   const games=(calendar.data||[]).filter(g=>hasScore(g)&&g.team.some(t=>t?._id===clubId)).reverse();
-  const game=games.find(g=>identity(g.cupId,g.matchId)===form?.fixture);
+  const findGame=fixture=>games.find(g=>identity(g.cupId,g.matchId)===fixture);
+  const game=findGame(form?.fixture);
   const video=form&&youtubeId(form.url);
   const timed=form?.category==='Highlights'&&!!game;
-  const valid=!busy&&video&&form.approved&&form.title.trim()&&!/youtu|https?:|www\./i.test(form.title)&&(!form.fixture||game);
+  const valid=!busy&&video&&form.approved&&form.title.trim()&&form.title.length<=100&&!/youtu|https?:|www\./i.test(form.title)&&(!form.fixture||game);
   const save=useMutation({mutationFn:tvCommand,onSuccess:async(_,cmd)=>{
     await Promise.all(['tv-desk','club-tv'].map(key=>client.invalidateQueries({queryKey:[key]})));
     setForm(null);setPreview(false);
@@ -35,7 +41,16 @@ export default function TvDesk({demo=false}){
     open(null);setMessage('');setPreview(false);save.reset();
     setForm(item?{...item,url:'https://youtu.be/'+item.video,fixture:item.game?identity(item.cup,item.game):'',approved:false}:blank);
   }
-  function update(change){setForm({...form,...change});setMessage('');save.reset();}
+  function update(change){
+    const next={...form,...change};
+    if('fixture' in change||'category' in change){
+      const title=form.title.trim();
+      if(!title||/^Highlights\s*:$/i.test(title)||title===highlightTitle(form.category,game)){
+        next.title=highlightTitle(next.category,findGame(next.fixture));
+      }
+    }
+    setForm(next);setMessage('');save.reset();
+  }
   async function review(mark=false){
     setBusy(true);
     try{
@@ -67,7 +82,8 @@ export default function TvDesk({demo=false}){
           referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>}
         <small>ตรวจการเล่นและสิทธิ์เผยแพร่ก่อนยืนยัน</small>
       </div>:<>
-        <label>ชื่อวิดีโอ<input maxLength={100} value={form.title} onChange={e=>update({title:e.target.value})}/></label>
+        <label>ชื่อวิดีโอ<input maxLength={100} placeholder={form.category==='Highlights'?'Highlights: ทีมเหย้า - ทีมเยือน':''} value={form.title} onChange={e=>update({title:e.target.value})}/></label>
+        {form.title.length>100&&<small role="alert">กรุณาย่อชื่อวิดีโอให้ไม่เกิน 100 ตัวอักษร</small>}
         <label>หมวดหมู่<select value={form.category} onChange={e=>{if(!form.segments.length||window.confirm('เปลี่ยนหมวดและล้างจังหวะ?'))update({category:e.target.value,segments:[]});}}>
           {categories.map(c=><option key={c}>{c}</option>)}</select></label>
         <label>ผูกกับนัดที่จบแล้ว<select value={form.fixture} onChange={e=>{if(!form.segments.length||window.confirm('เปลี่ยนนัดและล้างจังหวะ?'))update({fixture:e.target.value,segments:[]});}}>
