@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { useSquad } from '../hooks/queries/usePlayerQueries';
 import { getPositionGroup } from '../utils/playerPosition';
 import PlayerPortrait from '../components/ui/PlayerPortrait';
+import SquadTabs from '../components/SquadTabs';
 
 const positions = { GK: 'Goalkeeper', DEF: 'Defender', MID: 'Midfielder', FWD: 'Forward' };
 const filters = { All: 'All', GK: 'Goalkeepers', DEF: 'Defenders', MID: 'Midfielders', FWD: 'Forwards', spare: 'Reserves' };
@@ -43,6 +44,7 @@ export default function SquadSection({ full = false }) {
         {full ? <Link className="fc-textlink" to="/#squad-section">← First team</Link> :
           <Link className="fc-textlink" to="/squad">Full squad <ArrowUpRight/></Link>}
       </div>
+      {full && <SquadTabs/>}
       {full && <div className="fc-filters">
         {Object.entries(filters).map(([key, title]) =>
           <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{title}</button>)}

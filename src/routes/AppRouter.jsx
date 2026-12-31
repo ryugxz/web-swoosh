@@ -17,6 +17,8 @@ const MatchesPage = lazy(() => import('../pages/public/MatchesPage'));
 const NewsPage = lazy(() => import('../pages/public/NewsPage'));
 const TvPage = lazy(() => import('../pages/public/TvPage'));
 const TvDesk = lazy(() => import('../pages/admin/components/TvDesk'));
+const FormerDesk = lazy(() => import('../pages/admin/components/FormerDesk'));
+const FormerPlayers = lazy(() => import('../pages/public/FormerPlayers'));
 const NewsDesk = lazy(() => import('../pages/admin/components/NewsDesk'));
 const SeasonStatistics = lazy(() => import('../pages/public/SeasonStatistics'));
 const ResultReview = import.meta.env.DEV ? lazy(() => import('../../project/football/ResultReview')) : null;
@@ -43,6 +45,8 @@ function AppRouter() {
             <Route path="/statistics" element={<SeasonStatistics />} />
             {import.meta.env.DEV && <Route path="/matches/demo-result" element={<ResultReview />} />}
             <Route path="/squad" element={<SquadSection full />} />
+            <Route path="/squad/former" element={<FormerPlayers />} />
+            {import.meta.env.DEV && previewDatabase && <Route path="/demo/former-desk" element={<FormerDesk demo/>}/>}
             <Route path={ROUTES.PLAYER_PROFILE} element={<PlayerProfilePage />} />
             <Route path={ROUTES.LOGIN} element={<LoginPage />} />
             <Route path={ROUTES.REGISTER} element={<Navigate to="/#kit-section" replace />} />

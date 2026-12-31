@@ -1,5 +1,6 @@
 import { initCalendar } from './calendar-demo.mjs';
 import { initNews, newsCommand } from './news-demo.mjs';
+import { initFormer, formerCommand } from './former-demo.mjs';
 import {studioCommands} from './replay-studio.mjs';
 import { openDevDb } from './dev-db.mjs';
 import { initSeasons, executeSeasons } from './seasons-fixture.mjs';
@@ -26,6 +27,7 @@ export function installSeasons(server) {
         await initPlayerDemo(db);
         await initCalendar(db);
         await initNews(db);
+        await initFormer(db);
         const {seedAutoDemo}=await import('./ea-link-demo.mjs');
         await db.transaction(seedAutoDemo);
       } catch (error) { await db.close(); throw error; }
@@ -96,6 +98,7 @@ export function registerSeasonRoutes(server,connect){
       }
       if(cmd.action==='news')return res.end(JSON.stringify(await newsCommand(db,cmd.input)));
       if(cmd.action==='tv')return res.end(JSON.stringify(await newsCommand(db,cmd.input,undefined,true)));
+      if(cmd.action==='former')return res.end(JSON.stringify(await formerCommand(db,cmd.input)));
       res.end(JSON.stringify(cmd.action==='profile'
         ? await readPlayerDemo(db,cmd.player)
         : await executeSeasons(db,cmd)));

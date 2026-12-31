@@ -1,6 +1,9 @@
 import { OfficeMenu, OfficeOverview } from './components/Office';
 import NewsDesk from './components/NewsDesk';
 import TvDesk from './components/TvDesk';
+import FormerDesk from './components/FormerDesk';
+import {lazy,Suspense} from 'react';
+const ClubStudio=lazy(()=>import('./components/ClubStudio'));
 import { canAccessAdmin } from '../../services/adminAccess';
 import { summarizeOffice } from '../../services/adminOverview';
 import { reviewMatches } from '../../repositories/clubFeed';
@@ -63,13 +66,15 @@ const NOTIFICATION_FORM_INITIAL_STATE = {
 };
 
 const sections = {
+  studio:'Club Studio',
   dashboard: 'Overview', players: 'Players', matches: 'Matches', honours: 'Honours',
   ...(import.meta.env.DEV || import.meta.env.VITE_FOOTBALL_PROFILES==='true' ? {seasons:'Seasons & competitions'} : {}),
   products: 'Products', orders: 'Orders', users: 'Members & access', notifications: 'Notifications', news:'News',tv:'SWOOSH TV',
 };
 
-async function fetchSection(section) {
+async function fetchSection(section,signal) {
   switch (section) {
+    case 'studio': return (await import('../../services/studioData')).studioData(signal);
     case 'tv':
     case 'news': return {};
     case 'dashboard': {
@@ -104,9 +109,9 @@ function AdminDashboardPage() {
   const [busy, setBusy] = useState(false);
   const { data, error: queryError, isLoading: loading, isFetching, refetch } = useQuery({
     queryKey: ['admin', account.id, activeSection],
-    gcTime: 0, staleTime: 0,
+    gcTime: 0, staleTime: activeSection==='studio'?Infinity:0,
     refetchInterval: activeSection === 'matches' ? 30000 : false,
-    queryFn: () => fetchSection(activeSection),
+    queryFn: ({signal}) => fetchSection(activeSection,signal),
   });
   const { players = [], products = [], orders = [], users = [] } = data ?? {};
   const members = users.filter(u => [u.email, u.username, u.display_name].join(' ').toLowerCase().includes(memberSearch.trim().toLowerCase()));
@@ -127,7 +132,10 @@ function AdminDashboardPage() {
   }
   const loadAdminData = async () => {
     setError('');
-    if (activeSection === 'players') client.invalidateQueries({ queryKey: ['squad'] });
+    if (activeSection === 'players') {
+      client.invalidateQueries({ queryKey: ['squad'] });
+      client.invalidateQueries({ queryKey: ['former'] });
+    }
     const result = await refetch();
     if (!result.error) setNotificationMessage('Changes saved.');
   };
@@ -548,6 +556,7 @@ function AdminDashboardPage() {
         {activeSection === 'dashboard' && <OfficeOverview data={data} navigate={key=>setActiveSection(key,key==='matches')} sections={sections}/>}
         {activeSection === 'news' && <NewsDesk/>}
         {activeSection === 'tv' && <TvDesk/>}
+        {activeSection === 'studio' && <Suspense fallback={<LoadingSpinner/>}><ClubStudio data={data}/></Suspense>}
 
         {activeSection === 'seasons' && <Seasons data={data} busy={busy || isFetching} submit={command=>save(async()=>{
           const changed=await manageSeasons(command);
@@ -556,6 +565,7 @@ function AdminDashboardPage() {
         })}/>}
         {activeSection === 'players' && (
           <div className="space-y-8">
+            <FormerDesk/>
             <button className="office-add" onClick={() => {
               resetPlayerForm();
               setEditor(editor === 'players' ? '' : 'players');

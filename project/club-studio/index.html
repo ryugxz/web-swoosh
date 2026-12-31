@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SWOOSH · Club studio</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><span><img src="/src/assets/images/logo-swoosh.png" alt=""></span><div>SWOOSH<small>FOOTBALL CLUB</small></div></div>
+  <nav aria-label="ต้นแบบ"><a href="#social"><b>10</b> Social Studio</a><a href="#lineup"><b>11</b> Lineups</a><a href="#recruit"><b>11</b> Recruitment</a></nav>
+  <span class="demo">DEV &nbsp; / &nbsp; ข้อมูลจำลอง</span>
+</div></header>
+<main class="wrap">
+  <div class="heading"><div><h1></h1><p id="subtitle"></p></div>
+    <button class="gold" id="primary"></button>
+  </div>
+  <div class="layout">
+    <section class="stage" aria-label="ตัวอย่าง">
+      <div class="meta"><span id="tag"></span><span id="dimensions"></span></div>
+      <div class="art"><canvas width="1080" height="1350" aria-label="ภาพสำหรับโพสต์"></canvas>
+        <div id="pitch" hidden><svg viewBox="0 0 600 620" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M20 15H580V605H20Z M20 310H580 M141 15V113H459V15 M230 15V52H370V15 M141 605V507H459V605 M230 605V568H370V605 M244 113Q300 181 356 113 M244 507Q300 439 356 507"/>
+            <circle cx="300" cy="310" r="67"/><circle cx="300" cy="310" r="3" fill="currentColor"/>
+          </g></svg><div id="players"></div></div>
+      </div>
+    </section>
+    <aside>
+      <fieldset id="artwork"><legend>สไตล์ภาพ</legend><div id="designs" class="options"></div></fieldset>
+      <section id="social">
+        <h2>ออกแบบโพสต์</h2>
+        <label>นัดแข่งขัน<select class="game"></select></label>
+        <fieldset><legend>ประเภทโพสต์</legend><div id="types" class="options"></div></fieldset>
+        <label>ข้อความบนภาพ<input id="headline" maxlength="32"></label>
+      </section>
+      <section id="background">
+        <fieldset><legend>ภาพพื้นหลัง</legend><div class="photos">
+          <button data-photo="hero" aria-label="ภาพทีมชุดหนึ่ง"><img src="/src/assets/images/roster/hero.webp" alt=""></button>
+          <button data-photo="captains" aria-label="ภาพทีมชุดสอง"><img src="/src/assets/images/roster/captains.webp" alt=""></button>
+          <button id="upload">+ ใช้ภาพเอง</button><input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp">
+        </div></fieldset>
+      </section>
+      <section id="recruit" hidden>
+        <h2>ประกาศหาผู้เล่น</h2>
+        <fieldset><legend>ตำแหน่งที่เปิดรับ · เลือกได้หลายตำแหน่ง</legend><div id="roles" class="options"></div></fieldset>
+        <label>เวลาซ้อมและแข่ง<input id="hours" maxlength="42" value="จันทร์ – พฤหัสบดี  /  21.30 – 23.30 น."></label>
+        <label>รายละเอียดเพิ่มเติม<textarea id="details" rows="3" maxlength="300">เล่นเป็นทีม สื่อสารผ่าน Discord ได้ สนใจทัก Fanpage พร้อมตำแหน่งที่ถนัดและคลิปการเล่น</textarea></label>
+        <p>ผู้สนใจติดต่อทาง Fanpage โดยตรง ไม่ต้องสร้างบัญชีบนเว็บ</p>
+      </section>
+      <section id="output">
+        <fieldset><legend>ขนาดภาพ</legend><div id="sizes" class="options"></div></fieldset>
+        <div class="between"><label for="caption">แคปชัน</label><button id="copy">คัดลอก</button></div>
+        <textarea id="caption" rows="4"></textarea>
+        <small>แก้ไขแคปชันได้เอง · ดาวน์โหลดเพื่อโพสต์ด้วยตัวเอง</small>
+      </section>
+      <section id="lineup" hidden>
+        <h2>จัดตัวจริง</h2>
+        <label>นัดแข่งขัน<select class="game"></select></label>
+        <fieldset><legend>แผนการเล่น</legend><div id="formations" class="options"></div></fieldset>
+        <div class="between"><strong id="selected"></strong><button id="reset">คืนค่าเดิม</button></div>
+        <p>แตะตำแหน่งบนสนาม แล้วเลือกผู้เล่นด้านล่างเพื่อสลับตัว</p>
+        <div id="roster"></div>
+        <button id="vacancy">ทำประกาศหาตำแหน่งนี้ →</button>
+      </section>
+    </aside>
+  </div>
+  <p id="message" role="status"></p>
+  <footer>SWOOSH FC &nbsp; / &nbsp; ตัวอย่างในเครื่อง · รีเฟรชเพื่อเริ่มใหม่ · ไม่มีการบันทึกหรือเผยแพร่</footer>
+</main>
+<script type="module" src="./demo.js"></script>
+</body></html>
