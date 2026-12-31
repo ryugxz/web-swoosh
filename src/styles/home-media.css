@@ -1,0 +1,90 @@
+@media (prefers-reduced-motion:no-preference){
+  .dock .fc-textlink{transition:color .2s ease}
+  .dock .fc-textlink svg{transition:transform .2s ease}
+  .dock .fc-textlink:is(:hover,:focus-visible) svg{transform:translate(2px,-2px)}
+  .dock .fc-textlink:active svg{transform:translateY(2px)}
+}
+.mast,.dock,.dock nav,.feed-choices,.feed-controls,.feed-media h2{display:flex;align-items:center;gap:28px}
+.mast,.dock{background:#0c0c0b;padding:0 var(--gutter);font:bold 14px Arial;border-bottom:var(--line)}
+.mast{height:82px}
+.mast .fc-brand,.dock .fc-textlink{margin-right:auto}
+.dock{position:sticky;top:0;height:54px;z-index:40;background:#191814}
+.dock .fc-brand span{width:22px;height:32px}
+.dock:not(.pinned) .fc-brand{display:none}
+.dock .fc-brand strong,.mobileMenu{display:none}
+.dock .fc-textlink{margin:0 0 0 auto;color:var(--champagne)}
+.dock nav>div{position:relative}
+.dock nav button,.dock nav>a,.drop a{line-height:48px}
+.dock button[aria-expanded=true],.dock button:hover,.dock a:hover,.mast a:hover{color:var(--champagne)}
+.drop{position:absolute;top:100%;left:-18px;min-width:210px;background:#191814;border-top:2px solid var(--champagne);box-shadow:0 14px 28px #0006}
+.drop a{display:block;padding:0 18px;border-bottom:var(--line)}
+.feed-media{position:relative;padding:clamp(40px,4vw,76px) var(--gutter)}
+.feed-press{background:#f2efe6;color:#161411}
+.feed-media h2,.kit-copy h2{font:normal clamp(40px,4.2vw,84px)/1.1 Georgia;letter-spacing:-.05em}
+.feed-media h2,.feed-choices{justify-content:center;gap:.24em}
+.feed-media h2:before,.feed-media h2:after{content:"";margin:0 10px;width:5vw;border-top:1px solid #b69450}
+.feed-media i,.kit-copy i{color:var(--champagne)}
+.feed-press i,.feed-press .fc-textlink{color:#865d16}
+.feed-choices{margin:24px auto;gap:8px}
+.feed-choices button,.feed-controls button{border:1px solid #85775670;padding:0 16px;min-height:44px;font:bold 14px Arial}
+.feed-choices [aria-pressed=true],.feed-choices button:hover{background:#171611;color:#fff}
+.feed-stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feed-stories a{position:relative;text-align:left;overflow:hidden}
+.feed-artwork{display:block;aspect-ratio:16/9;transition:transform .35s}
+.feed-stories a:hover .feed-artwork{transform:scale(1.045)}
+.feed-press .feed-artwork:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#08060444 45%,#080604fa)}
+.feed-copy{display:grid;gap:6px;padding:18px;line-height:1.45;position:relative}
+.feed-copy small{font:bold 10px Arial;letter-spacing:1.5px;text-transform:uppercase;color:#86601c}
+.feed-press .feed-copy{position:absolute;bottom:0;color:white}
+.feed-press small{color:#ecc77d}
+.feed-media .fc-textlink{display:flex;width:fit-content;margin:30px auto 0}
+.feed-movie{background:radial-gradient(ellipse at 70% 120%,#3d3222,transparent 75%),#12110f}
+.feed-controls{gap:8px;justify-content:flex-end;margin:0 0 14px}
+.feed-controls button{font-size:21px;color:var(--champagne)}
+.feed-controls button:hover{background:#443722}
+.feed-movie .feed-stories{display:flex;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.feed-movie .feed-stories a{flex:0 0 calc(25% - 12px);display:flex;flex-direction:column;background:#f2efe6;color:#151412;scroll-snap-align:start}
+.feed-movie .feed-artwork{position:relative;width:100%}
+.feed-movie b{position:absolute;bottom:0;left:0;padding:16px;background:#dbb973}
+.feed-movie b:before{content:"";display:block;border:7px solid transparent;border-left:11px solid black;border-right:0}
+#kit-section{position:relative;margin:5vw var(--gutter);background:#160f0b;aspect-ratio:2/1;container-type:inline-size}
+.kit-photo{position:absolute;inset:0;background:url(../../project/home-media/kit-26.png) center top/cover}
+.kit-copy{position:absolute;right:4%;width:36%;top:43%;transform:translateY(-50%);text-align:center}
+.kit-copy img{width:14cqw;margin:-2cqw auto -1cqw}
+@font-face{font-family:KitDisplay;src:local("Impact");font-weight:700}
+.kit-copy h2{font:700 7.2cqw/1.04 KitDisplay,"Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.kit-copy h2 span{display:block;font-size:6cqw;color:var(--champagne);word-spacing:.06em}
+.kit-copy p{margin-top:1.5cqw;font:bold 2.3cqw Arial;letter-spacing:.14em}
+#kit-section .fc-action{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);min-width:26%;justify-content:center}
+@media(max-width:1000px){
+.feed-stories{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feed-movie .feed-stories a{flex-basis:40%}
+.feed-copy{font-size:14px;padding:12px}
+.dock,.dock nav{gap:18px}
+}
+@media(max-width:760px){
+.mast,.dock nav[data-open=false]{display:none}
+.mobileMenu{display:block}
+.dock nav{position:absolute;top:100%;left:0;right:0;display:block;background:#191814;padding:10px 6vw;max-height:80vh;overflow:auto}
+.dock nav a,.dock nav button{display:block;width:100%;text-align:left;border-bottom:var(--line)}
+.drop{position:static;box-shadow:none}
+.feed-stories{grid-template-columns:1fr}
+.feed-movie .feed-stories a{flex-basis:84%}
+.feed-choices button{font-size:12px;padding:0 8px}
+.feed-controls{margin-top:18px}
+#kit-section{margin:0;aspect-ratio:auto;text-align:center;padding-bottom:32px}
+.kit-photo{position:relative;aspect-ratio:1.12;background-position:6% top;mask-image:linear-gradient(black 75%,transparent)}
+.kit-copy{position:relative;inset:auto;transform:none;width:100%;margin:-6vw auto 22px}
+.kit-copy img{display:none}
+.kit-copy h2{font-size:13vw}
+.kit-copy h2 span{font-size:10vw}
+.kit-copy p{font-size:16px;margin-top:12px}
+#kit-section .fc-action{position:static;transform:none;margin:auto}
+}
+#kit-section,#league-section,#connect-section,#honours-section{scroll-margin-top:62px}
+.dock button,.mast button,.feed-media button{cursor:pointer}
+.feed-stories a{min-width:0;overflow-wrap:anywhere}
+.feed-artwork .news-photo{height:100%;width:100%}
+.feed-artwork .news-photo[data-cover=captains]{background-position:80% center}
+.feed-copy strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dock [aria-current=page]{color:var(--champagne)}

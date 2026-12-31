@@ -1,6 +1,6 @@
 {
   "phase": 11,
-  "updated": "2026-12-31T02:38:33.955Z",
+  "updated": "2026-12-31T05:02:26.118Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,15 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 2,
+      "by": "Codex",
+      "title": "Club Studio และต้นแบบ Home กับเมนูย่อ",
+      "file": "club-studio.md",
+      "status": "done",
+      "note": "Dev เลือกแผนร่วมกัน 29 แบบใน Starting XI และ Lineups แสดงโลโก้คู่แข่งและจัดชื่อสำรอง ตรวจ Chrome 4 ขนาดด้วยข้อมูลจำลองและ build ผ่าน ต้นแบบ project/home-media ปรับโลโก้เมื่อเลื่อน เมนูย่อย และภาพชุดเหย้าให้มองกล้อง ทดสอบเลื่อนจาก Club Kit และโหมดลดการเคลื่อนไหวผ่าน 4 ขนาด",
+      "next": "Ryu ผ่านแบบและอนุมัติ Git ทั้งสองสาขา เชื่อมหน้าแรกกับข่าวและวิดีโอสาธารณะ ตรวจ scripts/home-release-browser.mjs ผ่าน รอตรวจเว็บหลังปล่อยและโลโก้ FT ในบัญชีจริง"
+    },
     {
       "team": 2,
       "by": "Codex",

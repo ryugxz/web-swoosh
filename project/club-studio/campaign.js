@@ -34,6 +34,8 @@ export function campaign({ctx,game,kind,title,image,crest,teamLogo,formation,row
     fade(0,0,920,top+135,false,'#070704ff','#07070400');
     fade(0,top-145,1080,280,true,'#10100e00',black);
     type('S W O O S H    /    '+formation,57,76,29,495,gold);
+    ctx.save();ctx.translate(956,82);ctx.scale(.68,.68);
+    teamLogo(teams[0],-87,0);teamLogo(teams[1],87,0);ctx.restore();
     type(title.toUpperCase(),48,top-75,Math.min(144,top-144),473,cream,'left','900');
     type(teams.join('   /   ').toUpperCase(),57,top-16,34,870);
     const y=top+28,d=footer-y-24;
@@ -48,7 +50,7 @@ export function campaign({ctx,game,kind,title,image,crest,teamLogo,formation,row
       const p=squad[n++];
       const x=58+964*(col+.5)/row.length;
       const cy=y+d*(i+.5)/rows.length;
-      const k=Math.min(1.2,d/rows.length/154);
+      const k=Math.min(1.2,d/rows.length/154,964/row.length/182);
       ctx.save();ctx.translate(x,cy);ctx.scale(k,k);
       ctx.fillStyle=pos==='GK'?cream:gold;
       ctx.fill(new Path2D('M-15 -61 Q0 -46 15 -61 L39 -52 L55 -25 L37 -14 L30 -24 V22 H-30 V-24 L-37 -14 L-55 -25 L-39 -52 Z'));

@@ -1,3 +1,4 @@
+import HomeMedia from '../../sections/HomeMedia';
 import HomeMatches from '../../sections/HomeMatches';
 import { useSquad } from '../../hooks/queries/usePlayerQueries';
 import SquadSection from '../../sections/SquadSection';
@@ -27,8 +28,9 @@ export default function HomePage() {
         </div>
       </section>
       <HomeMatches />
-      <SquadSection />
+      <HomeMedia />
       <KitSection />
+      <SquadSection />
       <HonoursSection />
       <LeagueSection />
       <ConnectSection />

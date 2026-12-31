@@ -7,7 +7,7 @@
 <body>
 <header><div class="wrap bar">
   <div class="brand"><span><img src="/src/assets/images/logo-swoosh.png" alt=""></span><div>SWOOSH<small>FOOTBALL CLUB</small></div></div>
-  <nav aria-label="ต้นแบบ"><a href="#social"><b>10</b> Social Studio</a><a href="#lineup"><b>11</b> Lineups</a><a href="#recruit"><b>11</b> Recruitment</a></nav>
+  <nav aria-label="ต้นแบบ"><a href="#social">Social Studio</a><a href="#lineup">Lineups</a><a href="#recruit">Recruitment</a></nav>
   <span class="demo">DEV &nbsp; / &nbsp; ข้อมูลจำลอง</span>
 </div></header>
 <main class="wrap">
@@ -31,6 +31,14 @@
         <h2>ออกแบบโพสต์</h2>
         <label>นัดแข่งขัน<select class="game"></select></label>
         <fieldset><legend>ประเภทโพสต์</legend><div id="types" class="options"></div></fieldset>
+        <section id="xiControls" hidden>
+          <label>Formation<select id="xiFormation"></select></label>
+          <details open><summary>ตัวจริง 11 คน · เลือกเพื่อสลับตัว</summary><div id="xiPlayers"></div></details>
+          <details><summary>ตัวสำรองบนภาพ SWOOSH</summary><div id="bench"></div></details>
+        </section>
+        <details><summary>โลโก้คู่แข่ง · <span id="badgeStatus"></span></summary>
+          <label>เลือกรูปสำหรับนัดนี้<input id="badgeFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        </details>
         <label>ข้อความบนภาพ<input id="headline" maxlength="32"></label>
       </section>
       <section id="background">
@@ -56,7 +64,7 @@
       <section id="lineup" hidden>
         <h2>จัดตัวจริง</h2>
         <label>นัดแข่งขัน<select class="game"></select></label>
-        <fieldset><legend>แผนการเล่น</legend><div id="formations" class="options"></div></fieldset>
+        <label>Formation<select id="formations"></select></label>
         <div class="between"><strong id="selected"></strong><button id="reset">คืนค่าเดิม</button></div>
         <p>แตะตำแหน่งบนสนาม แล้วเลือกผู้เล่นด้านล่างเพื่อสลับตัว</p>
         <div id="roster"></div>

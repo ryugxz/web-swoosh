@@ -7,7 +7,7 @@ try{
   p.on('pageerror',e=>errors.push(e.message));
   p.on('response',r=>{if(r.status()>=400)errors.push(new URL(r.url()).pathname);});
   p.setDefaultTimeout(7000);
-  const url='http://127.0.0.1:5279/project/club-studio/';
+  const url=(process.env.STUDIO_ORIGIN||'http://127.0.0.1:5279')+'/project/club-studio/';
   const click=s=>p.locator(s).click();
   const go=async view=>{
     await click('nav a[href="#'+view+'"]');
@@ -34,8 +34,32 @@ try{
     }
     console.log(width,'OK');
   }
+  await go('social');
+  await p.selectOption('#social .game','1');
+  assert.match(await p.textContent('#badgeStatus'),/ชื่อย่อ/);
+  await p.setInputFiles('#badgeFile','src/assets/images/logo-swoosh.png');
+  await p.waitForFunction(()=>document.querySelector('#badgeStatus').textContent==='มีรูปแล้ว');
+  await p.selectOption('#social .game','0');
   await go('lineup');
-  await click('[data-value="4-2-3-1"]');
+  const names=await p.locator('#formations option').allTextContents();
+  assert.equal(new Set(names).size,29);
+  assert.deepEqual(await p.locator('#xiFormation option').allTextContents(),names);
+  for(const name of names){
+    await p.selectOption('#formations',name);
+    const cards=await p.locator('#players button').evaluateAll(nodes=>nodes.map(n=>{
+      const {x,y,right,bottom}=n.getBoundingClientRect();
+      return {x,y,right,bottom,role:n.getAttribute('aria-label')};
+    }));
+    assert.equal(cards.length,11);
+    assert.equal(new Set(cards.map(c=>c.role.split(' ')[1])).size,11);
+    assert.match(cards[10].role,/^GK /);
+    const rows=Object.values(Object.groupBy(cards,c=>c.y)).reverse().slice(1);
+    assert.equal(rows.map(r=>r.length).join('-'),name.split('(')[0]);
+    for(const [i,a] of cards.entries())for(const b of cards.slice(i+1)){
+      assert(a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y,name+' overlap');
+    }
+  }
+  await p.selectOption('#formations','4-2-3-1');
   await click('#players button:first-child');
   await p.locator('#roster button').filter({hasText:'Jet'}).click();
   assert.match(await p.locator('#selected').innerText(),/Jet/);
@@ -48,6 +72,9 @@ try{
   await p.locator('#social').waitFor();
   assert.match(await p.inputValue('#caption'),/Jet/);
   await p.setViewportSize({width:1280,height:950});
+  await p.selectOption('#xiFormation','4-1-2-1-2(2)');
+  assert.equal(await p.locator('#xiPlayers select').count(),11);
+  await p.selectOption('#xiFormation','4-2-3-1');
   for(const kind of ['xi','result','day','trial']){
     if(kind==='trial')await go('recruit');
     else await click('[data-value="'+kind+'"]');

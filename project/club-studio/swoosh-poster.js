@@ -24,13 +24,13 @@ export function swooshPoster({ctx,game,kind,title,pic,teamLogo,sheets,formation,
   const xi=kind==='xi',result=kind==='result',trial=kind==='trial';
   const box=(x,y,w,d,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,d);};
   // วัดความสูงตัวพิมพ์จริงก่อนจัดบรรทัด เพื่อรองรับฟอนต์สำรองบนมือถือ
-  function label(str,x,y,width,height,color=white,align='center',stretch=false){
-    const value=String(str).toUpperCase();
+  function label(str,x,y,width,height,color=white,align='center',stretch=false,exact=false){
+    const value=exact?String(str):String(str).toUpperCase();
     if(!value)return;
     ctx.save();
-    ctx.font='bold 120px Arial, sans-serif';
+    ctx.font='bold 120px "Arial Narrow", Arial, Tahoma, sans-serif';
     const metrics=ctx.measureText(value),sy=height/ctx.measureText('H').actualBoundingBoxAscent;
-    const sx=Math.min(stretch?Infinity:sy*.55,width/metrics.width);
+    const sx=Math.min(stretch?Infinity:sy,width/metrics.width);
     ctx.translate(x,y+height);ctx.scale(sx,sy);
     ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(value,0,0);
     ctx.restore();
@@ -50,7 +50,9 @@ export function swooshPoster({ctx,game,kind,title,pic,teamLogo,sheets,formation,
   if(xi){
     fade(0,0,1080,h,'#0b0b0a','#88764f');
     ctx.globalAlpha=.11;photo(0,0,1080,h);ctx.globalAlpha=1;
-    const top=h*.181,step=(h*.87-top)/3;
+    const bench=squad.slice(11),rows=Math.ceil(bench.length/3);
+    const gap=Math.min(42,(h*.32-65)/Math.max(rows,1));
+    const bottom=h-32-rows*gap,top=h*.181,step=(bottom-55-top)/3;
     badge(teams[0],99,top*.48,90);
     badge(teams[1],981,top*.48,90);
     if(title.toUpperCase()==='STARTING XI'){
@@ -68,15 +70,18 @@ export function swooshPoster({ctx,game,kind,title,pic,teamLogo,sheets,formation,
       fade(x,y+d*.46,234,d*.54,'#58422100','#2b2110');
       box(x,y+d-53,234,53,'#9c834ae6');
       label(num,x+26,y+d-37,36,21,black);
-      label(name,x+54,y+d-41,168,29,white,'left');
+      label(name,x+54,y+d-41,168,23,white,'left',false,true);
     });
     const end=top+step*2+18;
     box(798,end,234,step-25,gold);
     label('MATCHDAY',915,end+step*.19,194,27,black);
     label(md,915,end+step*.36,170,step*.31);
     label(time+' ICT',915,end+step*.74,194,23,black);
-    label('SUBSTITUTES',540,h*.897,450,26,sand);
-    label(squad.slice(11).map(p=>p.name).join('   /   '),540,h*.941,990,32);
+    if(rows)label('SUBSTITUTES',540,bottom-39,450,21,sand);
+    bench.forEach((p,i)=>{
+      const col=i%3,row=Math.floor(i/3),count=Math.min(3,bench.length-row*3);
+      label(p.name,540+(col-(count-1)/2)*330,bottom+row*gap,305,Math.min(23,gap*.57),white,'center',false,true);
+    });
   }else if(result){
     const y=h*.155;
     ctx.globalAlpha=.07;

@@ -12,9 +12,13 @@ export function studioInputs(calendar,players,now=Date.now()){
     m.team.some(t=>t._id===clubId)&&Number.isFinite(Date.parse(m.kickOff)));
   const ordered=[...fixtures.filter(m=>Date.parse(m.kickOff)>=now),
     ...fixtures.filter(m=>Date.parse(m.kickOff)<now).reverse()];
+  const opponentLogo=m=>{
+    const logo=m.team.find(t=>t._id!==clubId)?.logo;
+    return logo?'https://api.ftleagues.com/api/images/clubs/50x50_'+encodeURIComponent(logo):null;
+  };
   const games=ordered.map(m=>({
     league:m.tnm?.fullName||'SWOOSH',season:m.season||'',md:m.matchDay,
-    teams:m.team.map(t=>t.name),club:m.team.findIndex(t=>t._id===clubId),
+    opponentLogo:opponentLogo(m),teams:m.team.map(t=>t.name),club:m.team.findIndex(t=>t._id===clubId),
     date:format(m.kickOff,{day:'2-digit',month:'short',year:'numeric'}).toUpperCase(),
     time:format(m.kickOff,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),
     score:hasScore(m)&&Date.parse(m.kickOff)<=now?m.fullTime:null

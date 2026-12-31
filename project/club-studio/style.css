@@ -49,6 +49,9 @@ legend{padding:0;margin-bottom:7px}
 #roles{grid-template-columns:repeat(5,1fr)}
 #pitch{position:relative;width:100%;aspect-ratio:600/620;background:repeating-linear-gradient(#20382e,#20382e 10%,#1c3229 10%,#1c3229 20%);color:#d5e9cf5c}
 #pitch>svg{position:absolute;width:100%;height:100%}
+#pitch{min-height:390px;container-type:inline-size}
+#players .player{grid-template-columns:minmax(0,1fr)}
+#players .player svg{width:clamp(32px,9cqw,58px)}
 .player{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:23%;display:grid;place-items:center;gap:2px}
 .player svg{width:clamp(38px,4vw,58px);filter:drop-shadow(0 3px 3px #0006)}
 .player span{padding:3px 6px;background:#0b0c0b;font-size:clamp(11px,1vw,14px);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -78,3 +81,12 @@ nav a{font-size:13px;gap:4px}nav b{display:none}.brand{font-size:18px}.brand sma
 canvas{max-height:48vh}.options button{font-size:13px}#pitch{aspect-ratio:3/4}.player span{padding:2px 3px}
 input,select,textarea{font-size:16px}.player svg{width:36px}
 }
+
+#xiPlayers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 12px}
+#xiPlayers label{min-width:0}
+#xiControls{padding:16px;border:1px solid #574831;margin-bottom:18px}
+summary{cursor:pointer;color:#e4c27d;padding-bottom:12px}
+#badgeStatus{font-size:13px;color:#ddd}
+
+#bench label{overflow-wrap:anywhere}
+#bench input{display:inline;width:20px;min-height:20px;margin:6px;vertical-align:middle}

@@ -8,7 +8,7 @@ export default function MainLayout() {
   const { pathname, hash, key } = useLocation();
   useLayoutEffect(() => {
     const target = hash && document.getElementById(hash.slice(1));
-    if (target) target.scrollIntoView();
+    if (target) target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     else window.scrollTo(0, 0);
   }, [pathname, hash, key]);
 
