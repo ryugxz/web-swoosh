@@ -30,7 +30,7 @@ function Metrics({totals, fields}) {
     {Object.entries(fields).map(([key,label]) => {
       const [a,b] = totals.map(t=>t[key]);
       if (![a,b].every(Number.isFinite)) return null;
-      return <div key={key}><b data-lead={a>b}>{a}</b><span>{label}</span><b data-lead={b>a}>{b}</b></div>;
+      return <div key={key} style={a+b>0?{'--share':(100*a/(a+b))+'%'}:undefined}><b data-lead={a>b}>{a}</b><span>{label}</span><b data-lead={b>a}>{b}</b></div>;
     })}
   </div>;
 }
@@ -44,9 +44,9 @@ function Performance({match,previous}) {
       {match.team.map((t,i)=><div key={i}>
         <Team team={t}/>
         <div className="mp-form">{totals[i].form.map((r,j)=><span key={j} data-result={r}>{r}</span>)}</div>
-        <small>Last five · Latest right</small>
+        <small>{totals[i].played?'Last five · Latest right':'No results yet'}</small>
       </div>)}
-      <Metrics totals={totals} fields={{wins:'Won',draws:'Drawn',losses:'Lost',scored:'Goals scored',against:'Goals conceded'}}/>
+      {totals.every(t=>t.played>0)&&<Metrics totals={totals} fields={{wins:'Won',draws:'Drawn',losses:'Lost',scored:'Goals scored',against:'Goals conceded'}}/>}
     </div>
   </section>;
 }
@@ -79,7 +79,7 @@ function Standings({match,table}) {
   </section>;
 }
 
-export function Fixture({match,previous,round}) {
+function Fixture({match,previous,round}) {
   const opponent = match.team.find(t=>t?._id!==clubId);
   const meetings = previous.filter(g=>match.team.every(t=>t?._id && g.team.some(other=>other?._id===t._id)));
   const history = record({_id:clubId}, meetings);
@@ -87,15 +87,15 @@ export function Fixture({match,previous,round}) {
     <div>
       <section>
         <h2>Head <i>to head</i></h2>
-        <p>SWOOSH U18 vs {opponent?.name || 'TBC'} · This competition</p>
+        <p>{match.team.find(t=>t?._id===clubId)?.name || 'SWOOSH'} vs {opponent?.name || 'TBC'} · This competition</p>
         <div className="mp-history">{Object.entries({played:'Played',wins:'Won',losses:'Lost',draws:'Drawn'}).map(([key,label])=>
           <div key={key}><b>{history[key]}</b>{label}</div>)}</div>
-        {meetings.length > 0 && <Scores round={meetings}/>}
+        {meetings.length ? <Scores round={meetings}/> : <p>No previous meetings recorded in this competition.</p>}
       </section>
       <Performance match={match} previous={previous}/>
       <section className="mp-round"><h2>Matchday <i>{match.matchDay}</i></h2><p>Other fixtures · Bangkok time</p><div tabIndex={0} aria-label="Other fixtures" className="mp-scroll"><Scores round={round}/></div></section>
     </div>
-    <Standings match={match} table={matchTable(match)}/>
+
   </div>;
 }
 
@@ -146,100 +146,90 @@ function ranks(lineup) {
   return [[keeper],...parts.map(n=>outfield.splice(0,n))];
 }
 
-function Formation({match,lineups,squad,active,choose}) {
-  const halves=match.team.map((_,i)=>ranks(lineups[i]));
-  if (!halves.some(rows=>rows.length)) return null;
-  return <div className="mp-field">
-    <svg viewBox="0 0 400 540" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
- <path d="M8 8H392V532H8Z M8 270H392M85 8V84H315V8M145 8V39H255V8M85 532V456H315V532M145 532V501H255V532 M165 84Q200 119 235 84M165 456Q200 421 235 456"/>
- <circle cx="200" cy="270" r="50"/><circle cx="200" cy="270" r="3"/></svg>
-    {halves.map((rows,i)=><div className="mp-half" data-club={match.team[i]?._id===clubId} key={i}>
-      {!rows.length && <small>Formation unavailable</small>}
-      {rows.map((row,j)=><div key={j}>{row.map((p,k)=>
-        <button key={k} title={p.playername} aria-label={p.playername+' '+(p.number??p.pos)}
-          aria-pressed={active===p} onClick={()=>choose(i,p)}>
-          {match.team[i]?._id===clubId && <PlayerPortrait player={portraitFor(p,match.team[i],squad)}/>}
-          <b>{p.number??(p.pos||'—')}</b>
-        </button>)}</div>)}
-    </div>)}
+function Formation({team,lineup,squad,active,choose,played,reverse}) {
+  const rows=ranks(lineup);
+  return <div className="board" data-club={team?._id===clubId}>
+    <svg viewBox="0 0 1000 340" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#102b21" d="M0 320H1000V340H0Z"/>
+      <path fill="#24543b" d="M150 2H850L1000 320H0Z"/>
+      <g fill="none" stroke="#ecffe1" strokeWidth="3" opacity=".85">
+        <path d="M500 2V320M119 68H257L196 218H48M881 68H743L804 218H952M98 112H154L129 171H70M902 112H846L871 171H930"/>
+        <ellipse cx="500" cy="142" rx="61" ry="43"/>
+      </g>
+    </svg>
+    {!rows.length&&<strong>{played?'Formation unavailable':'รอประกาศรายชื่อผู้เล่น'}</strong>}
+    {rows.map((row,i)=>row.map((p,j)=>{
+      const y=(j+.5)/row.length;
+      const x=(i/Math.max(1,rows.length-1)-.5)*(.68+.14*y);
+      return <button key={i+'-'+j} data-shirt={p.number} style={{left:(50+(reverse?-x:x)*100)+'%',top:(y*94)+'%'}}
+        title={p.playername} aria-label={p.playername+' '+(p.number??p.pos)} aria-pressed={active===p} onClick={()=>choose(p)}>
+        {(p.photo||team?._id===clubId)&&<PlayerPortrait player={portraitFor(p,team,squad)}/>}
+        <b>{p.number??p.pos}</b>
+        {+p.goals>0&&<em>⚽{p.goals>1?p.goals:''}</em>}
+      </button>;
+    }))}
   </div>;
 }
 
-function Sidebar({match,stats,round,lineups,loading,failed}) {
-  const {data:squad=[]} = useSquad();
-  const table=matchTable(match);
-  const [tab,setTab]=useState('Lineups');
-  const visibleTab=tab==='Table' && !table ? 'Lineups' : tab;
-  const [side,setSide] = useState(match.team.findIndex(t=>t?._id===clubId));
-  const players = ordered(stats?.squads?.[side] ?? []);
-  const lineup=lineups[side];
+function Lineups({match,stats,lineups,played}){
+  const {data:squad=[]}=useSquad();
+  const [side,setSide]=useState(Math.max(0,match.team.findIndex(t=>t?._id===clubId)));
   const [picked,setPicked]=useState(null);
-  const roster=lineup ? [...lineup.starters,...lineup.subs] : players;
-  const active=roster.find(p=>p.playername===picked) ?? roster[0];
-  function choose(i,p) {
-    setSide(i);
-    setPicked(p?.playername);
-  }
-  const renderPlayer=(p,i)=><LineupPlayer key={i} p={p} selected={active===p} onSelect={()=>choose(side,p)} team={match.team[side]} squad={squad}/>;
-  return <section className="mp-panel">
-    <div className="mp-switch">
-      {['Lineups','Scores',...(table?['Table']:[])].map(label=>
-        <button key={label} aria-pressed={visibleTab===label} onClick={()=>setTab(label)}>{label}</button>)}
-    </div>
-    {visibleTab==='Table' ? <Standings match={match} table={table}/> : visibleTab==='Scores' ? <><h2>Matchday <i>{match.matchDay}</i></h2><p>Other fixtures · Bangkok time</p><Scores round={round}/></> : <>
-      <div className="mp-switch mp-clubs">{match.team.map((t,i)=>
-        <button key={i} aria-pressed={side===i} onClick={()=>choose(i)} aria-label={t?.name || "TBC"}><Team team={t} badgeOnly/><span>{t?.name || "TBC"}<small>{lineups[i]?.formation}</small></span></button>)}</div>
-      <Formation match={match} lineups={lineups} squad={squad} active={active} choose={choose}/>
-      {active && <div className="mp-focus">
-        <b>{active.number!=null && '#'+active.number}</b> {active.playername} · {active.pos}
-        {active.rating!=null && <strong>Rating {active.rating}</strong>}
-      </div>}
-      {lineup ? <>
-        <div className="mp-unit"><h3>Starting XI</h3>
-          {lineup.formation && <span>Formation {lineup.formation}</span>}
-        </div>
-        {lineup.starters.map(renderPlayer)}
-        {lineup.subs.length>0 && <>
-          <div className="mp-unit"><h3>Substitutes</h3><span>{lineup.subs.length}</span></div>
-          {lineup.subs.map(renderPlayer)}
-        </>}
-      </> : loading ? <p role="status">Loading lineups…</p> : players.length ? <>
-        {players.map(renderPlayer)}
-      </> : <p>{failed?'Lineup temporarily unavailable.':'Lineup unavailable for this match.'}</p>}
-    </>}
-  </section>;
+  const rosters=match.team.map((_,i)=>lineups[i]?.starters??ordered(stats?.squads?.[i]??[]));
+  const active=[...rosters[side],...(lineups[side]?.subs||[])].find(p=>p.playername===picked)??rosters[side][0];
+  function choose(i,p){setSide(i);setPicked(p?.playername);}
+  return <>
+    <div className="mp-switch mp-clubs">{match.team.map((t,i)=>
+      <button key={i} aria-pressed={side===i} onClick={()=>choose(i)} aria-label={t?.name||'TBC'}><Team team={t} badgeOnly/><span>{t?.name||'TBC'}<small>{lineups[i]?.formation}</small></span></button>)}</div>
+    <Formation team={match.team[side]} lineup={lineups[side]} squad={squad} active={active} choose={p=>choose(side,p)} played={played} reverse={side===1}/>
+    {active&&<div className="mp-focus" aria-live="polite">{active.number!=null&&'#'+active.number} {active.playername} · {active.pos}
+      {active.rating!=null&&<strong>Rating {active.rating}</strong>}</div>}
+    <div className="match-grid">{match.team.map((team,i)=>{
+      const renderPlayer=(p,j)=><LineupPlayer key={j} p={p} selected={active===p} onSelect={()=>choose(i,p)} team={team} squad={squad}/>;
+      return <section key={i}><h3><Team team={team}/></h3>
+        <div className="mp-unit">{lineups[i]?'Starting XI':'Players'} <span>{lineups[i]?.formation}</span></div>
+        {rosters[i].length?rosters[i].map(renderPlayer):<p>{match.lineupLoading?'Loading lineups…':match.lineupFailed?'Lineup temporarily unavailable.':played?'Lineup unavailable for this match.':'รอประกาศรายชื่อ'}</p>}
+        {!!lineups[i]?.subs.length&&<><div className="mp-unit">Substitutes</div>{lineups[i].subs.map(renderPlayer)}</>}
+      </section>;
+    })}</div>
+  </>;
 }
 
-export function Matchday({match,previous,round}) {
-  const {stats,lineups}=matchStats(match);
-  const recorded=stats && recordedTotals(stats);
-  const totals=recorded && Object.keys(recorded[0]).some(k=>Number.isFinite(recorded[1][k])) ? recorded : null;
+function Statistics({match,stats}){
+  const totals=stats&&recordedTotals(stats);
+  const paired=k=>totals?.every(t=>Number.isFinite(t[k]));
+  const fields={Defending:{saves:'Saves',tackleattempts:'Tackles attempted',tacklesmade:'Tackles won'},Attacking:{shots:'Total shots',assists:'Assists',passattempts:'Pass attempts',passesmade:'Completed passes'}};
   return <>
-    <div className="mp-columns">
-      <div>
-        <h2>Match <i>statistics</i></h2>
-        <section>
-          <div className="mp-teams"><Team team={match.team[0]}/><i>vs</i><Team team={match.team[1]}/></div>
-          {totals ? <>
-            {stats.eaScore?.some((g,i)=>g!==match.fullTime[i]) &&
-              <p className="mp-warning">Recorded score {stats.eaScore.join(' – ')} · Official result {match.fullTime.join(' – ')}</p>}
-            <Pitch totals={totals}/>
-            {Object.entries({
-              Attack:{shots:'Total shots',assists:'Assists'},
-              Passing:{passattempts:'Attempted',passesmade:'Completed'},
-              Defence:{tackleattempts:'Tackles attempted',tacklesmade:'Tackles won',saves:'Saves',redcards:'Red cards'}
-            }).map(([title,fields])=>Object.keys(fields).some(k=>totals.every(t=>Number.isFinite(t[k]))) && <details open key={title}>
-              <summary>{title}</summary><Metrics fields={fields} totals={totals}/>
-            </details>)}
-          </> : <>
-            <h2>Full <i>time</i></h2>
-            <Metrics totals={match.fullTime.map(goals=>({goals}))} fields={{goals:'Goals'}}/>
-            <p>{stats ? 'Team comparison unavailable' : 'Match statistics unavailable'}</p>
-          </>}
-        </section>
-        {!stats && <Performance match={match} previous={previous}/>}
-      </div>
-      <Sidebar match={match} stats={stats} round={round} lineups={lineups} loading={match.lineupLoading} failed={match.lineupFailed}/>
+    <h2>Match <i>statistics</i></h2>
+    <div className="mp-teams"><Team team={match.team[0]}/><i>vs</i><Team team={match.team[1]}/></div>
+    {stats?.eaScore?.some((g,i)=>g!==match.fullTime[i])&&<p className="mp-warning">Recorded score {stats.eaScore.join(' – ')} · Official result {match.fullTime.join(' – ')}</p>}
+    <div className="match-grid">
+      <section><h2>Shooting</h2>
+        <div className="shot-map"><svg viewBox="0 0 500 220" aria-hidden="true">
+          <path fill="#31563a" d="M0 170H500V220H0Z"/>
+          <path fill="none" stroke="white" strokeWidth="3" d="M90 170V60H410V170Z M90 170L0 220M410 170L500 220M175 170L150 200H350L325 170"/>
+        </svg><strong>{match.fullTime[0]}</strong><span>Goals</span><strong>{match.fullTime[1]}</strong></div>
+        {paired('shots')?<Metrics totals={totals} fields={{shots:'Total shots'}}/>:<p>Shot totals unavailable</p>}
+      </section>
+      {Object.entries(fields).map(([title,keys])=>(Object.keys(keys).some(paired)||(title==='Defending'&&paired('redcards')))&&<section key={title}>{Object.keys(keys).some(paired)&&<h2>{title}</h2>}<Metrics totals={totals} fields={keys}/>
+        {title==='Defending'&&paired('redcards')&&<><h2>Discipline</h2><Metrics totals={totals} fields={{redcards:'Red cards'}}/></>}</section>)}
+      {paired('passesmade')&&totals.some(t=>t.passesmade>0)&&<section><Pitch totals={totals}/></section>}
     </div>
+    {!totals&&<p>Match statistics unavailable</p>}
   </>;
+}
+
+export function Matchday({match,previous,round}){
+  const played=hasScore(match);
+  const {stats,lineups}=played?matchStats(match):{lineups:[]};
+  const [tab,setTab]=useState('Lineups');
+  const table=matchTable(match);
+  return <div className="mp-panel match-tabs">
+    <div className="mp-switch">{['Lineups','Stats','Table','Scores'].map(label=>
+      <button key={label} aria-pressed={tab===label} onClick={()=>setTab(label)}>{label}</button>)}</div>
+    {tab==='Lineups'&&<Lineups match={match} stats={stats} lineups={lineups} played={played}/>}
+    {tab==='Stats'&&(played?<Statistics match={match} stats={stats}/>:<p role="status">ยังไม่มีสถิติของนัดนี้ สถิติจะแสดงเมื่อได้รับข้อมูลการแข่งขัน</p>)}
+    {tab==='Table'&&(table?<Standings match={match} table={table}/>:<p>ยังไม่มีตารางคะแนนสำหรับรายการนี้</p>)}
+    {tab==='Scores'&&<Fixture match={match} previous={previous} round={round}/>}
+  </div>;
 }

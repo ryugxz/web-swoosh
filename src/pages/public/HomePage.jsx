@@ -1,3 +1,7 @@
+import {useQuery} from '@tanstack/react-query';
+import {Link} from 'react-router-dom';
+import {newsQuery} from '../../repositories/news';
+import {StoryCover} from './StoryMedia';
 import HomeMedia from '../../sections/HomeMedia';
 import HomeMatches from '../../sections/HomeMatches';
 import { useSquad } from '../../hooks/queries/usePlayerQueries';
@@ -16,18 +20,28 @@ const campaign = [
 
 export default function HomePage() {
   const { data: players } = useSquad();
+  const {data:stories=[]}=useQuery(newsQuery);
+  const lead=stories[0];
   const current = import.meta.env.DEV || !players || campaign.every(([id, number]) =>
     players?.some(player => player.id === id && player.shirt_number === number)
   );
   return (
     <>
-      <section className={current ? "fc-hero" : "fc-hero fc-crest-hero"}>
+      <div className="match-lead">
+      {lead?<Link className="lead-story" to={'/news/'+lead.id}>
+        <StoryCover story={lead}/>
+        <span className="fc-kicker">{lead.game?'Match report':'Club news'} · SWOOSH</span>
+        <h1>{lead.title}</h1>
+        <p>{lead.body?.split('\n')[0]}</p>
+        <span className="fc-action">อ่านข่าว ↗</span>
+      </Link>:<section className={current ? "fc-hero" : "fc-hero fc-crest-hero"}>
         <div>
           <h1><i>The</i><br />SWOOSH</h1>
           <p>Elegance &nbsp; · &nbsp; Power &nbsp; · &nbsp; Glory</p>
         </div>
-      </section>
+      </section>}
       <HomeMatches />
+      </div>
       <HomeMedia />
       <KitSection />
       <SquadSection />

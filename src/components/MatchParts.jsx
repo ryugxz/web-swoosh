@@ -8,7 +8,7 @@ import PlayerStats from './PlayerStats';
 export function ClubBadge({ team }) {
   const [failed, setFailed] = useState(false);
   if (team?._id === clubId) return <span className="fc-brand"><span><img src={logo} alt="" /></span></span>;
-  if (!team?.logo || failed) return <b aria-hidden="true">{team?.abb || '?'}</b>;
+  if (!team?.logo || failed) return <b aria-hidden="true">{team?.abb || team?.name?.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase() || '?'}</b>;
   return <img className="mt-badge" alt="" src={'https://api.ftleagues.com/api/images/clubs/50x50_' + encodeURIComponent(team.logo)}
     onError={()=>setFailed(true)}/>;
 }

@@ -41,7 +41,7 @@ em{color:var(--gold)}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .thumb i{position:absolute;bottom:0;left:0;padding:15px 18px;background:var(--gold);color:black}
 .thumb i:before{margin:0}
-.thumb span{position:absolute;bottom:10px;right:10px;padding:6px 9px;background:#090909eb;color:white;font-size:12px}
+.thumb>span:not(.film-art){position:absolute;bottom:10px;right:10px;padding:6px 9px;background:#090909eb;color:white;font-size:12px}
 .card b{display:block;font:normal 30px Georgia;letter-spacing:-.035em;margin:7px 0}
 .card small{letter-spacing:1px}
 .card:hover img{opacity:.8}

@@ -70,6 +70,7 @@ export default function TvDesk({demo=false}){
     {desk.isError&&<button onClick={()=>desk.refetch()}>โหลดไม่ได้ · ลองใหม่</button>}
     {!form&&desk.data&&<>
       <button className="news-primary" onClick={()=>edit(null)}>+ เพิ่มวิดีโอ</button>
+      {!desk.data.length&&<p className="draft-guide">ยังไม่มีวิดีโอ · เลือกคลิปสาธารณะที่อนุญาตให้เผยแพร่แล้ว</p>}
       {desk.data.map(v=><button className="news-entry" key={v.id} onClick={()=>edit(v)}>
         <span>{v.title}</span><small>{v.category} · {!v.published?'ร่าง':v.game&&!v.result?'ตรวจนัด':'เผยแพร่แล้ว'} · แก้ไข</small>
       </button>)}

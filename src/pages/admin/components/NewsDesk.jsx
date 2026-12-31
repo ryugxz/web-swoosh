@@ -125,6 +125,7 @@ export default function NewsDesk({demo=false}){
         <button onClick={()=>edit(blank)}>+ เขียนข่าว</button>
       </div>
       {batch&&<ReplayBatch rows={batch} entries={desk.data} open={edit} close={()=>setBatch(null)}/>}
+      {!desk.data.length&&<p className="draft-guide">ยังไม่มีข่าว · เขียนข่าวสโมสรหรือเลือกนัดที่จบแล้วเพื่อเริ่มร่างรายงานผลการแข่งขัน</p>}
       {desk.data.map(item=><button className="news-entry" key={item.id} onClick={()=>edit(item)}>
         <span>{item.title}</span>
         <small>{!item.published_at?'ร่าง':item.game&&!item.result?'ไม่แสดง · ตรวจนัด':'เผยแพร่แล้ว'} · แก้ไข</small>

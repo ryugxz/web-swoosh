@@ -1,3 +1,4 @@
+import VideoArtwork from '../../components/VideoArtwork';
 import {useEffect,useRef,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {useQuery} from '@tanstack/react-query';
@@ -129,7 +130,7 @@ export default function TvPage(){
         <Filters values={categories.filter(c=>archive.some(v=>v.category===c))} active={category} select={sort}/></div>
       <div className="grid">{archive.filter(v=>category==='All'||v.category===category).map(v=>
         <button className="card" key={v.id} onClick={()=>setParams({video:v.id})}>
-          <span className="thumb"><img alt="" src={v.picture||cover}/><i/></span>
+          <span className="thumb"><VideoArtwork item={v} calendar={calendar}/><i/></span>
           <small>{v.category}</small><b>{v.title}</b>
           {v.result&&<span>{v.result.home} {v.result.score.join('–')} {v.result.away}</span>}
         </button>)}</div>

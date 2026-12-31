@@ -1,0 +1,33 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWOOSH · ตรวจแบบ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10100f;color:#faf7ee;font:16px/1.6 Arial,Tahoma,sans-serif}main{max-width:1260px;margin:auto;padding:30px 4vw}small,i{color:#e4c27d}small{letter-spacing:2px;font-weight:bold}h1,h2{font:normal clamp(32px,5vw,68px)/1.15 Georgia;margin:14px 0}h2{font-size:36px}p{color:#c9c6bb;max-width:72ch}select,button,a{background:#181814;color:white;padding:10px 14px;border:1px solid #534932;min-height:44px;font:inherit;max-width:100%}button,a{cursor:pointer}a{display:inline-block;text-decoration:none}button[aria-pressed=true],.gold{background:#dfbe79;color:black;font-weight:bold}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:18px}.device{width:min(390px,100%);height:548px;background:#0a0a0a;overflow:auto;margin:auto;outline:1px solid #423929;scrollbar-width:none}img{width:100%;display:block}figcaption{text-align:center;margin-bottom:10px;color:#e4c27d}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.nav{background:#191814;height:54px;padding:0 12px}.nav b{display:grid;align-items:center;min-height:44px;font-size:14px;padding:0 10px}.pad{padding:18px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.pad b{font-size:14px;padding:10px;border:1px solid #665532;min-height:44px}.empty{border-block:1px solid #393328;margin:32px 0;padding:26px 0}.empty p{font-size:14px;margin:6px 0}section{border-top:1px solid #524632;margin-top:36px;padding-top:20px}#shot{margin:20px auto;outline:1px solid #55482e}#summary{font-size:14px} @media(max-width:760px){.pair{grid-template-columns:1fr}main{padding:20px 14px}.pad{padding:12px}}
+</style><main>
+<small>SWOOSH FC &nbsp; / &nbsp; DESIGN REVIEW</small><h1>Website <i>audit</i></h1>
+<p>ข้อมูลจำลองบน Dev · เลือกดูหน้าสาธารณะ 13 หน้าและเมนูแอดมิน 12 เมนูได้จากคลังภาพด้านล่าง</p>
+<a href="#archive">ดูภาพทั้ง 100 ภาพ ↓</a>
+<section><h2>News <i>desk</i></h2><p>แบบเสนอให้รวมชื่อหน้ากับเครื่องมือไว้ในหัวข้อเดียว เพิ่มพื้นที่กดเมนูและรีเฟรช และบอกทางเริ่มเมื่อยังไม่มีข่าว ภาพขวาเป็นตัวอย่างหน้าตาเท่านั้น</p>
+<div class="pair"><div><figcaption>ปัจจุบัน · 390 px</figcaption><div class="device"><img src="Admin-9-390.jpg" alt="หน้าแอดมินข่าวปัจจุบัน"></div></div>
+<div><figcaption>แบบเสนอ · ยังไม่เชื่อมระบบ</figcaption><div class="device"><div class="nav row"><b>Menu +</b><b style="color:#e4c27d">Club Kit ↗</b></div>
+<div class="pad"><div class="row"><b class="gold">เมนูผู้ดูแล</b><b>↻ รีเฟรช</b></div>
+<div class="row" style="margin-top:24px"><h2>News <i>desk</i></h2><span style="color:#e4c27d;font-size:14px">เปิดหน้าข่าว ↗</span></div>
+<div class="actions"><b class="gold">+ เขียนข่าว</b><b>สร้างร่างจากผลแข่ง</b></div>
+<div class="empty"><strong>ยังไม่มีข่าว</strong><p>เขียนข่าวสโมสรได้ทันที หรือเลือกนัดที่จบแล้วเพื่อสร้างร่างรายงานผลการแข่งขัน</p><p>ตรวจตัวอย่างก่อนเผยแพร่ได้ทั้งสองแบบ</p></div></div></div></div></div></section>
+<section id="archive"><h2>Screen <i>archive</i></h2>
+<div class="bar"><select aria-label="เลือกหน้า" id="page"></select><div class="bar" id="sizes"></div><a id="full" target="_blank">เปิดภาพเต็ม ↗</a></div>
+<p id="summary"></p><img id="shot" alt="ภาพหน้าจอจาก Dev"></section></main>
+<script>
+const data=DATA_HERE;
+const el=id=>document.getElementById(id);
+let width=390;
+function update(){
+ const d=data.find(x=>x.name===el('page').value&&x.width===width);
+ el('full').href=el('shot').src=d.name+'-'+width+'.jpg';
+ el('shot').style.maxWidth=width+'px';
+ el('summary').textContent='ความกว้าง '+width+' px · ล้นหน้า '+d.overflow+' px · ปุ่มหรือลิงก์สูงต่ำกว่า 32 px จำนวน '+d.small+' จุด (คัดกรองเบื้องต้น)';
+ for(const b of el('sizes').children)b.setAttribute('aria-pressed',Number(b.textContent)===width);
+}
+for(const d of data.filter(x=>x.width===390))el('page').add(new Option(d.name.startsWith('Admin')?'Admin / '+d.heading:d.name,d.name));
+el('page').onchange=update;
+for(const w of [320,390,768,1280]){const b=document.createElement('button');b.textContent=w;b.onclick=()=>{width=w;update()};el('sizes').append(b)}
+update();
+</script></html>

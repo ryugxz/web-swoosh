@@ -5,7 +5,7 @@ import {matches,fixtureFor} from '../../services/tv';
 import {tvQuery} from '../../repositories/tv';
 import Countdown from '../../components/Countdown';
 import { Link, useLocation } from 'react-router-dom';
-import { Matchday, Fixture } from './MatchPanels';
+import { Matchday } from './MatchPanels';
 import { matchStats } from '../../services/matchStats';
 import { Team } from '../../components/MatchParts';
 import { clubId, format, hasScore } from '../../services/fixtures';
@@ -78,8 +78,7 @@ export default function MatchCentre({match, all, demo}) {
     </div>
     <div className="mc-content">
       {played && !demo && <ReportLink match={match} all={all}/>}
-      {played ? <Matchday match={match} previous={previous} round={round}/> :
-        <Fixture match={match} previous={previous} round={round}/>}
+      <Matchday match={match} previous={previous} round={round}/>
     </div>
   </div>;
 }

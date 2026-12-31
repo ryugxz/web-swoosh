@@ -1,0 +1,36 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWOOSH • Matchday</title><link rel="stylesheet" href="./review.css">
+<header><b>SWOOSH</b><nav><a href="#home">Home</a><a href="#before">ก่อนแข่ง</a><a href="#after">จบเกม</a><a href="#tv">TV</a></nav><small>DEV · ข้อมูลจำลอง</small></header>
+<main id="home">
+<section class="lead"><article><small>Match report &nbsp; / &nbsp; 18 DEC 2026</small><h1>Three points.<br><i>One team.</i></h1><p>สวูชเปิดบ้านเก็บชัยเหนือ North United <span style="white-space:nowrap">2–0</span></p><a class="gold" href="#after">Match Centre &nbsp; ↗</a></article>
+<aside><small>FIRST TEAM &nbsp; / &nbsp; DEMO LEAGUE</small>
+<a href="#after"><label>Latest result &nbsp; · &nbsp; MD 14</label><div class="teams"><span><img src="/src/assets/images/logo-swoosh.png">Swoosh</span><b>2 – 0</b><span><img src="/project/club-studio/north.svg">North Utd</span></div><footer>Full time <strong>Match Centre ↗</strong></footer></a>
+<a href="#before"><label>Next match &nbsp; · &nbsp; MD 15</label><div class="teams"><span><img src="/project/club-studio/north.svg">North Utd</span><b>22:30</b><span><img src="/src/assets/images/logo-swoosh.png">Swoosh</span></div><footer>22 DEC · ICT <strong>Match Centre ↗</strong></footer></a></aside></section>
+<section id="tv"><h2>SWOOSH <i>TV</i></h2>
+<div class="cards"><div><figure><span>Highlights</span></figure><small>Match highlights</small><h3>Swoosh 2–0 North United</h3></div>
+<div><figure><span>Inside</span></figure><small>Behind the scenes</small><h3>หนึ่งวันก่อนลงสนาม</h3></div>
+<div><figure><span>Interview</span></figure><small>Interviews</small><h3>คุยกับกัปตันหลังเกม</h3></div></div></section></main>
+<template><section class="centre"><small>Demo League &nbsp; / &nbsp; Matchday <em></em></small>
+<div class="teams"><span><img>Swoosh</span><div><label></label><b></b><p></p></div><span><img>North United</span></div><p></p></section>
+<section class="stats"><h2></h2><div></div></section></template>
+<script>
+for(const after of [true,false]){
+ const panel=document.createElement('main');panel.id=after?'after':'before';
+ panel.append(document.querySelector('template').content.cloneNode(true));
+ const q=s=>panel.querySelector(s);
+ q('em').textContent=after?'14':'15';
+ q('label').textContent=after?'Full time':'Kick-off in';
+ q('b').textContent=after?'2 – 0':'02 : 04 : 30 : 00';
+ q('p').textContent=after?'18 DEC 2026':'วัน · ชั่วโมง · นาที · วินาที';
+ q('.centre>p').textContent=after?'Reno 30′   ·   Kai 53′':'22 DEC 2026   /   22:30 ICT';
+ const teams=q('.teams');
+ teams.firstChild.firstChild.src='/src/assets/images/logo-swoosh.png';
+ teams.lastChild.firstChild.src='/project/club-studio/north.svg';
+ if(!after)teams.prepend(teams.lastChild);
+ q('h2').innerHTML=after?'Match <i>statistics</i>':'Head <i>to head</i>';
+ for(const [a,t,b] of after?[[12,'Total shots',6],[101,'Completed passes',78],[4,'Saves',6]]:[[3,'Wins',5],[8,'Goals',11],[2,'Clean sheets',3]]){
+ q('.stats div').insertAdjacentHTML('beforeend','<div class="metric"><footer><b>'+a+'</b>'+t+'<b>'+b+'</b></footer><div style="--split:'+100*a/(a+b)+'%"></div></div>')}
+ document.body.append(panel);
+}
+function route(){const hash=location.hash.slice(1)||'home';document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+hash)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.querySelectorAll('main').forEach(el=>el.hidden=el.id!==(['before','after'].includes(hash)?hash:'home'));if(hash==='tv')document.querySelector('#tv').scrollIntoView();else scrollTo(0,0)}
+window.onhashchange=route;route();
+</script></html>

@@ -26,8 +26,9 @@ function Ticket({game, label, current, now, broadcast}) {
     <div className="pair" data-played={played}>
       {game.team.map((team,i)=><div key={i}>
         <ClubBadge key={team?.logo} team={team}/><strong>{team?.name || 'TBC'}</strong>
-        {played && <b>{game.fullTime[i]}</b>}
+
       </div>)}
+      {played && <div className="kick">{game.fullTime.join(" – ")}</div>}
       {!played && !broadcast && <div className="kick">{scheduled ? <>{format(time,{hour:'2-digit',minute:'2-digit'})}<small>ICT</small></> : 'TBC'}</div>}
     </div>
     <div className="ticket-end"><span>{game.tnm.fullName} · MD {game.matchDay}</span>{broadcast?<b className="watch">Watch Live</b>:<b>Match Centre <ArrowUpRight/></b>}</div>
@@ -47,7 +48,10 @@ export default function HomeMatches() {
   const index = picked<0 ? focus : picked;
   const pick = game=>select({focus:broadcast?.id,link:matchLink(game)});
   const move = delta=>pick(games[(index+delta+games.length)%games.length]);
-  const offsets = games.length>=3 ? [-1,0,1] : [0,1].slice(0,games.length);
+  const latest=games.findLastIndex(g=>hasScore(g)&&Date.parse(g.kickOff)<=now);
+  const neighbour=index>0?index-1:index+1;
+  const visible=games.length<2?games.map((_,i)=>i):
+    [index,picked<0&&latest>=0&&index!==latest?latest:neighbour].sort((a,b)=>a-b);
   return <section className="rail" aria-label="Matches">
     <div className="rail-top">
       {!games.length && <span role="status">{isLoading?'Loading…':isError?'Schedule unavailable':'No fixtures announced'}</span>}
@@ -65,14 +69,13 @@ export default function HomeMatches() {
         if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)) move(dx<0?1:-1);
         touch.current=null;
       }}>
-      {offsets.map(d=>{
-        const i=(index+d+games.length)%games.length;
+      {visible.map(i=>{
         const live=games[i]===broadcast?.game?broadcast:null;
         return <Ticket key={matchLink(games[i])+(live?.id||'')} game={games[i]} current={i===index}
-          label={i===focus?label:null} now={now} broadcast={live}/>;
+          label={i===focus?label:i===latest?'Latest result':null} now={now} broadcast={live}/>;
       })}
     </div>}
-    {games.length>1 && <div className="paging">
+    {games.length>2 && <div className="paging">
       <button aria-label="Previous match" onClick={()=>move(-1)}>←</button>
       {games.map((game,i)=><button key={matchLink(game)} aria-pressed={index===i}
         aria-label={game.team.map(t=>t?.name || 'TBC').join(' vs ')+' · Matchday '+game.matchDay}

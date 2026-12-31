@@ -40,12 +40,10 @@ try{
     await target.scrollIntoViewIfNeeded();
     const top=(await target.boundingBox()).y;
     await target.click();
-    for(const tab of ['Scores','Lineups','Table']){
+    for(const tab of ['Scores','Lineups','Stats','Table']){
       await button(tab).click();
-      const left=await page.locator('.mp-columns > div > h2 + section').boundingBox();
-      const right=await page.locator('.mp-panel > .mp-switch:first-child + *').boundingBox();
-      if(width>1050) assert(Math.abs(left.y-right.y)<1, `${width} ${tab} offset: ${left.y-right.y}`);
-      else assert(right.y>=left.y+left.height);
+      assert.equal(await button(tab).getAttribute('aria-pressed'),'true');
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     assert.equal(await table.locator('tbody tr').count(),5);
     const arrow=page.locator('.mp-league a svg[aria-hidden="true"]');
@@ -72,11 +70,14 @@ try{
   assert.equal(await page.locator('.league-table tbody tr').count(),8);
   await page.goto(url+'/1?cup=cup');
   await button('Scores').waitFor();
-  assert.equal(await button('Table').count(),0);
+  await button('Table').click();
+  await page.getByText('ยังไม่มีตารางคะแนนสำหรับรายการนี้').waitFor();
   await page.goto(url+'/71?cup=cup');
+  await button('Scores').click();
   await page.locator('.mp-history').waitFor();
   assert.equal(await table.count(),0);
   await page.goto(url+'/71?cup=current');
+  await button('Table').click();
   await table.waitFor();
   assert.match(await page.locator('.mp-league p').innerText(),/Latest/);
   assert.deepEqual(errors,[]);

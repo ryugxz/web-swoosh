@@ -1,0 +1,34 @@
+.App :is(a,button,input,select,summary,textarea):focus-visible{scroll-margin-top:68px;outline:3px solid #ffd380;outline-offset:2px;box-shadow:0 0 0 3px #100e0b}
+.App :is(.fc-textlink,.dock button,.mast a,.mast button,.news-top a,.news-wrap>a,.office-content>header button,.office-content button:not(.player),.fc-filters button){min-height:44px}
+.App :is(.news-top a,.news-wrap>a,.mast a){display:inline-flex;align-items:center}
+.App :is(.fc-caption strong,.player-id h1,.former-row strong,.season-stats h1,.office h1,.news-top h1){overflow-wrap:anywhere}
+.App .fc-caption{background:linear-gradient(transparent,#0b0805f7 75%);border-bottom:3px solid #dbb973}
+.App .fc-caption .fc-kicker{display:inline-block;font-size:11px;line-height:1.45;letter-spacing:.09em}
+.App .fc-card:focus-visible{outline-offset:-4px}
+.App .fc-card:focus-visible .fc-caption,.App .fc-card:hover .fc-caption{border-color:white}
+.App .player-facts,.App .former-note,.App .season-summary,.App .news-lead{border-top:3px solid #dbb973}
+.App .former-row summary{min-height:52px}
+.App .season-controls select,.App .former-tools select,.App .office select{min-height:44px}
+.App .office-content .news-top h2{display:none}
+.App .office-content .news-top{margin-bottom:14px}
+.App .office-content .news-actions{gap:12px;flex-wrap:wrap}
+.App .office-content .news-actions button{white-space:normal}
+.App .office-content .news-desk .draft-guide{padding:24px 0;margin:28px 0;border-block:1px solid #ffffff30;color:#dbd4c5;line-height:1.8}
+.App .dock nav button[aria-expanded=true]{box-shadow:inset 0 -3px #dbb973}
+.App .dock .fc-textlink{min-width:92px;justify-content:end}
+.App .dock .mobileMenu{min-width:70px;text-align:left}
+.App .feed-media .feed-stories a:focus-visible{outline-offset:-4px}
+@media(max-width:760px){
+.App .text-6xl.font-serif{font-size:clamp(32px,11vw,52px)}
+.App .office-content>header h1{font-size:clamp(26px,7.5vw,38px)}
+.App .office-content>header button{padding-inline:12px}
+.App .office-content>header{gap:12px}
+.App .player-toolbar{flex-wrap:wrap}
+.App .fc-caption strong{font-size:clamp(18px,4.8vw,32px)}
+.App .fc-filters{gap:4px 16px}
+.App .news-wrap .news-lead h2{line-height:1.25}
+.App .former-tools input,.App .season-controls select{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.App *{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}}
+.App :is(.tv-page .schedule a,main a[href="/forgot-password"],main a[href="/login"],main a.text-swoosh-gold[href*="facebook.com"],.match-sync a[target="_blank"]){display:inline-flex;align-items:center;min-height:44px}
+.App #live>a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}

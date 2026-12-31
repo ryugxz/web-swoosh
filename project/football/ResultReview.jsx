@@ -2,8 +2,8 @@ import { useSearchParams } from 'react-router-dom';
 import MatchCentre from '../../src/pages/public/MatchCentre';
 import { clubId } from '../../src/services/fixtures';
 import { projectLineups } from '../../supabase/functions/sync-matches/lineups.mjs';
-import { cleanGame,buildReview } from '../../supabase/functions/sync-matches/logic.mjs';
 import '../../src/styles/matches.css';
+import './demo-portraits.css';
 
 const positions='GK LB CB CB RB DM CM CM LW ST RW'.split(' ');
 const names='DemoKeeper Sage DemoBack Reed Finch Echo DemoMid Orbit Moss DemoStriker Nova Sky Jet'.split(' ');
@@ -24,9 +24,9 @@ function players(rows,visitor){
     tacklesmade:i%3,tackleattempts:3,saves:i===0?(visitor?3:2):0,redcards:0
   }));
 }
-const game=cleanGame({timestamp:Date.parse(kickOff)/1000+600,matchId:501,
-  clubs:{671277:{score:2,matchType:5},33:{score:1,matchType:5}},
-  players:{671277:players(home,false),33:players(away,true)}});
+const standings=[team[0],team[1],{_id:'hill',name:'Hill FC'},{_id:'city',name:'City'}].map((club,i)=>({
+  league:true,club,played:14,gd:[9,4,-4,-9][i],points:[28,23,17,12][i]
+}));
 export default function ResultReview(){
   const [params,setParams]=useSearchParams();
   const mode=params.get('case') || 'matched';
@@ -36,7 +36,11 @@ export default function ResultReview(){
   }:null})));
   const manual=mode==='manual';
   const match={...fixture,fullTime:manual?[0,3]:[2,1],demoLineup:mode==='missing'?null:demoLineup};
-  match.report=buildReview(match,[game],manual?'501':mode==='hold'?'hold':null).report;
+  match.standings=standings;
+  match.cupId='demo';
+  match.season='2026/27';
+  match.report=mode==='hold'?null:{id:match.matchId,kickoff:kickOff,teams:team.map(t=>t._id),
+    score:match.fullTime,eaScore:[2,1],squads:[players(home,false),players(away,true)]};
   if (mode==='partial') match.demoLineup=projectLineups(match,{home:null,away:lineup(away)},kickOff);
   if (['ft','mixed'].includes(mode)) {
     match.demoLineup=projectLineups(match,{home:ftSide(home),away:mode==='mixed'?lineup(away):ftSide(away)},kickOff);
@@ -44,13 +48,13 @@ export default function ResultReview(){
   }
   return <>
     <div style={{padding:'14px 6%',background:'#211c13',color:'#dbb973'}}>
-      <label>ข้อมูลจำลอง · Phase 01.2 <select style={{background:'#151513',padding:8}} value={mode} onChange={e=>setParams({case:e.target.value})}>
+      <label>ข้อมูลจำลอง <select style={{background:'#151513',padding:8}} value={mode} onChange={e=>setParams({case:e.target.value})}>
         <option value="ft">สถิติ FT ทั้งคู่ ไม่มี EA</option><option value="mixed">FT และ EA สำรองคนละทีม</option>
         <option value="partial">มีสถิติ แต่ขาดรายชื่อฝั่งสโมสร</option>
         <option value="matched">FT มีรายชื่อ ใช้ EA สำรอง</option><option value="hold">พักสถิติ EA</option>
         <option value="manual">แอดมินเลือกสกอร์ต่าง</option><option value="missing">ไม่มีรายชื่อ FT</option>
       </select></label>
     </div>
-    <MatchCentre key={mode} match={match} all={[match,{...fixture,matchId:102,team:[{name:'Hill FC'},{name:'City'}],fullTime:[1,1]}]}/>
+    <div className="formation-demo"><MatchCentre key={mode} match={match} all={[match,{...fixture,matchId:102,team:[{name:'Hill FC'},{name:'City'}],fullTime:[1,1]}]}/></div>
   </>;
 }

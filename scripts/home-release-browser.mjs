@@ -10,7 +10,7 @@ try{
   await p.route('**/__season_demo',route=>{
     const {action,input}=route.request().postDataJSON();
     if(input?.action==='list'&&['news','tv'].includes(action)){
-      return route.fulfill({json:action==='news'?[{title:'Test report',game:'fixture',id:'report'},{title:'Test club',id:'club'}]:[{id:'tv1',category:'Highlights',title:'Test TV',video:'demo0000001'}]});
+      return route.fulfill({json:action==='news'?[{title:'Lead',id:'lead'},{title:'Test report',game:'fixture',id:'report'},{title:'Test club',id:'club'}]:[{id:'tv1',category:'Highlights',title:'Test TV',video:'demo0000001'}]});
     }
     return route.continue();
   });

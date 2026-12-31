@@ -1,0 +1,13 @@
+.formation-demo .board[data-club=true] .fc-portrait img{visibility:hidden}
+.formation-demo .board[data-club=true] .fc-portrait{background-size:200% auto;background-position:var(--crop)}
+.formation-demo .board[data-club=true] [data-shirt="1"] .fc-portrait{background-image:url('/src/assets/images/roster/team-0.webp');--crop:0% 0%}
+.formation-demo .board[data-club=true] [data-shirt="2"] .fc-portrait{background-image:url('/src/assets/images/roster/team-0.webp');--crop:100% 0%}
+.formation-demo .board[data-club=true] [data-shirt="3"] .fc-portrait{background-image:url('/src/assets/images/roster/team-0.webp');--crop:0% 85%}
+.formation-demo .board[data-club=true] [data-shirt="4"] .fc-portrait{background-image:url('/src/assets/images/roster/team-0.webp');--crop:100% 85%}
+.formation-demo .board[data-club=true] [data-shirt="5"] .fc-portrait{background-image:url('/src/assets/images/roster/team-1.webp');--crop:0% 0%}
+.formation-demo .board[data-club=true] [data-shirt="6"] .fc-portrait{background-image:url('/src/assets/images/roster/team-1.webp');--crop:100% 0%}
+.formation-demo .board[data-club=true] [data-shirt="7"] .fc-portrait{background-image:url('/src/assets/images/roster/team-1.webp');--crop:0% 85%}
+.formation-demo .board[data-club=true] [data-shirt="8"] .fc-portrait{background-image:url('/src/assets/images/roster/team-1.webp');--crop:100% 85%}
+.formation-demo .board[data-club=true] [data-shirt="9"] .fc-portrait{background-image:url('/src/assets/images/roster/team-2.webp');--crop:0% 0%}
+.formation-demo .board[data-club=true] [data-shirt="10"] .fc-portrait{background-image:url('/src/assets/images/roster/team-2.webp');--crop:100% 0%}
+.formation-demo .board[data-club=true] [data-shirt="11"] .fc-portrait{background-image:url('/src/assets/images/roster/team-2.webp');--crop:0% 85%}
