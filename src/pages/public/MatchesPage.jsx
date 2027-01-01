@@ -152,14 +152,17 @@ export default function MatchesPage() {
         {!standings && <option value="">All seasons</option>}
         {[...new Set(choices.map(m=>m.season).filter(Boolean))].map(s=><option key={s}>{s}</option>)}
       </select>
+      {!standings && months.length>0 && <>
+        <select aria-label="Month" value={month} onChange={e=>filter('month',e.target.value)}>
+          <option value="">All months</option>
+          {months.map(m=><option key={m}>{m}</option>)}
+        </select>
+        <small>Bangkok · UTC+7</small>
+      </>}
     </div>
     {isError && <p className="mt-status" role="alert">Matches unavailable. <button onClick={() => refetch()}>Retry</button></p>}
     {isLoading ? <p className="mt-status" role="status">Loading {standings?'standings':'matches'}…</p> :
       standings ? !isError && <LeagueTable calendar={all} league={league} updated={updated}/> : <>
-        {!!rows.length && <div className="mt-months">
-          {['',...months].map(s=><button key={s} aria-pressed={month===s} onClick={()=>filter('month',s)}>{s||'All'}</button>)}
-          <span>Bangkok · UTC+7</span>
-        </div>}
         {!rows.length && !isError && <p className="mt-status" role="status">
           {filtered?'No matches for this selection.':results?'No results yet.':'No upcoming fixtures.'}
         </p>}

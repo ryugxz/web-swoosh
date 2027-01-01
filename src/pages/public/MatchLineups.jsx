@@ -29,7 +29,12 @@ function EventIcon({kind}) {
   </svg>;
 }
 
-function PlayerMark({p, squad, own}) {
+function PlayerEvents({p}) {
+  return <span className="mp-events" aria-hidden="true">{Object.keys(events).filter(k => p[k] > 0).map(k =>
+      <span key={k} data-kind={k}><EventIcon kind={k}/>{p[k]>1 && p[k]}</span>)}</span>;
+}
+
+function PlayerMark({p, squad, own, children}) {
   const matches = own ? squad.filter(member => p.playername && member.name?.toLowerCase() === p.playername.toLowerCase()) : [];
   const portrait = matches.length === 1 && matches[0].photo_url ? matches[0] :
     p.photo ? {name:p.playername, photo_url:p.photo} : null;
@@ -41,8 +46,7 @@ function PlayerMark({p, squad, own}) {
         <path d="M10 7L23 3Q32 17 41 3L54 7" stroke={own?'#e3bf76':'#457cb1'} strokeWidth="3" fill="none"/>
         <text x="32" y="40" textAnchor="middle" fill={kit==='#dce9fa'?'#18314b':'white'} fontSize="21" fontWeight="bold">{p.number}</text>
       </svg>}
-    <span className="mp-events">{Object.keys(events).filter(k => p[k] > 0).map(k =>
-      <span key={k}><EventIcon kind={k}/>{p[k]>1 && p[k]}</span>)}</span>
+    {children}
   </span>;
 }
 
@@ -70,9 +74,11 @@ export default function MatchLineups({ match, stats, lineups }) {
       rating !== null && 'Rating '+rating.toFixed(2)].filter(Boolean).join(' · ');
     return <button key={key} className={list?'mp-player':'mp-marker'} data-shirt={p.number}
       title={text} aria-label={text} aria-pressed={selected===id} onClick={()=>setSelected(selected===id ? null : id)}>
-      <PlayerMark p={p} own={match.team[i]?._id===clubId} squad={squad}/>
+      <PlayerMark p={p} own={match.team[i]?._id===clubId} squad={squad}>
+        {!list && <PlayerEvents p={p}/>}
+      </PlayerMark>
       <span className="mp-name">{p.number!=null && <b>{p.number} </b>}{p.playername}</span>
-      {list && <><small>{p.pos}</small><strong>{rating?.toFixed(2) ?? '—'}</strong></>}
+      {list && <><PlayerEvents p={p}/><small>{p.pos}</small><strong>{rating?.toFixed(2) ?? '—'}</strong></>}
     </button>;
   }
   return <div className="mp-lineups">

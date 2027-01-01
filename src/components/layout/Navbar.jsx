@@ -12,7 +12,7 @@ import '../../styles/navigation.css';
 
 const groups={
   Matches:[['Fixtures','/matches'],['Results','/matches?tab=results'],['Table','/matches?tab=standings'],['Competitions','/#league-section']],
-  Squad:[['First team','/#squad-section'],['Full squad','/squad'],['Former Players','/squad/former']],
+  Squad:[['Full squad','/squad'],['Former Players','/squad/former']],
   Club:[['Club Kit','/#kit-section'],['Club honours','/#honours-section'],['Trophy Room','/honours'],['Connect','/#connect-section']]
 };
 function Brand(){
