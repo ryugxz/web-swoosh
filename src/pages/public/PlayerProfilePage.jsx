@@ -1,4 +1,3 @@
-import ArrowUpRight from '../../components/ArrowUpRight.jsx'
 import PlayerRail from '../../components/ui/PlayerRail';
 import { useQuery } from '@tanstack/react-query';
 import { playerFootballProfile } from '../../repositories/seasonsRepository';
@@ -9,66 +8,46 @@ import { useParams, Link } from 'react-router-dom';
 import { useSquad } from '../../hooks/queries/usePlayerQueries';
 import PlayerPortrait from '../../components/ui/PlayerPortrait';
 import ShirtBack from '../../components/ui/ShirtBack';
-import { calculateAge, formatDate } from '../../utils/dateHelpers';
 import { getPositionGroup } from '../../utils/playerPosition';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ErrorState from '../../components/ui/ErrorState';
 import '../../styles/player.css';
+import '../../styles/palace.css';
 
-const positions = { GK: 'Goalkeeper', DEF: 'Defender', MID: 'Midfielder', FWD: 'Forward' };
-
-function StatisticsSection({player}) {
-  const {data,isLoading,isError,refetch}=useQuery({
-    queryKey:['football-profile',player.id],
-    queryFn:()=>playerFootballProfile(player.id),
-    retry:1,
-    gcTime:0,
-  });
-  if (isLoading) return <LoadingSpinner message="Loading statistics…" />;
-  if (isError) return <ErrorState message="Unable to load statistics." onRetry={()=>refetch()} />;
-  return data?.games?.length ? <PlayerStatistics player={player} data={data}/> : null;
+import {playerFacts} from '../../services/playerFacts.mjs'
+import crest from '../../assets/images/logo-swoosh.png'
+import {Totals} from '../../components/ProfileNumbers'
+import {clubId} from '../../services/fixtures'
+import {playerGames} from '../../services/playerSeasonStats.mjs'
+const roles={GK:'Goalkeeper',DEF:'Defender',MID:'Midfielder',FWD:'Forward'}
+function Stage({player:p,players,games}){
+ const facts=playerFacts(p)
+ const [failed,setFailed]=useState(false)
+ return <section className="pc-stage">
+ <div className="pc-bio"><h1><span>{p.shirt_number}</span> {p.name}</h1><b>{roles[getPositionGroup(p.position)]} · {p.position}</b>
+ <dl>{facts.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>{/^https:\/\/(www\.)?instagram\.com\//i.test(p.instagram)&&<a href={p.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>}</div>
+ <div className="pc-portrait">{!failed&&portraitSheet(p)?<ShirtBack player={p} eager onImageError={()=>setFailed(true)}/>:<PlayerPortrait player={p} eager/>}</div>
+ {games.length>0&&<div className="pc-record"><small>All time</small><h2>Swoosh career</h2><Totals games={games}/></div>}
+ <Link className="pc-kit" to="/#kit-section"><img alt="" src={crest}/><span>{p.name} {p.shirt_number}<b>Club kit ↗</b></span></Link>
+ <PlayerRail players={players} player={p} Anchor={Link} link={other=>({to:'/player/'+other.id})} squad={{to:'/squad'}}/>
+ </section>
 }
 
-function Profile({ player, players }) {
-  const [failed, setFailed] = useState(false);
-  const hasBack = !failed && portraitSheet(player);
-  const role = positions[getPositionGroup(player.position)] || player.position;
-  const facts = [
-    ['Full name', [player.first_name, player.last_name].filter(Boolean).join(' ') || player.name],
-    ['Birthday', player.birth_date && formatDate(player.birth_date) + ' (' + calculateAge(player.birth_date) + ')'],
-    ['Birthplace', [player.birth_province, player.country].filter(Boolean).join(', ')],
-    ['Profile', [player.height && player.height + ' cm', player.weight && player.weight + ' kg'].filter(Boolean).join(' / ')],
-    ['Foot', player.foot], ['Position', player.position], ['Squad number', player.shirt_number],
-    ['Roster', player.roster_group === 'spare' ? 'Reserve' : 'First team'],
-  ];
-  return (
-    <article className="player-view">
-      <div className="player-stage">
-        <PlayerRail players={players} player={player} Anchor={Link} link={p => ({to: "/player/" + p.id})} squad={{to:"/squad"}} />
-        <div className="player-digit" aria-hidden="true">{player.shirt_number ?? player.position}</div>
-        <div className="player-id">
-          <p className="fc-kicker">Swoosh FC &nbsp; / &nbsp; {role}</p>
-          <h1>{player.name}</h1>
-          <div className="player-links">
-            <Link className="fc-action" to="/#kit-section">Club kit <span><ArrowUpRight/></span></Link>
-            {/^https:\/\/(www\.)?instagram\.com\//i.test(player.instagram) && (
-              <a href={player.instagram} target="_blank" rel="noopener noreferrer">Instagram <ArrowUpRight/></a>
-            )}
-          </div>
-        </div>
-        <div className="player-figure">
-          {hasBack
-            ? <ShirtBack player={player} eager onImageError={() => setFailed(true)} />
-            : <PlayerPortrait player={player} eager />}
-        </div>
-      </div>
-      <dl className="player-facts">
-        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value === '' || value == null ? '—' : value}</dd></div>)}
-      </dl>
-    </article>
-  );
+function Profile({player,players}){
+ const enabled=import.meta.env.DEV || import.meta.env.VITE_FOOTBALL_PROFILES==='true'
+ const {data,isLoading,isError,refetch}=useQuery({
+   queryKey:['football-profile',player.id],queryFn:()=>playerFootballProfile(player.id),
+   enabled,retry:1,gcTime:0
+ })
+ const games=enabled?playerGames(data?.games??[]).filter(g=>g.team===clubId):[]
+ return <>
+  <div className="player-toolbar"><Link to="/squad" className="fc-textlink">← Full squad</Link></div>
+  <div className="pc"><Stage player={player} players={players} games={games}/></div>
+  {enabled&&isLoading&&<LoadingSpinner message="Loading statistics…"/>}
+  {enabled&&isError&&<ErrorState message="Unable to load statistics." onRetry={()=>refetch()}/>}
+  {enabled&&!!data?.games?.length&&<PlayerStatistics player={player} data={data}/>}
+ </>
 }
-
 export default function PlayerProfilePage() {
   const { id } = useParams();
   const { data: players = [], isLoading, isError } = useSquad();
@@ -76,14 +55,5 @@ export default function PlayerProfilePage() {
   if (isError) return <ErrorState message="Unable to load the squad." />;
   const player = players.find(p => p.id === id || p.firebase_id === id);
   if (!player) return <ErrorState message="Player not found." />;
-  return (
-    <>
-      <div className="player-toolbar">
-        <Link to="/squad" className="fc-textlink">← Full squad</Link>
-      </div>
-      <Profile key={player.id} player={player} players={players} />
-      {(import.meta.env.DEV || import.meta.env.VITE_FOOTBALL_PROFILES==='true') &&
-        <StatisticsSection key={'stats-'+player.id} player={player}/>}
-    </>
-  );
+  return <Profile key={player.id} player={player} players={players}/>;
 }

@@ -1,3 +1,4 @@
+import {ScoreSummary,Groups} from './ProfileNumbers';
 import ArrowUpRight from './ArrowUpRight.jsx'
 import { positionSummary } from '../services/positionSummary.mjs';
 import CompetitionOptions from './CompetitionOptions';
@@ -117,16 +118,17 @@ export default function PlayerStatistics({player,data}){
   const games=playerGames(data.games);
   const {seasons,competitions}=data;
   const [choice,setChoice]=useState(null);
-  const [byClub,setByClub]=useState(true);
+  const [byClub,setByClub]=useState(false);
   const {season,tournament}=choice&&seasons.includes(choice.season)&&(!choice.tournament||
     competitions.some(c=>c.id===choice.tournament&&c.season===choice.season))?choice:initialSelection(data,games,active);
   const cups=competitions.filter(c=>c.season===season);
   const rows=games.filter(g=>g.season===season&&(!tournament||g.tournament===tournament));
   const clubRows=rows.filter(g=>g.team===clubId);
   const choose=s=>setChoice({season:s,tournament:''});
-  return <section className="season-profile" id="statistics">
-    <div className="title"><h2>Statistics</h2>
-      <div className="filters">
+  return <>
+    <div className="pc" id="statistics">
+    <section className="pc-band">
+      <div className="pc-tools">
         <label>Season<select value={season} disabled={!seasons.length} onChange={e=>choose(e.target.value)}>
           {seasons.map(s=><option key={s}>{s}</option>)}
         </select></label>
@@ -135,8 +137,14 @@ export default function PlayerStatistics({player,data}){
           <CompetitionOptions cups={cups} calendar={calendar}/>
         </select></label>
       </div>
-    </div>
-    {rows.length?<>{clubRows.length?<Summary rows={clubRows}/>:<p>ยังไม่มีนัดของ Swoosh ในรายการนี้</p>}<MatchStats key={season+'/'+tournament} rows={rows}/></>:
+    {clubRows.length>0&&<><ScoreSummary label={season} rows={clubRows}/><Groups rows={clubRows}/></>}
+    </section>
+    <section className="pc-band pc-career"><ScoreSummary label="Career" rows={games}/>
+    <h3>Season by season</h3><div className="pc-scroll" tabIndex={0}><table><thead><tr><th>Club</th><th>Season</th><th>Games</th><th>Goals</th><th>Assists</th></tr></thead><tbody>
+    {seasons.flatMap(s=>clubs(games.filter(g=>g.season===s)).map(list=><tr key={s+list[0].team}><td>{list[0].teamName}</td><td><button onClick={()=>{choose(s);document.getElementById("statistics").scrollIntoView()}}>{s} ↗</button></td>{careerCells(list)}</tr>))}
+    </tbody></table></div></section></div>
+    <section className="season-profile">
+    {rows.length?<>{clubRows.length?<details><summary>Performance · Total / Per match</summary><Summary rows={clubRows}/></details>:<p>ยังไม่มีนัดของ Swoosh ในรายการนี้</p>}<MatchStats key={season+'/'+tournament} rows={rows}/></>:
       <p role="status">ยังไม่มีนัดที่ยืนยันการลงเล่นในรายการนี้</p>}
     <section className="career-grid">
       <PositionMap player={player} rows={rows}/>
@@ -157,7 +165,7 @@ export default function PlayerStatistics({player,data}){
         </table>:<p>ยังไม่มีประวัติการลงเล่นที่ยืนยันแล้ว</p>}
       </article>
     </section>
-  </section>;
+  </section></>;
 }
 
 const coords={LF:[25,29],RF:[75,29],LWB:[12,60],RWB:[88,60],CF:[50,21],GK:[50,91],CB:[50,76],LB:[16,73],RB:[84,73],CDM:[50,64],CM:[50,50],CAM:[50,32],LM:[15,50],RM:[85,50],LW:[16,20],RW:[84,20],ST:[50,11]};

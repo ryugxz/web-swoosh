@@ -37,3 +37,46 @@
   .honours .fc-kicker { font-size:8px; letter-spacing:1.6px }
   .honours p { font-size:clamp(10px,2.9vw,13px); letter-spacing:0 }
 }
+
+.cabinet{background:#0b0b0b;border-bottom:1px solid #fff2}
+.shelf{display:flex;justify-content:center;gap:16px}
+.shelf a{width:min(40vw,280px);text-align:center;background:radial-gradient(ellipse at 50% 18%,#3d3526,#181715 70%);padding:22px 8px;border-bottom:2px solid #a88d51}
+.shelf a:hover{background:#30281b}
+.shelf svg{width:min(30vw,155px);margin-bottom:8px}
+.shelf h3{font-size:clamp(16px,2vw,22px)}
+.shelf h3{min-height:2.8em;display:grid;align-items:center}
+.shelf p{font-size:13px;margin:6px 0}
+.cabinet .fc-kicker,.exhibit .fc-kicker{font:700 10px Arial;text-transform:uppercase;letter-spacing:.16em;color:var(--gold)}
+.roomIntro{background:linear-gradient(90deg,#070604ef,#110f0a66),url(../assets/images/roster/captains.webp) 80% 29%/cover;padding-block:7vw}
+.roomIntro h1{text-shadow:0 2px 18px #000}
+.roomIntro h1,.exhibit h3{font:normal clamp(46px,6vw,100px)/1.1 Georgia;letter-spacing:-.05em}
+.roomIntro div{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.roomIntro a{padding:12px 18px;border:1px solid #fffb;background:#0009;font-size:14px}
+.exhibit{display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center;background:radial-gradient(ellipse at 25% 40%,#49361a,#100f0d 55%);min-height:400px}
+.exhibit svg{width:min(28vw,350px);grid-row:1/4;margin:auto}
+.exhibit span{align-self:end;font-size:13px}
+.exhibit h3{font-size:clamp(34px,4vw,72px)}
+.exhibit p{align-self:start;margin:0;font-size:20px}
+.exhibit:nth-child(odd){background:var(--cream);color:#17130a;text-align:right}
+.exhibit:nth-child(odd) svg{grid-column:2}
+.backroom{display:block;padding:18px var(--pad)}
+@media(max-width:820px){
+.shelf{gap:10px}
+.shelf a{width:50%}
+.roomIntro{padding-block:60px}
+.exhibit,.exhibit:nth-child(odd){display:flex;flex-direction:column;text-align:center;gap:12px;min-height:auto}
+.exhibit svg{width:195px}
+.exhibit p,.exhibit span{align-self:center}
+}
+.cabinet,.trophy-room{--pad:var(--gutter);--gold:var(--champagne);--cream:#f5f2eb}
+.cabinet,.exhibit{padding:clamp(36px,4vw,80px) var(--pad)}
+.cabinet .title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:28px}
+.cabinet .title a,.roomIntro small{font:bold 12px Arial;text-transform:uppercase;color:var(--gold);letter-spacing:.08em}
+.cabinet h2{font:900 clamp(24px,3vw,58px) Arial;letter-spacing:-.045em;text-transform:uppercase}
+.cabinet .shelf{flex-wrap:wrap}
+.shelf a{max-width:calc(50% - 8px);overflow-wrap:anywhere}
+.shelf h3{font-weight:bold}
+.roomIntro{padding-inline:var(--pad)}
+.exhibit{scroll-margin-top:60px}
+.exhibit:nth-child(odd) span{color:#715318}
+@media(max-width:820px){.exhibit:nth-child(odd) span{align-self:center}.cabinet .title a{font-size:10px}}

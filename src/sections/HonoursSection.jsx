@@ -1,3 +1,5 @@
+import {Link,useLocation} from 'react-router-dom';
+import {useEffect} from 'react';
 import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { initialHonours, listHonours } from '../repositories/honoursRepository';
@@ -57,18 +59,36 @@ export function HonourCard({ title }) {
   </>;
 }
 
-export default function HonoursSection() {
+function useTitles() {
   const { data: titles, error } = useQuery({ queryKey: ['honours'], queryFn: listHonours,
     staleTime: 0, refetchOnWindowFocus: true });
   const records = titles ?? (['PGRST205', '42P01'].includes(error?.code) ? initialHonours : []);
-  if (!records.length) return null;
+  return {records,error,loading:titles===undefined&&!error};
+}
+
+export function TrophyRoom(){
+  const {records,loading}=useTitles();
+  const {hash}=useLocation();
+  useEffect(()=>{
+    if(hash&&records.length)document.getElementById(hash.slice(1))?.scrollIntoView();
+  },[hash,records]);
+  return <div className="trophy-room">
+    <section className="roomIntro"><small>SWOOSH FC  /  Club honours</small><h1>Trophy Room</h1>
+      <div>{records.map(t=><a key={t.id} href={'#cup-'+t.id}>{t.name} · {t.edition}</a>)}</div>
+    </section>
+    {!records.length&&<p role="status">{loading?'กำลังโหลด…':'ยังไม่มีข้อมูลถ้วยรางวัล'}</p>}
+    {records.map(t=><section key={t.id} id={'cup-'+t.id} className="exhibit"><HonourCard title={t}/></section>)}
+    <Link className="backroom" to="/#honours-section">← Club honours</Link>
+  </div>;
+}
+
+export default function HonoursSection(){
+  const {records}=useTitles();
+  if(!records.length)return null;
   return (
-    <section className="fc-section honours" id="honours-section" aria-labelledby="honours-title">
-      <div className="honours-stars" aria-hidden="true">{records.map(t=><span key={t.id}>★</span>)}</div>
-      <h2 id="honours-title">Club <i>Honours</i></h2>
-      <ul>
-        {records.map(title=><li key={title.id}><HonourCard title={title}/></li>)}
-      </ul>
+    <section className="cabinet" id="honours-section">
+      <div className="title"><h2>Club honours</h2><Link to="/honours">Trophy room ↗</Link></div>
+      <div className="shelf">{records.map(t=><Link key={t.id} to={'/honours#cup-'+t.id}><HonourCard title={t}/></Link>)}</div>
     </section>
   );
 }

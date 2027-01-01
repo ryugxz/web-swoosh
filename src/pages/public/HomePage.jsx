@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {Link} from 'react-router-dom';
 import {newsQuery} from '../../repositories/news';
@@ -21,20 +22,25 @@ const campaign = [
 export default function HomePage() {
   const { data: players } = useSquad();
   const {data:stories=[]}=useQuery(newsQuery);
-  const lead=stories[0];
+  const [slide,setSlide]=useState(0);
+  const count=Math.min(stories.length,3);
+  const index=slide<count?slide:0;
+  const lead=stories[index];
   const current = import.meta.env.DEV || !players || campaign.every(([id, number]) =>
     players?.some(player => player.id === id && player.shirt_number === number)
   );
   return (
     <>
       <div className="match-lead">
-      {lead?<Link className="lead-story" to={'/news/'+lead.id}>
+      {lead?<div className="lead-slides"><Link className="lead-story" to={'/news/'+lead.id}>
         <StoryCover story={lead}/>
         <span className="fc-kicker">{lead.game?'Match report':'Club news'} · SWOOSH</span>
         <h1>{lead.title}</h1>
         <p>{lead.body?.split('\n')[0]}</p>
         <span className="fc-action">อ่านข่าว ↗</span>
-      </Link>:<section className={current ? "fc-hero" : "fc-hero fc-crest-hero"}>
+      </Link>{count>1&&<div className="story-switch"><span aria-live="polite">{index+1} / {count}</span>
+          <button aria-label="ข่าวก่อนหน้า" onClick={()=>setSlide((index+count-1)%count)}>←</button>
+          <button aria-label="ข่าวถัดไป" onClick={()=>setSlide((index+1)%count)}>→</button></div>}</div>:<section className={current ? "fc-hero" : "fc-hero fc-crest-hero"}>
         <div>
           <h1><i>The</i><br />SWOOSH</h1>
           <p>Elegance &nbsp; · &nbsp; Power &nbsp; · &nbsp; Glory</p>
@@ -43,8 +49,8 @@ export default function HomePage() {
       <HomeMatches />
       </div>
       <HomeMedia />
-      <KitSection />
       <SquadSection />
+      <KitSection />
       <HonoursSection />
       <LeagueSection />
       <ConnectSection />

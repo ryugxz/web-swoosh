@@ -10,7 +10,7 @@ import '../../styles/home-media.css';
 const groups={
   Matches:[['Fixtures & Results','/matches'],['Statistics','/statistics'],['Competitions','/#league-section']],
   Squad:[['Current squad','/squad'],['Former Players','/squad/former']],
-  Club:[['Club Kit','/#kit-section'],['Honours','/#honours-section'],['Connect','/#connect-section']]
+  Club:[['Club Kit','/#kit-section'],['Honours','/#honours-section'],['Trophy Room','/honours'],['Connect','/#connect-section']]
 };
 function Brand(){
   return <Link className="fc-brand" to="/" aria-label="Home"><span><img alt="" src={logo}/></span><strong>SWOOSH<small>Football Club</small></strong></Link>;

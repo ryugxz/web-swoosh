@@ -1,3 +1,4 @@
+import {TrophyRoom} from '../sections/HonoursSection';
 import { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ROUTES } from '../constants';
@@ -44,6 +45,7 @@ function AppRouter() {
             {import.meta.env.DEV && previewDatabase && <Route path="/demo/news-desk" element={<NewsDesk demo/>}/>}
             <Route path="/statistics" element={<SeasonStatistics />} />
             {import.meta.env.DEV && <Route path="/matches/demo-result" element={<ResultReview />} />}
+            <Route path="/honours" element={<TrophyRoom/>} />
             <Route path="/squad" element={<SquadSection full />} />
             <Route path="/squad/former" element={<FormerPlayers />} />
             {import.meta.env.DEV && previewDatabase && <Route path="/demo/former-desk" element={<FormerDesk demo/>}/>}
