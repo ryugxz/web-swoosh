@@ -5,18 +5,19 @@ import logo from '../assets/images/logo-swoosh.png';
 import { statPair } from '../services/lineups.mjs';
 import PlayerStats from './PlayerStats';
 
-export function ClubBadge({ team }) {
-  const [failed, setFailed] = useState(false);
+export function ClubBadge({ team, large=false }) {
+  const [attempt, retry] = useState(0);
+  const size=(large?[200,100,50]:[50])[attempt];
   if (team?._id === clubId) return <span className="fc-brand"><span><img src={logo} alt="" /></span></span>;
-  if (!team?.logo || failed) return <b aria-hidden="true">{team?.abb || team?.name?.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase() || '?'}</b>;
-  return <img className="mt-badge" alt="" src={'https://api.ftleagues.com/api/images/clubs/50x50_' + encodeURIComponent(team.logo)}
-    onError={()=>setFailed(true)}/>;
+  if (!team?.logo || !size) return <b aria-hidden="true">{team?.abb || team?.name?.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase() || '?'}</b>;
+  return <img className="mt-badge" alt="" src={`https://api.ftleagues.com/api/images/clubs/${size}x${size}_${encodeURIComponent(team.logo)}`}
+    onError={()=>retry(attempt+1)}/>;
 }
 
-export function Team({ team, badgeOnly }) {
+export function Team({ team, badgeOnly, large }) {
   return <span className="mt-team">
     {!badgeOnly && (team?.name || 'TBC')}
-    <ClubBadge key={team?.logo} team={team}/>
+    <ClubBadge key={team?.logo} team={team} large={large}/>
   </span>;
 }
 

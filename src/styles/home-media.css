@@ -58,14 +58,13 @@
 .feed-movie .feed-artwork{position:relative;width:100%}
 .feed-movie .feed-artwork>b{position:absolute;bottom:0;left:0;padding:16px;background:#dbb973}
 .feed-movie .feed-artwork>b:before{content:"";display:block;border:7px solid transparent;border-left:11px solid black;border-right:0}
-#kit-section{position:relative;margin:5vw var(--gutter);background:#160f0b;aspect-ratio:2/1;container-type:inline-size}
+#kit-section{position:relative;width:min(88%,1080px);margin:4vw auto;background:#160f0b;aspect-ratio:2/1;container-type:inline-size}
 .kit-photo{position:absolute;inset:0;background:url(../../project/home-media/kit-26.png) center top/cover}
-.kit-copy{position:absolute;right:4%;width:36%;top:43%;transform:translateY(-50%);text-align:center}
+.kit-copy{position:absolute;right:4%;width:36%;top:46%;transform:translateY(-50%);text-align:center}
 .kit-copy img{width:14cqw;margin:-2cqw auto -1cqw}
 @font-face{font-family:KitDisplay;src:local("Impact");font-weight:700}
 .kit-copy h2{font:700 7.2cqw/1.04 KitDisplay,"Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase}
 .kit-copy h2 span{display:block;font-size:6cqw;color:var(--champagne);word-spacing:.06em}
-.kit-copy p{margin-top:1.5cqw;font:bold 2.3cqw Arial;letter-spacing:.14em}
 #kit-section .fc-action{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);min-width:26%;justify-content:center}
 @media(max-width:1000px){
 .feed-stories>a{flex-basis:calc((100% - 16px)/2)}
@@ -81,13 +80,12 @@
 .feed-stories>a{flex-basis:86%}
 .feed-choices button{font-size:12px;padding:0 8px}
 .feed-toolbar{display:flex;flex-direction:column;gap:12px;margin:18px auto}
-#kit-section{margin:0;aspect-ratio:auto;text-align:center;padding-bottom:32px}
+#kit-section{width:100%;margin:0;aspect-ratio:auto;text-align:center;padding-bottom:32px}
 .kit-photo{position:relative;aspect-ratio:1.12;background-position:6% top;mask-image:linear-gradient(black 75%,transparent)}
 .kit-copy{position:relative;inset:auto;transform:none;width:100%;margin:-6vw auto 22px}
 .kit-copy img{display:none}
 .kit-copy h2{font-size:13vw}
 .kit-copy h2 span{font-size:10vw}
-.kit-copy p{font-size:16px;margin-top:12px}
 #kit-section .fc-action{position:static;transform:none;margin:auto}
 }
 #kit-section,#league-section,#connect-section,#honours-section{scroll-margin-top:62px}

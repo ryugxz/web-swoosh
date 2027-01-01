@@ -59,13 +59,6 @@
 .mp-form [data-result=L] { background:#a33933 }
 .mp-league { overflow-wrap:anywhere; min-width:0 }
 .mp-league .fc-textlink { display:block; text-align:right; padding:18px 0 }
-.mp-standings th:nth-child(2) { width:48% }
-.mp-standings td:last-child { font-weight:bold; color:var(--champagne) }
-.mp-standings { width:100%; font-size:13px; text-align:right }
-.mp-standings td,.mp-standings th { padding:12px 6px; border-top:var(--line); font-variant-numeric:tabular-nums }
-.mp-standings th:nth-child(2) { text-align:left }
-.mp-standings thead,.mp-standings td:first-child { color:#bab5a9 }
-.mp-highlight { background:#dbb9731a; color:var(--champagne); box-shadow:inset 3px 0 var(--champagne) }
 .mp-scores>div { grid-template-columns:1fr 70px 1fr; padding:15px 0; border-top:var(--line); font-size:13px }
 .mp-scores span:first-child { text-align:right }
 .mp-scores span:last-child { text-align:left }
@@ -94,7 +87,6 @@
   .mp-performance { grid-template-columns:1fr 1fr; gap:8px }
   .mp-performance .mp-metrics { grid-column:1/-1; grid-row:2; border:none }
   .mp-form span { width:18px; line-height:18px }
-  .mp-standings td,.mp-standings th { padding:11px 4px; font-size:12px }
   .mp-columns .mt-team { font-size:12px }
 }
 @media(max-width:720px) {
@@ -204,13 +196,14 @@
 .shot-map>strong:last-child{left:68%}
 .shot-map>span:not(svg){left:50%;font:12px Arial;text-transform:uppercase}
 .board{position:relative;display:grid;place-items:center;max-width:1030px;aspect-ratio:2.65;margin:40px auto 26px;container-type:inline-size}
-.board svg{position:absolute;inset:0;width:100%;height:100%}
+.board>svg{position:absolute;inset:0;width:100%;height:100%}
 .board>strong{position:relative;background:#0c140fe8;padding:12px;text-align:center}
 .board button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(38px,7cqw,76px);aspect-ratio:1;background:#201e19;color:#fff;box-shadow:0 6px 12px #0006;border:2px solid #f4eed8}
 .board button[aria-pressed=true]{outline:3px solid #efc874;outline-offset:2px}
 .board .fc-portrait{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}
 .board .fc-portrait+b,.board em{position:absolute;bottom:-5px;right:-5px;background:#16130f;border-radius:50%;font:bold 12px/23px Arial;min-width:23px;color:#ffe5aa}
-.board em{bottom:auto;top:-6px}
+.board em{bottom:auto;top:-6px;display:flex;align-items:center;justify-content:center;gap:2px;padding:3px;color:#edcb80;border:1px solid;border-radius:16px;line-height:1}
+.board em svg{width:18px;height:18px}
 @media(min-width:961px){
 .mc .mc-banner{min-height:320px;grid-template-rows:auto auto;gap:0 30px;justify-content:center}
 .mc .mc-banner,.mc .mc-banner:has(.mc-clock){grid-template-columns:minmax(0,300px) minmax(300px,360px) minmax(0,300px)}
@@ -223,6 +216,7 @@
 @media(max-width:760px){
 .match-grid{grid-template-columns:1fr}
 .board{aspect-ratio:1.42}
+.board em svg{width:12px;height:12px}
 .board button{width:clamp(32px,9cqw,46px)}
 .board .fc-portrait+b,.board em{font-size:10px;line-height:16px;min-width:16px}
 .match-tabs .mp-switch button{font-size:13px}

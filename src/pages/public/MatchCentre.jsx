@@ -66,7 +66,7 @@ export default function MatchCentre({match, all, demo}) {
         const lineup=lineups[i];
         const goals=lineup ? [...lineup.starters,...lineup.subs].filter(p=>p.goals>0) : [];
         return <div className="mc-club" key={i}>
-          <Team team={team} badgeOnly/>
+          <Team team={team} badgeOnly large/>
           <h2>{team?.name || 'TBC'}</h2>
           {played && goals.reduce((sum,p)=>sum+Number(p.goals),0)===match.fullTime[i] &&
             <span>{goals.map(p=>p.playername+(p.goals>1?' ×'+p.goals:'')).join(' · ')}</span>}
@@ -78,7 +78,7 @@ export default function MatchCentre({match, all, demo}) {
     </div>
     <div className="mc-content">
       {played && !demo && <ReportLink match={match} all={all}/>}
-      <Matchday match={match} previous={previous} round={round}/>
+      <Matchday calendar={all} match={match} previous={previous} round={round}/>
     </div>
   </div>;
 }

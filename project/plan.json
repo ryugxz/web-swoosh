@@ -1,6 +1,6 @@
 {
   "phase": 13,
-  "updated": "2026-12-31T10:35:29.449Z",
+  "updated": "2027-01-01T06:27:26.720Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,15 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 1,
+      "by": "Codex",
+      "title": "13.9 · ขนาด Kit โลโก้ และตาราง Match Centre",
+      "file": "phase13.md",
+      "status": "done",
+      "note": "ย่อ Kit ใช้ SVG ประตู โลโก้ FT และตาราง 12 คอลัมน์ ผ่าน 102 ข้อ และตรวจ Chrome ด้วยข้อมูลจำลอง",
+      "next": "ตรวจ Vercel และเทียบตารางจริงหลังส่ง main"
+    },
     {
       "team": 2,
       "by": "Codex",

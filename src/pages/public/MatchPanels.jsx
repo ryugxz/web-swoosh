@@ -1,3 +1,4 @@
+import LeagueTable from './LeagueTable';
 import ArrowUpRight from '../../components/ArrowUpRight.jsx'
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -62,19 +63,11 @@ function Scores({round}) {
   </div>;
 }
 
-function Standings({match,table}) {
+function Standings({match,table,calendar}) {
   if (!table) return null;
   const params=new URLSearchParams({tab:'standings',cup:match.cupId,season:match.season});
   return <section className="mp-league">
-    <h2>{match.tnm.fullName} <i>{match.season}</i></h2>
-    <p>{table.final?'Final':'Latest'} standings · {table.start+1}–{table.start+table.rows.length}</p>
-    <table className="mp-standings" aria-label="League standings">
-      <thead><tr><th>Pos</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th></tr></thead>
-      <tbody>{table.rows.map((row,i)=><tr key={row.club._id} className={row.club._id===clubId?'mp-highlight':''}>
-        <td>{table.start+i+1}</td><th scope="row">{row.club.name || row.club.abb || 'TBC'}</th>
-        <td>{row.played}</td><td>{row.gd>0?'+':''}{row.gd}</td><td>{row.points}</td>
-      </tr>)}</tbody>
-    </table>
+    <LeagueTable calendar={calendar} league={match} subset={table}/>
     <Link className="fc-textlink" to={'/matches?'+params}>Full standings <ArrowUpRight/></Link>
   </section>;
 }
@@ -162,10 +155,13 @@ function Formation({team,lineup,squad,active,choose,played,reverse}) {
       const y=(j+.5)/row.length;
       const x=(i/Math.max(1,rows.length-1)-.5)*(.68+.14*y);
       return <button key={i+'-'+j} data-shirt={p.number} style={{left:(50+(reverse?-x:x)*100)+'%',top:(y*94)+'%'}}
-        title={p.playername} aria-label={p.playername+' '+(p.number??p.pos)} aria-pressed={active===p} onClick={()=>choose(p)}>
+        title={p.playername} aria-label={p.playername+' '+(p.number??p.pos)+(+p.goals>0?' · Goals '+p.goals:'')} aria-pressed={active===p} onClick={()=>choose(p)}>
         {(p.photo||team?._id===clubId)&&<PlayerPortrait player={portraitFor(p,team,squad)}/>}
         <b>{p.number??p.pos}</b>
-        {+p.goals>0&&<em>⚽{p.goals>1?p.goals:''}</em>}
+        {+p.goals>0&&<em aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 19V5h20v14M2 19h20M6 5v14M18 5v4M2 10h11M2 15h8"/><circle cx="17" cy="15" r="5.5" fill="#17130f"/><path d="m17 12 3 2-1 3h-4l-1-3z" fill="currentColor" stroke="none"/></svg>
+          {p.goals>1&&p.goals}
+        </em>}
       </button>;
     }))}
   </div>;
@@ -219,7 +215,7 @@ function Statistics({match,stats}){
   </>;
 }
 
-export function Matchday({match,previous,round}){
+export function Matchday({match,previous,round,calendar}){
   const played=hasScore(match);
   const {stats,lineups}=played?matchStats(match):{lineups:[]};
   const [tab,setTab]=useState('Lineups');
@@ -229,7 +225,7 @@ export function Matchday({match,previous,round}){
       <button key={label} aria-pressed={tab===label} onClick={()=>setTab(label)}>{label}</button>)}</div>
     {tab==='Lineups'&&<Lineups match={match} stats={stats} lineups={lineups} played={played}/>}
     {tab==='Stats'&&(played?<Statistics match={match} stats={stats}/>:<p role="status">ยังไม่มีสถิติของนัดนี้ สถิติจะแสดงเมื่อได้รับข้อมูลการแข่งขัน</p>)}
-    {tab==='Table'&&(table?<Standings match={match} table={table}/>:<p>ยังไม่มีตารางคะแนนสำหรับรายการนี้</p>)}
+    {tab==='Table'&&(table?<Standings calendar={calendar} match={match} table={table}/>:<p>ยังไม่มีตารางคะแนนสำหรับรายการนี้</p>)}
     {tab==='Scores'&&<Fixture match={match} previous={previous} round={round}/>}
   </div>;
 }

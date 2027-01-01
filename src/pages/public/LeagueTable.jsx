@@ -16,13 +16,15 @@ function Rank({row}) {
   </span>;
 }
 
-export default function LeagueTable({ calendar, league, updated }) {
-  const rows = standingRows(calendar, league, updated);
+export default function LeagueTable({ calendar, league, updated, subset }) {
+  const full = standingRows(calendar, league, updated);
+  const rows = subset ? full.slice(subset.start, subset.start + subset.rows.length) : full;
   if (!rows.length) return <p role="status">No standings available for this selection.</p>;
   return <section className="league">
     <h2>{league.tnm.fullName} <i>{league.season}</i></h2>
-    <div className="league-table">
-      <table aria-label={league.tnm.fullName+' standings'}>
+    {subset && <p>{subset.final?'Final':'Latest'} standings · {rows[0].rank}–{rows.at(-1).rank}</p>}
+    <div className="league-table" tabIndex={subset?0:undefined}>
+      <table className={subset?'mp-standings':undefined} aria-label={league.tnm.fullName+' standings'}>
         <thead><tr>
           <th scope="col">Pos</th><th scope="col">Team</th>
           {Object.entries(columns).map(([key,label])=><th scope="col" data-stat={key} key={label}>{label}</th>)}

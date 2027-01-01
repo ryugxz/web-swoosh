@@ -33,14 +33,17 @@
   .mt-schedule .mt-tabs button { padding:8px 4px; font-size:12px; flex:auto }
   .mt-schedule:has(.league) .mt-tabs select:last-child { width:100% }
 }
+.mp-league .league-table{overflow-x:auto}
+.mp-league .league table{min-width:800px}
+.mp-league .league table tr>:nth-child(2){position:sticky;left:0;z-index:1}
 @container (max-width:760px) {
-  .league table { font-size:12px }
-  .league table tr>:is(th,td) { padding:6px 2px }
-  .league table tr>:first-child { width:36px }
-  .league table tr>:nth-child(n+4):nth-child(-n+8),
-  .league table tr>:nth-last-child(-n+2), .league-details { display:none }
-  .league table [data-stat] { width:12% }
-  .league table [data-stat="gd"] { width:14% }
+  .league table:not(.mp-standings) { font-size:12px }
+  .league table:not(.mp-standings) tr>:is(th,td) { padding:6px 2px }
+  .league table:not(.mp-standings) tr>:first-child { width:36px }
+  .league table:not(.mp-standings) tr>:nth-child(n+4):nth-child(-n+8),
+  .league table:not(.mp-standings) tr>:nth-last-child(-n+2), .league-details { display:none }
+  .league table:not(.mp-standings) [data-stat] { width:12% }
+  .league table:not(.mp-standings) [data-stat="gd"] { width:14% }
   .league-rank { flex-direction:column; gap:3px; font:14px Arial }
   .league-club { gap:7px; font-weight:500 }
   .league tbody [data-stat="points"] { font-size:14px }

@@ -46,10 +46,13 @@ try{
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     assert.equal(await table.locator('tbody tr').count(),5);
+    assert.deepEqual(await table.locator('thead th').allInnerTexts(),['Pos','Team','P','W','D','L','GF','GA','GD','Pts','Form','Next']);
+    assert.equal(await table.locator('thead th:visible').count(),12);
+    assert.deepEqual(await table.locator('tbody .league-rank').allInnerTexts(),['3','4','5','6','7']);
     const arrow=page.locator('.mp-league a svg[aria-hidden="true"]');
     assert.ok(await arrow.isVisible());
     assert.ok(!(await page.locator('.mp-league a').innerText()).includes('\u2197'));
-    assert.equal(await table.locator('.mp-highlight td').first().innerText(),'5');
+    assert.equal(await table.locator('tr[data-own=true] td').first().innerText(),'5');
     assert.match(await page.locator('.mp-league p').innerText(),/Final/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(width===390||width===1440)await page.locator('.mp-panel').screenshot({path:'club-preview/phase04-table-'+width+'.png'});
