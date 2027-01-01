@@ -1,0 +1,56 @@
+.match-banner {
+  --crest-size:clamp(84px,8vw,126px);
+  padding:clamp(44px,4vw,65px) 3%;
+  color:white; text-align:center; font-size:16px;
+  background:radial-gradient(#ffffff0a 1px,transparent 2px) 0 0/9px 9px,radial-gradient(ellipse at top,#694c24,#201a11 80%);
+}
+.match-banner[data-schedule=true] { padding-block:clamp(30px,3vw,52px) }
+.mb-board {
+  display:grid; align-items:center; grid-template-columns:1fr 17% 27% 17% 1fr;
+  margin:auto; max-width:1150px; overflow-wrap:anywhere;
+}
+.mb-board>* { min-width:0 }
+.mb-board .mb-club:first-child { grid-column:2 }
+.mb-club { display:grid; justify-items:center; align-content:center; gap:15px }
+.mb-club>b { min-height:2.6em; line-height:1.3; max-width:100%; text-wrap:balance }
+.mb-club .mt-team { height:var(--crest-size); width:100%; justify-content:center }
+.mb-club .mt-team :is(b,.mt-badge,.fc-brand) {
+  width:var(--crest-size); height:var(--crest-size); max-width:100%;
+  font-size:clamp(18px,2vw,32px); margin:0; justify-content:center;
+}
+.mb-club .mt-team .fc-brand span { height:100%; width:auto; aspect-ratio:37/54 }
+.mb-info { line-height:1.45; padding-inline:5px }
+.mb-info>b { display:grid; min-height:2.9em; align-items:end; margin-bottom:6px; text-wrap:balance }
+.mb-info>strong {
+  display:block; margin-block:7px; font:400 clamp(42px,5.4vw,78px)/1.15 var(--head);
+  color:white; white-space:nowrap; letter-spacing:.025em;
+}
+.mb-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.mb-goals { display:grid; gap:6px; font-size:15px; overflow-wrap:anywhere }
+.mb-goals>span { display:flex; align-items:center; gap:8px; text-align:left }
+.mb-goals svg { width:18px; flex:none }
+.mb-board .mb-goals:first-child>span { flex-direction:row-reverse; text-align:right }
+.mb-summary { display:flex; align-items:center; justify-content:center; min-height:60px; margin:16px auto 0; gap:20px }
+.match-banner[data-schedule=true] .mb-summary { margin-bottom:20px }
+.mb-summary .mb-goals { display:flex; flex-wrap:wrap; gap:6px 18px; max-width:46%; justify-content:center }
+.mb-summary .mb-goals:empty { display:none }
+.mb-summary .mc-clock { margin:0; gap:5px; font:bold 20px/1.45 var(--body) }
+.mb-summary .mc-clock span { min-width:2.35em; background:#161411c9; border:1px solid #dfbf7455; color:#fff5d7; padding:4px 5px; letter-spacing:0; text-indent:0; line-height:inherit }
+.mb-summary .mc-clock small { margin-top:0; text-transform:uppercase; color:var(--champagne); font:bold 10px/1.45 var(--body) }
+@media(max-width:960px){
+  .match-banner { --crest-size:clamp(56px,12vw,86px); font-size:14px; padding:36px 2% }
+  .mb-board { grid-template-columns:minmax(0,1fr) 43% minmax(0,1fr) }
+  .mb-board .mb-club:first-child { grid-column:1 }
+  .mb-board .mb-goals { grid-row:2; grid-column:1/3; justify-content:start; margin:0 0 0 4%; max-width:67% }
+  .mb-board .mb-goals:last-child { grid-column:2/4; justify-self:end; margin:0 4% 0 0 }
+  .mb-board .mb-goals:first-child>span { flex-direction:row; text-align:left }
+  .mb-board .mb-goals:last-child>span { flex-direction:row-reverse; text-align:right }
+}
+@media(max-width:600px){
+  .match-banner,.mb-goals { font-size:12px }
+  .mb-info>b { min-height:4.35em }
+  .mb-info>strong { font-size:clamp(26px,8.6vw,40px) }
+  .mb-summary { min-height:48px; margin-top:12px; gap:8px }
+  .mb-summary .mc-clock { font-size:16px }
+  .mb-summary .mc-clock small { font-size:8px }
+}

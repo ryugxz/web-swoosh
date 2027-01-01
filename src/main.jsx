@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import './styles/index.css';
 import './styles/polish.css';
+import './styles/typography.css';
 import App from './App.jsx';
 
 import { AuthProvider } from './context/AuthContext';

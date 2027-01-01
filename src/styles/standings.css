@@ -10,7 +10,7 @@
 .league table tr>:first-child { width:64px; position:static; background:var(--row); text-align:center }
 .league table tr>:nth-child(2) { text-align:left }
 .league table [data-stat] { width:6% }
-.league tbody [data-stat="points"] { font:bold 17px Arial }
+.league tbody [data-stat="points"] { font:bold 17px var(--body) }
 .league table tr>:nth-last-child(2) { width:clamp(82px,11%,150px) }
 .league table tr>:last-child { width:56px }
 .league-rank { display:flex; align-items:center; justify-content:space-evenly; font:19px var(--display); color:var(--champagne) }
@@ -28,23 +28,14 @@
 .league [data-result="d"] { background:#edb449 }
 .league [data-result="l"] { background:#ee6561 }
 .league-key { flex-wrap:wrap; gap:10px 20px; margin:20px 0; color:#c7c1b7; font-size:12px }
-@media(max-width:960px) {
-  .mt-schedule .mt-tabs { gap:5px }
-  .mt-schedule .mt-tabs button { padding:8px 4px; font-size:12px; flex:auto }
-  .mt-schedule:has(.league) .mt-tabs select:last-child { width:100% }
-}
-.mp-league .league-table{overflow-x:auto}
-.mp-league .league table{min-width:800px}
-.mp-league .league table tr>:nth-child(2){position:sticky;left:0;z-index:1}
+.league-table{overflow-x:auto}
+.league table{min-width:800px}
+.league table tr>:nth-child(2){position:sticky;left:0;z-index:1}
 @container (max-width:760px) {
   .league table:not(.mp-standings) { font-size:12px }
   .league table:not(.mp-standings) tr>:is(th,td) { padding:6px 2px }
   .league table:not(.mp-standings) tr>:first-child { width:36px }
-  .league table:not(.mp-standings) tr>:nth-child(n+4):nth-child(-n+8),
-  .league table:not(.mp-standings) tr>:nth-last-child(-n+2), .league-details { display:none }
-  .league table:not(.mp-standings) [data-stat] { width:12% }
-  .league table:not(.mp-standings) [data-stat="gd"] { width:14% }
-  .league-rank { flex-direction:column; gap:3px; font:14px Arial }
+  .league-rank { flex-direction:column; gap:3px; font:14px var(--body) }
   .league-club { gap:7px; font-weight:500 }
   .league tbody [data-stat="points"] { font-size:14px }
   .league-key { gap:8px 12px; font-size:11px }

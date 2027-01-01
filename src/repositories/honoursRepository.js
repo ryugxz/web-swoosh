@@ -3,8 +3,8 @@ import { previewDatabase, supabase } from '../lib/supabase';
 export const previewOnly = previewDatabase;
 const key = 'swoosh.honours.preview.v1';
 export const initialHonours = [
-  { id: 'tel', name: 'TEL Cup', edition: '2025', type: 'cup' },
-  { id: 'fusion', name: 'FT Fusion League', edition: 'Season 2 · 2024/25', type: 'league' },
+  { id: 'tel', name: 'TEL CUP', edition: '2025', type: 'cup' },
+  { id: 'fusion', name: 'FT Starter Leagues (D3)', edition: 'Season 2 · 2024/25', type: 'league' },
 ];
 
 export async function listHonours() {

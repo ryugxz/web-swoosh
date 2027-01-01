@@ -70,15 +70,12 @@ function ratio(made,total){
 function MatchStats({rows}){
   const [filter,setFilter]=useState('All');
   const filtered=rows.filter(r=>filter==='All'||r.result===filter);
-  const visible=filtered.slice(0,10);
   return <section className="panel match-history">
-    <div className="panel-head"><h3>Match stats</h3>
-    </div>
     <div className="results-filter">{Object.entries(outcomes).map(([key,label])=>
       <button key={key} aria-pressed={filter===key} onClick={()=>{setFilter(key)}}>{label}</button>)}</div>
     <div className="stats-scroll" tabIndex={0} role="region" aria-label="Match stats">
       <table><thead><tr>{['Date','Opponent','Result','Pos','Goals','Assists','Shots','Passes','Tackles','Rating'].map(h=><th key={h}>{h}</th>)}</tr></thead>
-        <tbody>{visible.map(r=><tr key={r.key}>
+        <tbody>{filtered.map(r=><tr key={r.key}>
           <td title={r.title}>{r.date}</td><td><span className="fixture-club" title={r.title}><TeamBadge key={r.opponentLogo} id={r.opponentId} name={r.opponent} logo={r.opponentLogo}/><strong>{r.opponent}</strong></span></td>
           <td><span className="fixture-result"><b className={'outcome '+r.result}>{r.result}</b>{r.scored} – {r.conceded}<Club game={r}/></span></td>
           <td>{r.position||missing}{r.role==='sub_on'&&<em>Sub</em>}</td>
@@ -88,7 +85,7 @@ function MatchStats({rows}){
         </tr>)}</tbody>
       </table>
     </div>
-    {!visible.length&&<p>ไม่มีนัดที่ตรงกับตัวกรอง</p>}
+    {!filtered.length&&<p>ไม่มีนัดที่ตรงกับตัวกรอง</p>}
   </section>;
 }
 
@@ -144,8 +141,16 @@ export default function PlayerStatistics({player,data}){
     {seasons.flatMap(s=>clubs(games.filter(g=>g.season===s)).map(list=><tr key={s+list[0].team}><td>{list[0].teamName}</td><td><button onClick={()=>{choose(s);document.getElementById("statistics").scrollIntoView()}}>{s} ↗</button></td>{careerCells(list)}</tr>))}
     </tbody></table></div></section></div>
     <section className="season-profile">
-    {rows.length?<>{clubRows.length?<details><summary>Performance · Total / Per match</summary><Summary rows={clubRows}/></details>:<p>ยังไม่มีนัดของ Swoosh ในรายการนี้</p>}<MatchStats key={season+'/'+tournament} rows={rows}/></>:
-      <p role="status">ยังไม่มีนัดที่ยืนยันการลงเล่นในรายการนี้</p>}
+    {rows.length ? <>
+      {clubRows.length ? <details>
+        <summary>Performance · {season}</summary>
+        <Summary rows={clubRows}/>
+      </details> : <p>ยังไม่มีนัดของ Swoosh ในรายการนี้</p>}
+      <details>
+        <summary>Match stats · {season} ({rows.length})</summary>
+        <MatchStats key={season+'/'+tournament} rows={rows}/>
+      </details>
+    </> : <p role="status">ยังไม่มีนัดที่ยืนยันการลงเล่นในรายการนี้</p>}
     <section className="career-grid">
       <PositionMap player={player} rows={rows}/>
       <article className="panel career">

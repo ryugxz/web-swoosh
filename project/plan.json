@@ -1,6 +1,6 @@
 {
   "phase": 13,
-  "updated": "2027-01-01T10:47:30.204Z",
+  "updated": "2027-01-01T20:58:53.021Z",
   "teams": [
     "Project Lead",
     "UI / UX",
@@ -12,6 +12,15 @@
     "Release"
   ],
   "tasks": [
+    {
+      "team": 1,
+      "by": "Codex, home, schedule, matchcentre",
+      "title": "13.11 · หน้าแรก การแข่งขันและฟอนต์",
+      "status": "review",
+      "file": "phase13.md",
+      "note": "Ryu อนุมัติให้ปล่อยพร้อม commit และ push สองสาขา Codex รวมงาน Home จาก home, Fixtures/Results/Table จาก schedule และ Match Centre จาก matchcentre บนฐาน f6e594d ปรับ Navbar ฟอนต์ไทยและอังกฤษ ถ้วยจากข้อมูลเดิม และสถิติโปรไฟล์พับแยกสองส่วน ตัดทางเข้าโปรไฟล์ทดลองออก ตรวจข้อมูลจำลอง 6 ขนาดจอและทดสอบผ่าน 104/104",
+      "next": "ตรวจ Vercel กับหน้าเว็บสาธารณะหลังส่ง main แล้วรอ Ryu ตรวจรับท้ายเฟส"
+    },
     {
       "team": 1,
       "by": "Codex",

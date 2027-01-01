@@ -70,7 +70,7 @@ export function TrophyRoom(){
   const {records,loading}=useTitles();
   const {hash}=useLocation();
   useEffect(()=>{
-    if(hash&&records.length)document.getElementById(hash.slice(1))?.scrollIntoView();
+    if(hash&&records.length)document.getElementById(hash.slice(1))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   },[hash,records]);
   return <div className="trophy-room">
     <section className="roomIntro"><small>SWOOSH FC  /  Club honours</small><h1>Trophy Room</h1>
@@ -84,10 +84,14 @@ export function TrophyRoom(){
 
 export default function HonoursSection(){
   const {records}=useTitles();
+  const {hash}=useLocation();
+  useEffect(()=>{
+    if(hash==='#honours-section'&&records.length)document.getElementById('honours-section')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  },[hash,records.length]);
   if(!records.length)return null;
   return (
-    <section className="cabinet" id="honours-section">
-      <div className="title"><h2>Club honours</h2><Link to="/honours">Trophy room ↗</Link></div>
+    <section className="fc-section club-honours" id="honours-section">
+      <div className="fc-title"><h2>Club honours</h2><Link className="fc-textlink" to="/honours">Trophy room ↗</Link></div>
       <div className="shelf">{records.map(t=><Link key={t.id} to={'/honours#cup-'+t.id}><HonourCard title={t}/></Link>)}</div>
     </section>
   );

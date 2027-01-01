@@ -1,53 +1,79 @@
-.mt-schedule .mt-content { padding-top:24px }
-.mt-schedule h1 { font-size:clamp(36px,4vw,72px);margin-bottom:28px }
-.mt-schedule h1 i { display:inline }
-.mt-schedule .mt-tabs { gap:8px;margin:0;padding-bottom:18px }
-.mt-schedule :is(button,select) { min-height:44px;padding:10px 16px;border:var(--line);border-radius:0 }
-.mt-schedule button[aria-pressed=true] { background:var(--champagne);color:#141009 }
-.mt-next { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px }
-.mt-schedule .mt-row { border:var(--line);margin-bottom:12px;background:#131310;min-width:0 }
-.mt-schedule .mt-row:hover { border-color:var(--champagne) }
-.mt-schedule .mt-open { padding:26px;gap:18px }
-.mt-schedule .mt-date { line-height:1.5;width:21% }
-.mt-schedule .mt-date small { display:block;margin:5px 0 0 }
-.mt-venue,.mt-schedule .mt-label,.mt-pair small { font:bold 10px Arial;letter-spacing:1.6px;text-transform:uppercase }
-.mt-venue { display:block;background:#30291d;color:var(--champagne);width:fit-content;padding:6px 10px;margin-bottom:10px }
-.mt-schedule .mt-label { width:21%;justify-content:space-between;padding:10px 16px;border:1px solid #dbb97388 }
-.mt-schedule .mt-pair { align-items:center;width:100%;order:0 }
-.mt-schedule .mt-team { flex-direction:column-reverse;gap:10px;text-align:center }
-.mt-schedule .mt-team :is(.fc-brand,.mt-badge,b) { height:var(--size,60px);width:auto;aspect-ratio:1;justify-content:center;margin:0 }
-.mt-schedule .fc-brand span { height:100%;width:auto;aspect-ratio:37/54 }
-.mt-schedule .mt-team b { font-size:16px }
-.mt-schedule .mt-pair strong { line-height:1.3;color:var(--champagne) }
-.mt-pair strong b { display:inline-block;background:#070706;padding:3px 8px;margin:2px }
-.mt-pair small { display:block;margin-top:6px;color:#d4cdbd }
-.mt-next .mt-row { background:linear-gradient(115deg,#15130f,#221e15 55%,#141310);--size:clamp(70px,7vw,112px) }
-.mt-next .mt-open { flex-direction:column;text-align:center;gap:24px;height:100% }
-.mt-next .mt-date { width:100%;font-size:15px }
-.mt-next .mt-venue { margin:0 auto 12px }
-.mt-next .mt-label { width:min(290px,100%) }
-.mt-next .mc-clock { color:var(--champagne);margin:0;text-align:center }
-.mt-next .mc-clock small { color:#d2ccbf }
-.mt-months { display:flex;gap:6px;overflow:auto;padding:6px 0;margin-top:24px;white-space:nowrap }
-.mt-timezone { font-size:12px;margin:12px 0 20px }
-.mt-more { display:grid;justify-items:center;gap:10px;margin-top:26px }
-.mt-more button { min-width:min(100%,240px);border-color:var(--champagne);color:var(--champagne);font:bold 11px Arial;letter-spacing:1.5px;text-transform:uppercase }
-.mt-more button span { margin-left:12px;font-size:17px;vertical-align:middle }
-.mt-more button:is(:hover,:focus-visible) { color:#141009;background:var(--champagne) }
-.mt-more small { color:#c3bfb5;font-size:12px }
-.mt-schedule .mt-quick { border-top:var(--line);padding:0 24px }
-.mt-quick summary { padding:14px 0 }
-@media(max-width:960px){
-  .mt-next { grid-template-columns:1fr;gap:4px }
-  .mt-schedule .mt-open { flex-direction:column;align-items:center;padding:18px;text-align:center }
-  .mt-schedule .mt-date { width:100% }
-  .mt-schedule .mt-label { width:min(290px,100%) }
-  .mt-venue { margin:0 auto 10px }
-  .mt-schedule .mt-pair { flex:auto }
-  .mt-schedule .mt-pair strong { width:86px;font-size:21px }
-  .mt-schedule .mt-quick { padding:0 12px }
-  .mt-schedule .mt-tabs select { width:calc(50% - 4px);max-width:none;padding:8px }
-  .mt-schedule .mt-tabs select:first-of-type { width:100% }
+.mt-schedule {min-height:70vh;padding-bottom:clamp(36px,5vw,80px)}
+.mt-schedule h1.mb-sr {margin:0}
+.mt-schedule button,.mt-schedule select,.mt-schedule-cta,.mt-label {
+  min-height:44px;padding:10px 18px;border-radius:0
 }
-
-.mt-schedule .mt-stats caption { position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden }
+.mt-schedule-cta,.mt-label {
+  display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;
+  background:#30291d;color:var(--champagne);width:165px;justify-self:end
+}
+.mt-schedule-cta,.mt-row[data-featured=true] .mt-label {
+  background:var(--champagne);color:#14120e;width:min(100%,340px);margin:auto
+}
+.mt-schedule-cta {font-size:clamp(14px,1.3vw,16px);padding-inline:8px}
+.mt-schedule-cta:hover,.mt-open:is(:focus-visible,:hover) .mt-label {background:#f7d793;color:#13110d}
+.mt-tabs,.mt-filters,.mt-months {display:flex;align-items:center;justify-content:center}
+.mt-tabs {border-block:var(--line);background:#1b1a17}
+.mt-tabs button {
+  min-width:14%;font:400 clamp(16px,1.55vw,26px)/1.55 var(--head);
+  padding:18px 3%;text-transform:uppercase;letter-spacing:.025em;border-bottom:4px solid transparent
+}
+.mt-tabs button[aria-pressed=true] {background:#302819;border-color:var(--champagne)}
+.mt-filters,.mt-months {gap:10px;background:#121210;padding:18px;flex-wrap:wrap}
+.mt-filters select {background:#201f1c;border:var(--line);max-width:min(100%,360px);font-size:16px}
+.mt-months {padding:10px;background:#191815}
+.mt-months button {border:1px solid #ffffff40;font-weight:700}
+.mt-months button[aria-pressed=true] {background:var(--champagne);color:#141009}
+.mt-months span {color:#d6cdbb;margin-inline:10px}
+.mt-row {background:#10100f;border-bottom:var(--line);--size:48px}
+.mt-row[data-featured=true] {background:linear-gradient(115deg,#141311,#211e18,#141311);--size:78px}
+.mt-row .mt-open {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);
+  align-items:center;gap:20px;padding:24px max(4%,(100% - 1200px)/2);color:white
+}
+.mt-date {color:#d6cdbb;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.mt-date small {display:block;font-size:inherit}
+.mt-pair {
+  display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);
+  align-items:center;width:100%;font-size:17px;font-weight:700
+}
+.mt-pair .mt-team {gap:14px}
+.mt-pair .mt-team :is(.mt-badge,b,.fc-brand) {width:var(--size);height:var(--size);justify-content:center;margin:0}
+.mt-pair .fc-brand span {height:100%;width:auto;aspect-ratio:37/54}
+.mt-pair strong {font:400 28px/1.2 var(--head);text-align:center;letter-spacing:.025em}
+.mt-row[data-featured=true] .mt-open {display:flex;flex-direction:column;text-align:center;padding:30px 10px 0}
+.mt-row[data-featured=true] .mt-pair {grid-template-columns:minmax(0,1fr) 158px minmax(0,1fr);font-size:23px}
+.mt-row[data-featured=true] .mt-pair strong {font-size:42px}
+.mt-row[data-featured=true] .mt-pair b {font-size:18px}
+.mt-row[data-featured=true] .mt-date {text-wrap:balance}
+.mt-status,.mt-schedule>p[role=status] {text-align:center;margin:36px var(--gutter)}
+.mt-status button {color:var(--champagne)}
+.mt-more {display:grid;justify-items:center;gap:10px;margin-top:26px}
+.mt-more button {min-width:min(100%,240px);border:1px solid var(--champagne);color:var(--champagne);font-weight:700}
+.mt-more button span {margin-left:12px}
+.mt-more button:is(:hover,:focus-visible) {color:#141009;background:var(--champagne)}
+.mt-more small {color:#c3bfb5;font-size:12px}
+.mt-schedule .league {margin:clamp(28px,3vw,48px) var(--gutter) 0}
+.mt-schedule .league h2 {margin-top:0;font:400 clamp(27px,2.4vw,42px)/1.25 var(--head);letter-spacing:.025em;text-transform:uppercase;overflow-wrap:anywhere}
+.mt-schedule .league h2 i {font-style:normal}
+@media(prefers-reduced-motion:no-preference){
+  .mt-tabs button,.mt-schedule-cta,.mt-label {transition:background-color .18s,color .18s,border-color .18s}
+}
+@media(max-width:1050px){
+  .mt-pair .mt-team {gap:6px}
+  .mt-pair {font-size:14px}
+}
+@media(max-width:960px){
+  .mt-row .mt-open {display:flex;flex-direction:column;text-align:center;padding:24px 12px}
+  .mt-row .mt-label {width:min(100%,290px)}
+  .mt-schedule .mt-tabs button {flex:1;padding:14px 4px;font-size:clamp(16px,4.5vw,20px)}
+}
+@media(max-width:850px){
+  .mt-pair,.mt-row[data-featured=true] .mt-pair {grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);font-size:14px;align-items:start}
+  .mt-row[data-featured=true] {--size:60px}
+  .mt-pair .mt-team {max-width:100%;gap:4px}
+  .mt-pair strong,.mt-row[data-featured=true] .mt-pair strong {font-size:clamp(20px,5vw,26px);line-height:var(--size)}
+  .mt-filters select {font-size:14px;padding:8px}
+  .mt-months button {padding:8px;font-size:13px}
+  .mt-months span {font-size:12px}
+}

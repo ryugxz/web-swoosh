@@ -23,7 +23,7 @@ export default function LeagueTable({ calendar, league, updated, subset }) {
   return <section className="league">
     <h2>{league.tnm.fullName} <i>{league.season}</i></h2>
     {subset && <p>{subset.final?'Final':'Latest'} standings · {rows[0].rank}–{rows.at(-1).rank}</p>}
-    <div className="league-table" tabIndex={subset?0:undefined}>
+    <div className="league-table" tabIndex={0}>
       <table className={subset?'mp-standings':undefined} aria-label={league.tnm.fullName+' standings'}>
         <thead><tr>
           <th scope="col">Pos</th><th scope="col">Team</th>

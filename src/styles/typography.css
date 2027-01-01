@@ -1,0 +1,28 @@
+@font-face{font-family:"Kanit Thai";font-weight:400 700;font-display:swap;src:url(../assets/fonts/kanit-thai-600-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F}
+@font-face{font-family:"Kanit Thai";font-weight:400 700;font-display:swap;src:url(../assets/fonts/kanit-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Noto Sans Thai";font-weight:100 900;font-display:swap;src:url(../assets/fonts/noto-sans-thai-thai-wght-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F}
+@font-face{font-family:"Noto Sans Thai";font-weight:100 900;font-display:swap;src:url(../assets/fonts/noto-sans-thai-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+
+:root {
+  --body:"Noto Sans Thai",Tahoma,sans-serif;
+  --head:Impact,"Arial Narrow","Kanit Thai",Tahoma,sans-serif;
+}
+body, #root .App {
+  --display:var(--head);
+  font-family:var(--body);
+}
+/* Keep the same typefaces across lazy-loaded pages with legacy font shorthands. */
+#root .App :is(p,a,button,input,textarea,select,option,summary,td,th,small,dt,dd,label,.fc-kicker,.mast,.dock,.fc-brand,.pc,.pc-coverage,.pc-totals,.season-profile,.fc-leagues b,.fc-connect a span,.fc-caption strong span,.tv-page,.news-meta,.tag,.former-pos,.former-toggle,.story-tv span,.film-band b,.switch span,.fc-action,.season-profile em,.season-profile .panel-head span,.season-profile b) {
+  font-family:var(--body);
+}
+#root .App :is(h1,h2,h3,.pc strong,.pc-kit,.fc-caption strong,.fc-leagues strong,.feed-copy strong,.tv-page .card>b,.tv-library .card>b,.former-row strong,.mt-tabs button,.match-tabs .mp-switch button,.match-tabs [role="tab"]) {
+  font-family:var(--head);
+  font-weight:400;
+  letter-spacing:.025em;
+  text-transform:uppercase;
+}
+#root .App .fc-brand{font-weight:900;letter-spacing:-.035em}
+#root .App .pc-bio h1{font-size:clamp(30px,3.5vw,66px)}
+#root .App .pc .pc-band h3{font-size:18px}
+#root .App .pc-kit b{font-family:var(--body)}
+#root .App .fc-section h2 i{font-style:normal}

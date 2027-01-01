@@ -1,86 +1,106 @@
-import ArrowUpRight from '../components/ArrowUpRight.jsx'
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ClubBadge } from '../components/MatchParts';
-import Countdown from '../components/Countdown';
 import LivePlayer from '../components/LivePlayer';
-import {useBroadcast} from '../services/useBroadcast';
-import { clubId, fixturesQuery, format, hasScore, homeMatches, matchLink } from '../services/fixtures';
+import { newsQuery } from '../repositories/news';
+import { tvQuery } from '../repositories/tv';
+import { library } from '../services/tv';
+import { useBroadcast } from '../services/useBroadcast';
+import { clubId, fixturesQuery, format, hasScore, featuredMatch, matchLink } from '../services/fixtures';
+import { matchTable } from '../services/standings';
 import '../styles/home-matches.css';
 
-function Ticket({game, label, current, now, broadcast}) {
-  const [watching,watch]=useState(false);
-  const played = hasScore(game);
-  const time = Date.parse(game.kickOff);
-  const scheduled = Number.isFinite(time);
-  const status = played ? 'Full time' : time <= now ? 'Awaiting result' : 'Upcoming';
-  const Open=broadcast?'button':Link;
-  return <><Open className={label ? 'ticket featured' : 'ticket'} data-current={current}
-    {...(broadcast?{type:'button',onClick:()=>watch(true)}:{to:matchLink(game)})}>
-    <div className="stamp">
-      <b className={broadcast?'air-badge':undefined}>{label || status}</b>
-      {scheduled ? <time dateTime={game.kickOff}>{format(time,{weekday:'short',day:'numeric',month:'short'})}</time> : 'Date TBC'}
-      <span>{game.team[0]?._id===clubId?'Home':'Away'}</span>
-    </div>
-    <div className="pair" data-played={played}>
-      {game.team.map((team,i)=><div key={i}>
-        <ClubBadge key={team?.logo} team={team}/><strong>{team?.name || 'TBC'}</strong>
+function Club({ team }) {
+  return <span className="home-club">
+    <ClubBadge key={team?.logo} team={team}/>
+    {team?.name || 'TBC'}
+  </span>;
+}
 
-      </div>)}
-      {played && <div className="kick">{game.fullTime.join(" – ")}</div>}
-      {!played && !broadcast && <div className="kick">{scheduled ? <>{format(time,{hour:'2-digit',minute:'2-digit'})}<small>ICT</small></> : 'TBC'}</div>}
+function Score({ game, pending }) {
+  if (hasScore(game)) {
+    const [a,b]=game.fullTime;
+    const difference=game.team[0]?._id===clubId ? a-b : b-a;
+    return <div className="home-score">
+      <strong>{a}</strong>
+      <span>{difference===0?'Draw':difference>0?'Win':'Loss'}</span>
+      <strong>{b}</strong>
+    </div>;
+  }
+  if (pending) return <b>Pending</b>;
+  const start=Date.parse(game.kickOff);
+  return <div className="home-score">
+    <strong>{Number.isFinite(start)?format(start,{hour:'2-digit',minute:'2-digit'}):'TBC'}</strong>
+  </div>;
+}
+
+function Ticket({ game, last, broadcast, highlight, pending }) {
+  const [watching,watch]=useState(false);
+  const list=last?'/matches?tab=results':'/matches?tab=fixtures';
+  const label=broadcast?'Live':pending?'Awaiting result':last?'Last match':'Next match';
+  const start=Date.parse(game?.kickOff);
+  return <article className="ticket">
+    <div className="home-stamp">
+      <b className={broadcast?'air-badge':undefined}>{label}</b>
+      {game&&(Number.isFinite(start)
+        ? <time dateTime={game.kickOff}>{format(start,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</time>
+        : 'Date TBC')}
     </div>
-    <div className="ticket-end"><span>{game.tnm.fullName} · MD {game.matchDay}</span>{broadcast?<b className="watch">Watch Live</b>:<b>Match Centre <ArrowUpRight/></b>}</div>
-  </Open>
-  {watching && broadcast && <LivePlayer broadcast={broadcast} onClose={()=>watch(false)}/>}
-  </>;
+    {game ? <div className="home-duel">
+      <Club team={game.team[0]}/>
+      {broadcast?<b>Live</b>:<Score game={game} pending={pending}/>}
+      <Club team={game.team[1]}/>
+    </div> : <p lang="th">{last?'ยังไม่มีผลการแข่งขัน':'ยังไม่ประกาศนัดถัดไป'}</p>}
+    <div className="home-links">
+      {broadcast ? <button type="button" onClick={()=>watch(true)}>Watch live</button>
+        : highlight ? <Link to={'/tv?video='+encodeURIComponent(highlight.id)}>Watch highlights</Link>
+        : <Link to={list}>{last?'Results':'Fixtures'}</Link>}
+      {game&&<Link to={matchLink(game)}>Match Centre</Link>}
+    </div>
+    {watching&&broadcast&&<LivePlayer broadcast={broadcast} onClose={()=>watch(false)}/>}
+  </article>;
+}
+
+function MiniTable({ league }) {
+  if (!league) return null;
+  const {standings,cupId,season}=league;
+  const own=standings.findIndex(row=>row.club._id===clubId);
+  const start=Math.max(0,Math.min(own-1,standings.length-3));
+  const search=new URLSearchParams({tab:'standings',cup:cupId,season});
+  const name=league.tnm.fullName+' · '+season;
+  return <Link className="home-table" to={'/matches?'+search} title={name} aria-label={'Full table · '+name}>
+    <table aria-label={name}>
+      <thead><tr>{['#','Team','PL','GD','Pts'].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead>
+      <tbody>{standings.slice(start,start+3).map(({club,played,gd,points},i)=>
+        <tr key={club._id} data-own={club._id===clubId}>
+          <td>{start+i+1}</td><th scope="row"><Club team={club}/></th>
+          <td>{played??'—'}</td><td>{gd>0?'+':''}{gd??'—'}</td><td>{points??'—'}</td>
+        </tr>)}</tbody>
+    </table>
+  </Link>;
 }
 
 export default function HomeMatches() {
-  const { data=[], dataUpdatedAt:now, isLoading, isError } = useQuery(fixturesQuery);
+  const { data=[], dataUpdatedAt:now, isLoading, isError, refetch }=useQuery(fixturesQuery);
+  const { data:news=[] }=useQuery(newsQuery);
+  const { data:videos=[] }=useQuery(tvQuery);
   const broadcast=useBroadcast(data,now);
-  const {games,focus,label} = homeMatches(data,now,broadcast?.game);
-  const [selected,select] = useState(null);
-  const touch = useRef(null);
-  const start = Date.parse(games[focus]?.kickOff);
-  const picked = selected?.focus===broadcast?.id ? games.findIndex(game=>matchLink(game)===selected?.link) : -1;
-  const index = picked<0 ? focus : picked;
-  const pick = game=>select({focus:broadcast?.id,link:matchLink(game)});
-  const move = delta=>pick(games[(index+delta+games.length)%games.length]);
-  const latest=games.findLastIndex(g=>hasScore(g)&&Date.parse(g.kickOff)<=now);
-  const neighbour=index>0?index-1:index+1;
-  const visible=games.length<2?games.map((_,i)=>i):
-    [index,picked<0&&latest>=0&&index!==latest?latest:neighbour].sort((a,b)=>a-b);
+  const {match,label}=featuredMatch(data,now);
+  const next=broadcast?.game??(label==='Latest result'?null:match);
+  const last=data.findLast(game=>hasScore(game)&&Date.parse(game.kickOff)<=now&&game.team.some(t=>t?._id===clubId));
+  const highlight=last&&library(videos,news).find(v=>
+    v.category==='Highlights'&&v.cup===last.cupId&&v.game===last.matchId);
+  // Use the published order for the nearest league, never rank a knockout group.
+  const league=next&&matchTable(next)?next:last&&matchTable(last)?last:
+    data.findLast(game=>Date.parse(game.kickOff)<=now&&game.team.some(t=>t?._id===clubId)&&matchTable(game));
   return <section className="rail" aria-label="Matches">
-    <div className="rail-top">
-      {!games.length && <span role="status">{isLoading?'Loading…':isError?'Schedule unavailable':'No fixtures announced'}</span>}
-      {label==='Next match' && start>now && <div className="timer">
-        <span>Next match</span><Countdown key={start} start={start}/>
-      </div>}
-      <Link className="fc-textlink" to="/matches">All matches <ArrowUpRight/></Link>
-    </div>
-    {!!games.length && <div className="track"
-      onTouchStart={e=>{touch.current=e.touches[0]}}
-      onTouchEnd={e=>{
-        if (!touch.current) return;
-        const dx=e.changedTouches[0].clientX-touch.current.clientX;
-        const dy=e.changedTouches[0].clientY-touch.current.clientY;
-        if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)) move(dx<0?1:-1);
-        touch.current=null;
-      }}>
-      {visible.map(i=>{
-        const live=games[i]===broadcast?.game?broadcast:null;
-        return <Ticket key={matchLink(games[i])+(live?.id||'')} game={games[i]} current={i===index}
-          label={i===focus?label:i===latest?'Latest result':null} now={now} broadcast={live}/>;
-      })}
-    </div>}
-    {games.length>2 && <div className="paging">
-      <button aria-label="Previous match" onClick={()=>move(-1)}>←</button>
-      {games.map((game,i)=><button key={matchLink(game)} aria-pressed={index===i}
-        aria-label={game.team.map(t=>t?.name || 'TBC').join(' vs ')+' · Matchday '+game.matchDay}
-        onClick={()=>pick(game)}/>)}
-      <button aria-label="Next match" onClick={()=>move(1)}>→</button>
-    </div>}
+    {isLoading?<p role="status">Loading matches…</p>:isError&&!data.length?
+      <p role="alert">Schedule unavailable. <button onClick={()=>refetch()}>Retry</button></p>:
+      <>
+        <Ticket last game={last} highlight={highlight}/>
+        <Ticket key={broadcast?.id} game={next} broadcast={broadcast} pending={!broadcast&&label==='Awaiting result'}/>
+        <MiniTable league={league}/>
+      </>}
   </section>;
 }

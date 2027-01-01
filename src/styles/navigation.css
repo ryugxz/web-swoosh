@@ -1,0 +1,35 @@
+#squad-section{scroll-margin-top:62px}
+.dock .drop[hidden]{display:none}
+.dock .drop a{min-height:44px}
+@media(min-width:761px){
+  .App .dock .fc-brand{display:block;overflow:hidden;width:22px}
+  .App .dock .fc-brand span{min-width:22px}
+  .App .dock:not(.pinned) .fc-brand{width:0;margin-right:-28px;visibility:hidden;opacity:0}
+}
+@media(min-width:761px) and (max-width:1000px){
+  .App .dock:not(.pinned) .fc-brand{margin-right:-18px}
+}
+@media(max-width:760px){
+  .App .mast{display:flex;height:72px;font-size:12px;gap:12px}
+  .App .mast .fc-brand{font-size:16px;gap:6px}
+  .App .mast .fc-brand small{letter-spacing:1px}
+  .App .mast .fc-brand span{width:26px;height:38px}
+  .App .dock>.fc-brand{display:none}
+  .App .dock nav{max-height:min(76dvh,calc(100dvh - 126px))}
+}
+@media(max-width:399px){
+  .App .mast{gap:8px}
+  .App .mast a[href="/#connect-section"]{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .dock .fc-brand{transition:width .22s,margin-right .22s,opacity .22s}
+  .dock :is(button,a){transition:color .18s}
+  .dock .drop{transition:opacity .18s,transform .18s,display .18s allow-discrete}
+  .dock .drop[hidden]{opacity:0;transform:translateY(-6px);pointer-events:none}
+  @starting-style{.dock .drop:not([hidden]){opacity:0;transform:translateY(-6px)}}
+  @media(max-width:760px){
+    .dock nav{transition:opacity .18s,transform .18s,display .18s allow-discrete}
+    .dock nav[data-open=false]{opacity:0;transform:translateY(-6px);pointer-events:none}
+    @starting-style{.dock nav[data-open=true]{opacity:0;transform:translateY(-6px)}}
+  }
+}

@@ -31,7 +31,8 @@ try {
       await p.goto(origin+path);
       const button=p.getByRole('button',{name:/Watch Live/i});
       await button.waitFor();
-      assert.match(await button.innerText(),/East Town/);
+      const row=path==='/'?p.locator('.ticket').filter({has:button}):button;
+      assert.match(await row.innerText(),/East Town/);
       assert.equal(await p.locator('dialog iframe').count(),0);
       assert.ok(await button.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await button.click();
@@ -40,8 +41,8 @@ try {
       await p.getByRole('button',{name:'Close',exact:true}).click();
       await p.locator('dialog').waitFor({state:'detached'});
       if(path==='/'){
-        await p.locator('.paging button[aria-pressed]').first().click();
-        assert.match(await p.locator('.ticket[data-current=true]').innerText(),/West City/);
+        assert.equal(await row.locator('a').getAttribute('href'),'/matches/2?cup=demo');
+        assert.equal(await p.locator('.rail .ticket').count(),2);
       }else{
         await p.getByRole('button',{name:'Results',exact:true}).click();
         await button.waitFor({state:'detached'});

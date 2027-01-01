@@ -99,7 +99,7 @@ try{
     if(name==='Home'){
       if(integrated){
         await page.locator('.lead-story').waitFor();
-        await page.locator('.rail .mc-clock').waitFor();
+        await page.locator('.rail .ticket .home-score').nth(1).waitFor();
         if(await page.locator('.feed-press a[href="/news/demo"]').count())throw Error('ข่าวซ้ำ');
       }
       await page.keyboard.press('Tab');

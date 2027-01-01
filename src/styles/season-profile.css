@@ -130,3 +130,11 @@
   }
 }
 .season-profile img.swoosh-icon {transform:scale(1.7)}
+
+.season-profile>details{border-top:var(--line);padding:10px 0}
+.season-profile>details:last-of-type{border-bottom:var(--line)}
+.season-profile>details>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(16px,2vw,20px);font-weight:bold}
+.season-profile>details>summary::after{content:"+"}
+.season-profile>details[open]>summary::after{content:"−"}
+.season-profile>details>summary::-webkit-details-marker{display:none}
+.season-profile>details .match-history{margin-top:12px}

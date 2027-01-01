@@ -3,11 +3,10 @@ import ArrowUpRight from '../../components/ArrowUpRight.jsx'
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { matchTable } from '../../services/standings';
-import PlayerPortrait from '../../components/ui/PlayerPortrait';
-import { useSquad } from '../../hooks/queries/usePlayerQueries';
+import MatchLineups from './MatchLineups';
 import { Team } from '../../components/MatchParts';
-import { clubId, format, hasScore } from '../../services/fixtures';
-import { matchStats, ordered } from '../../services/matchStats';
+import { format, hasScore } from '../../services/fixtures';
+import { matchStats } from '../../services/matchStats';
 import { recordedTotals } from '../../services/lineups.mjs';
 
 function record(team, games) {
@@ -36,20 +35,36 @@ function Metrics({totals, fields}) {
   </div>;
 }
 
-function Performance({match,previous}) {
-  const totals = match.team.map(t=>record(t,previous));
-  return <section>
-    <h2>Team <i>performance</i></h2>
-    <p>This competition · Before kick-off</p>
-    <div className="mp-performance">
-      {match.team.map((t,i)=><div key={i}>
-        <Team team={t}/>
-        <div className="mp-form">{totals[i].form.map((r,j)=><span key={j} data-result={r}>{r}</span>)}</div>
-        <small>{totals[i].played?'Last five · Latest right':'No results yet'}</small>
-      </div>)}
-      {totals.every(t=>t.played>0)&&<Metrics totals={totals} fields={{wins:'Won',draws:'Drawn',losses:'Lost',scored:'Goals scored',against:'Goals conceded'}}/>}
-    </div>
-  </section>;
+function CrestPair({match}) {
+  return <div className="mp-crests">{match.team.map((team,i)=>
+    <span key={i} role="img" aria-label={team?.name || 'TBC'}><Team team={team} badgeOnly large/></span>)}</div>;
+}
+
+function Comparison({match,previous}) {
+  const totals = match.team.map(team=>record(team,previous));
+  const meetings = previous.filter(game=>match.team.every(team=>team?._id && game.team.some(other=>other?._id===team._id))).slice(0,5);
+  return <>
+    <section><h2>Head to head</h2>
+      {meetings.length ? <>
+        <p>Last {meetings.length} {meetings.length===1?'meeting':'meetings'} · This competition</p>
+        <CrestPair match={match}/>
+        <Metrics totals={match.team.map(team=>record(team,meetings))} fields={{wins:'Wins',draws:'Draws',scored:'Goals'}}/>
+        <Scores round={meetings}/>
+      </> : <p>No previous meetings recorded in this competition.</p>}
+    </section>
+    <section>
+      <h2>Team performance</h2>
+      <p>This competition · Before kick-off</p>
+      <CrestPair match={match}/>
+      <div className="mp-forms">
+        {totals.map((t,i)=><div key={i}>
+          <div className="mp-form">{t.form.map((r,j)=><span key={j} data-result={r}>{r}</span>)}</div>
+          <small>{t.played?'Latest result on right':'No results yet'}</small>
+        </div>)}
+      </div>
+      {totals.every(t=>t.played>0)&&<Metrics totals={totals} fields={{wins:'Wins',draws:'Draws',losses:'Losses',scored:'Goals scored',against:'Goals conceded'}}/>}
+    </section>
+  </>;
 }
 
 function Scores({round}) {
@@ -72,26 +87,6 @@ function Standings({match,table,calendar}) {
   </section>;
 }
 
-function Fixture({match,previous,round}) {
-  const opponent = match.team.find(t=>t?._id!==clubId);
-  const meetings = previous.filter(g=>match.team.every(t=>t?._id && g.team.some(other=>other?._id===t._id)));
-  const history = record({_id:clubId}, meetings);
-  return <div className="mp-columns mp-fixture">
-    <div>
-      <section>
-        <h2>Head <i>to head</i></h2>
-        <p>{match.team.find(t=>t?._id===clubId)?.name || 'SWOOSH'} vs {opponent?.name || 'TBC'} · This competition</p>
-        <div className="mp-history">{Object.entries({played:'Played',wins:'Won',losses:'Lost',draws:'Drawn'}).map(([key,label])=>
-          <div key={key}><b>{history[key]}</b>{label}</div>)}</div>
-        {meetings.length ? <Scores round={meetings}/> : <p>No previous meetings recorded in this competition.</p>}
-      </section>
-      <Performance match={match} previous={previous}/>
-      <section className="mp-round"><h2>Matchday <i>{match.matchDay}</i></h2><p>Other fixtures · Bangkok time</p><div tabIndex={0} aria-label="Other fixtures" className="mp-scroll"><Scores round={round}/></div></section>
-    </div>
-
-  </div>;
-}
-
 function Pitch({totals}) {
   const [a,b] = totals.map(t=>t.passesmade);
   if (![a,b].every(Number.isFinite) || ! (a+b)) return null;
@@ -110,122 +105,60 @@ function Pitch({totals}) {
   </>;
 }
 
-function portraitFor(p,team,squad) {
-  const name = p.playername.toLowerCase();
-  const matches = team._id === clubId ? squad.filter(member=>member.name.toLowerCase()===name) : [];
-  const member = matches.length === 1 ? matches[0] : null;
-  return member?.photo_url ? member : {name:p.playername, photo_url:p.photo};
-}
-
-function LineupPlayer({p,team,squad,selected,onSelect}) {
-  const portrait=portraitFor(p,team,squad);
-  return <button className="mp-player" aria-pressed={selected} onClick={onSelect}>
-    <PlayerPortrait player={portrait}/>
-    <div><small>{p.pos}</small><strong>
-      {p.number != null && <span className="mp-number">{p.number}.</span>}{p.playername}
-    </strong></div>
-    <small>{+p.goals>0 && p.goals+' G '}{+p.assists>0 && p.assists+' A'}</small>
-    <b>{p.rating!=null && String(p.rating).trim() && Number.isFinite(+p.rating) ? Number(p.rating).toFixed(2) : '—'}</b>
-  </button>;
-}
-
-function ranks(lineup) {
-  if (!lineup?.formation || lineup.starters.length!==11) return [];
-  const parts=lineup.formation.split('(')[0].trim().split(/[- ]+/).map(Number);
-  if (parts.some(n=>n<1 || n>6) || parts.reduce((a,b)=>a+b,0)!==10) return [];
-  const keeper=lineup.starters.find(p=>p.pos==='GK');
-  if (!keeper) return [];
-  const outfield=lineup.starters.filter(p=>p!==keeper);
-  return [[keeper],...parts.map(n=>outfield.splice(0,n))];
-}
-
-function Formation({team,lineup,squad,active,choose,played,reverse}) {
-  const rows=ranks(lineup);
-  return <div className="board" data-club={team?._id===clubId}>
-    <svg viewBox="0 0 1000 340" preserveAspectRatio="none" aria-hidden="true">
-      <path fill="#102b21" d="M0 320H1000V340H0Z"/>
-      <path fill="#24543b" d="M150 2H850L1000 320H0Z"/>
-      <g fill="none" stroke="#ecffe1" strokeWidth="3" opacity=".85">
-        <path d="M500 2V320M119 68H257L196 218H48M881 68H743L804 218H952M98 112H154L129 171H70M902 112H846L871 171H930"/>
-        <ellipse cx="500" cy="142" rx="61" ry="43"/>
-      </g>
-    </svg>
-    {!rows.length&&<strong>{played?'Formation unavailable':'รอประกาศรายชื่อผู้เล่น'}</strong>}
-    {rows.map((row,i)=>row.map((p,j)=>{
-      const y=(j+.5)/row.length;
-      const x=(i/Math.max(1,rows.length-1)-.5)*(.68+.14*y);
-      return <button key={i+'-'+j} data-shirt={p.number} style={{left:(50+(reverse?-x:x)*100)+'%',top:(y*94)+'%'}}
-        title={p.playername} aria-label={p.playername+' '+(p.number??p.pos)+(+p.goals>0?' · Goals '+p.goals:'')} aria-pressed={active===p} onClick={()=>choose(p)}>
-        {(p.photo||team?._id===clubId)&&<PlayerPortrait player={portraitFor(p,team,squad)}/>}
-        <b>{p.number??p.pos}</b>
-        {+p.goals>0&&<em aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M2 19V5h20v14M2 19h20M6 5v14M18 5v4M2 10h11M2 15h8"/><circle cx="17" cy="15" r="5.5" fill="#17130f"/><path d="m17 12 3 2-1 3h-4l-1-3z" fill="currentColor" stroke="none"/></svg>
-          {p.goals>1&&p.goals}
-        </em>}
-      </button>;
-    }))}
-  </div>;
-}
-
-function Lineups({match,stats,lineups,played}){
-  const {data:squad=[]}=useSquad();
-  const [side,setSide]=useState(Math.max(0,match.team.findIndex(t=>t?._id===clubId)));
-  const [picked,setPicked]=useState(null);
-  const rosters=match.team.map((_,i)=>lineups[i]?.starters??ordered(stats?.squads?.[i]??[]));
-  const active=[...rosters[side],...(lineups[side]?.subs||[])].find(p=>p.playername===picked)??rosters[side][0];
-  function choose(i,p){setSide(i);setPicked(p?.playername);}
-  return <>
-    <div className="mp-switch mp-clubs">{match.team.map((t,i)=>
-      <button key={i} aria-pressed={side===i} onClick={()=>choose(i)} aria-label={t?.name||'TBC'}><Team team={t} badgeOnly/><span>{t?.name||'TBC'}<small>{lineups[i]?.formation}</small></span></button>)}</div>
-    <Formation team={match.team[side]} lineup={lineups[side]} squad={squad} active={active} choose={p=>choose(side,p)} played={played} reverse={side===1}/>
-    {active&&<div className="mp-focus" aria-live="polite">{active.number!=null&&'#'+active.number} {active.playername} · {active.pos}
-      {active.rating!=null&&<strong>Rating {active.rating}</strong>}</div>}
-    <div className="match-grid">{match.team.map((team,i)=>{
-      const renderPlayer=(p,j)=><LineupPlayer key={j} p={p} selected={active===p} onSelect={()=>choose(i,p)} team={team} squad={squad}/>;
-      return <section key={i}><h3><Team team={team}/></h3>
-        <div className="mp-unit">{lineups[i]?'Starting XI':'Players'} <span>{lineups[i]?.formation}</span></div>
-        {rosters[i].length?rosters[i].map(renderPlayer):<p>{match.lineupLoading?'Loading lineups…':match.lineupFailed?'Lineup temporarily unavailable.':played?'Lineup unavailable for this match.':'รอประกาศรายชื่อ'}</p>}
-        {!!lineups[i]?.subs.length&&<><div className="mp-unit">Substitutes</div>{lineups[i].subs.map(renderPlayer)}</>}
-      </section>;
-    })}</div>
-  </>;
-}
-
-function Statistics({match,stats}){
+function Statistics({match,stats,previous}){
   const totals=stats&&recordedTotals(stats);
   const paired=k=>totals?.every(t=>Number.isFinite(t[k]));
   const fields={Defending:{saves:'Saves',tackleattempts:'Tackles attempted',tacklesmade:'Tackles won'},Attacking:{shots:'Total shots',assists:'Assists',passattempts:'Pass attempts',passesmade:'Completed passes'}};
   return <>
-    <h2>Match <i>statistics</i></h2>
-    <div className="mp-teams"><Team team={match.team[0]}/><i>vs</i><Team team={match.team[1]}/></div>
     {stats?.eaScore?.some((g,i)=>g!==match.fullTime[i])&&<p className="mp-warning">Recorded score {stats.eaScore.join(' – ')} · Official result {match.fullTime.join(' – ')}</p>}
-    <div className="match-grid">
+    <div className="mp-stats">
       <section><h2>Shooting</h2>
         <div className="shot-map"><svg viewBox="0 0 500 220" aria-hidden="true">
           <path fill="#31563a" d="M0 170H500V220H0Z"/>
           <path fill="none" stroke="white" strokeWidth="3" d="M90 170V60H410V170Z M90 170L0 220M410 170L500 220M175 170L150 200H350L325 170"/>
         </svg><strong>{match.fullTime[0]}</strong><span>Goals</span><strong>{match.fullTime[1]}</strong></div>
-        {paired('shots')?<Metrics totals={totals} fields={{shots:'Total shots'}}/>:<p>Shot totals unavailable</p>}
+        <div className="mp-shot-count">
+          <Team team={match.team[0]}/>
+          {paired('shots')?<div>Total shots<strong>{totals[0].shots}&emsp;{totals[1].shots}</strong></div>:<span>Shot totals unavailable</span>}
+          <Team team={match.team[1]}/>
+        </div>
       </section>
-      {Object.entries(fields).map(([title,keys])=>(Object.keys(keys).some(paired)||(title==='Defending'&&paired('redcards')))&&<section key={title}>{Object.keys(keys).some(paired)&&<h2>{title}</h2>}<Metrics totals={totals} fields={keys}/>
-        {title==='Defending'&&paired('redcards')&&<><h2>Discipline</h2><Metrics totals={totals} fields={{redcards:'Red cards'}}/></>}</section>)}
+      {Object.entries(fields).map(([title,keys])=>{
+        const available=Object.keys(keys).some(paired);
+        const discipline=title==='Defending' && paired('redcards');
+        if (!available && !discipline) return null;
+        return <section key={title}>
+          {available && <><h2>{title}</h2><CrestPair match={match}/><Metrics totals={totals} fields={keys}/></>}
+          {discipline && <><h2>Discipline</h2>{!available&&<CrestPair match={match}/>}<Metrics totals={totals} fields={{redcards:'Red cards'}}/></>}
+        </section>;
+      })}
       {paired('passesmade')&&totals.some(t=>t.passesmade>0)&&<section><Pitch totals={totals}/></section>}
+      <Comparison match={match} previous={previous}/>
     </div>
-    {!totals&&<p>Match statistics unavailable</p>}
   </>;
 }
 
-export function Matchday({match,previous,round,calendar}){
+export function Matchday({match,previous,round,calendar,children}){
   const played=hasScore(match);
   const {stats,lineups}=played?matchStats(match):{lineups:[]};
   const [tab,setTab]=useState('Lineups');
   const table=matchTable(match);
-  return <div className="mp-panel match-tabs">
-    <div className="mp-switch">{['Lineups','Stats','Table','Scores'].map(label=>
+  return <div className="match-tabs">
+    <div className="mp-switch">{['Lineups','Stats','Table','Other scores'].map(label=>
       <button key={label} aria-pressed={tab===label} onClick={()=>setTab(label)}>{label}</button>)}</div>
-    {tab==='Lineups'&&<Lineups match={match} stats={stats} lineups={lineups} played={played}/>}
-    {tab==='Stats'&&(played?<Statistics match={match} stats={stats}/>:<p role="status">ยังไม่มีสถิติของนัดนี้ สถิติจะแสดงเมื่อได้รับข้อมูลการแข่งขัน</p>)}
-    {tab==='Table'&&(table?<Standings calendar={calendar} match={match} table={table}/>:<p>ยังไม่มีตารางคะแนนสำหรับรายการนี้</p>)}
-    {tab==='Scores'&&<Fixture match={match} previous={previous} round={round}/>}
+    <div className="mc-content">
+      <div className="mp-reports">{children}</div>
+      {tab==='Lineups'&&<MatchLineups match={match} stats={stats} lineups={lineups}/>}
+      {tab==='Stats'&&(played?<Statistics match={match} stats={stats} previous={previous}/>:<>
+        <p role="status">ยังไม่มีสถิติของนัดนี้ สถิติจะแสดงเมื่อได้รับข้อมูลการแข่งขัน</p>
+        <div className="mp-stats"><Comparison match={match} previous={previous}/></div>
+      </>)}
+      {tab==='Table'&&(table?<Standings calendar={calendar} match={match} table={table}/>:<p>ยังไม่มีตารางคะแนนสำหรับรายการนี้</p>)}
+      {tab==='Other scores'&&<section className="mp-round">
+        <h2>Other scores</h2>
+        <p>{match.tnm.fullName} · Matchday {match.matchDay} · Bangkok time</p>
+        <Scores round={round}/>
+      </section>}
+    </div>
   </div>;
 }

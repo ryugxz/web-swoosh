@@ -40,9 +40,12 @@ function Feed({items,video=false,calendar=[]}){
     el.scrollBy({left:n*(el.firstChild.offsetWidth+16),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
   return <section id={video?'latest-videos':undefined} className={'feed-media '+(video?'feed-movie':'feed-press')}>
-    <h2>Latest <i>{video?'videos':'news'}</i></h2>
+    <div className="feed-heading">
+      <h2>Latest <i>{video?'videos':'news'}</i></h2>
+      <Link className="fc-textlink" to={video?'/tv':'/news'}>{video?'All videos':'All news'} <Arrow/></Link>
+    </div>
     <div className="feed-toolbar">
-      {video?<Link className="fc-textlink" to="/tv">SWOOSH TV <Arrow/></Link>:<div className="feed-choices">{options.map(t=><button key={t} aria-pressed={active===t} onClick={()=>set(t)}>{t}</button>)}</div>}
+      {!video&&<div className="feed-choices">{options.map(t=><button key={t} aria-pressed={active===t} onClick={()=>set(t)}>{t}</button>)}</div>}
       {(edges.prev||edges.next)&&<div className="feed-controls">
         <button disabled={!edges.prev} aria-label={'Previous '+kind} onClick={()=>move(-1)}>←</button>
         <button disabled={!edges.next} aria-label={'Next '+kind} onClick={()=>move(1)}>→</button>
@@ -54,7 +57,6 @@ function Feed({items,video=false,calendar=[]}){
         <div className="feed-artwork">{video?<><VideoArtwork item={item} calendar={calendar}/><b/></>:<StoryCover story={item}/>}</div>
         <span className="feed-copy"><small>{video?item.category:category(item)}</small><strong>{item.title}</strong></span>
       </Link>)}</div>
-    {!video&&<Link className="fc-textlink" to="/news">All news <Arrow/></Link>}
   </section>;
 }
 
